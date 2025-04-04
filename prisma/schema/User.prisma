@@ -6,7 +6,7 @@ model User {
   password       String
   role           Role         @relation(fields: [roleId], references: [id])
   courses        Course[]
-  organization   Organization @relation(fields: [organizationId], references: [id])
+  organization   Organization? @relation(fields: [organizationId], references: [id])
   roleId         String
-  organizationId String
+  organizationId String?
 }
