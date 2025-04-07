@@ -1,0 +1,18 @@
+stages:
+  - build
+build-job:
+  image: docker:20
+  stage: build
+
+  before-script: 
+    - docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
+  script: 
+    - if [[ $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH ]]; then DOCKER_TAG=lastest; else else DOCKER_TAG=$CI_COMMIT_REF_NAME; fi
+    - docker buildx build --cache-from=$CI_REGISTRY_IMAGE:latest -t CI_REGISTRY_IMAGE:$DOCKER_TAG --push .
+    - echo "Building $CI_REGISTRY_IMAGE:test-$DOCKER_TAG"
+  rules:
+    - if: $CI_MERGE_REQUEST_ID
+      changes:
+        - Dockerfile
+        - "*.json"
+        - index.ts
