@@ -17,6 +17,6 @@ build-job:
       changes:
         - Dockerfile
         - "**/*.json"
-        - index.ts
+        - ./api/index.ts
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
     - when: always
