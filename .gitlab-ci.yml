@@ -3,6 +3,8 @@ stages:
 build-job:
   image: docker:20
   stage: build
+  services:
+      - docker:dind
 
   before_script: 
     - docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
