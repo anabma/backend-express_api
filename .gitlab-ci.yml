@@ -26,9 +26,14 @@ build-job:
         - "**/*.json"
         - ./api/index.ts
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-    - when: always
+      changes:
+        - Dockerfile
+        - "**/*.json"
+        - ./api/index.ts
 
-build-job-utlils:
+    # - when: always
+
+build-utlils:
   stage: build
   image: docker:20
   before_script: 
