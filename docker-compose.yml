@@ -1,11 +1,39 @@
 
-services:
-  backend:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    ports:
-      - "3000:3000"
-    # volumes
-      # - ./src:/app
+# services:
+#   backend:
+#     build:
+#       context: .
+#       dockerfile: Dockerfile
+#     ports:
+#       - "3000:3000"
+   
+#     # volumes
+#       # - ./src:/app
  
+
+services:
+  api:
+    image: registry.chasacademy.dev/chas-challenge-2025/group-7/backend/express_api:${DOCKER_TAG}
+    restart: always
+    networks:
+      - traefik-public
+    deploy:
+      mode: replicated
+      replicas: 1
+      labels:
+        - traefik.enable=true
+        - traefik.docker.network=traefik-public
+        - traefik.constraint-label=traefik-public
+        - traefik.http.routers.${STACK_NAME}-http.rule=Host(`${STACK_NAME}.cc25.chasacademy.dev`)
+        - traefik.http.routers.${STACK_NAME}-http.entrypoints=http
+        - traefik.http.routers.${STACK_NAME}-http.middlewares=https-redirect
+        - traefik.http.routers.${STACK_NAME}-https.rule=Host(`${STACK_NAME}..cc25.chasacademy.dev`)
+        - traefik.http.routers.${STACK_NAME}-https.entrypoints=https
+        - traefik.http.routers.${STACK_NAME}-https.tls=true
+        - traefik.http.routers.${STACK_NAME}-https.tls.certresolver=le
+        - traefik.http.services.${STACK_NAME}.loadbalancer.server.port=3000
+
+networks:
+  traefik-public:
+    external: true
+
