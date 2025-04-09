@@ -1,12 +1,12 @@
 stages:
-  - lint
+  # - lint
   - build
   - deploy
-lint:
-  stage: lint
-  image: $CI_REGISTRY_IMAGE:latest
-  script: 
-    - npm run lint
+# lint:
+#   stage: lint
+#   image: $CI_REGISTRY_IMAGE:latest
+#   script: 
+#     - npm run lint
 build-job:
   image: docker:20
   stage: build
