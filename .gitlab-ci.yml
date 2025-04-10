@@ -61,7 +61,7 @@ deploy:
     - export DOCKER_TAG
     - export TOKEN_API=$(curl POST "https://portainer.cc25.chasacademy.dev/api/auth" --json '{"username":"kipa","password":"o4OCeeWTYFEoseDe39EpVx1L7cph5h9y57FuU7QZ11w"}' | jq -r '.jwd')
     - export STACK_NAME=$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME-$CI_PROJECT_NAMESPACE
-    - STACK_ID=$(curl "https://portainer.cc25.chasacademy.dev/api/stacks" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name== "'$STACK_NAME'") | .Id')
-    - if [[ $STACK_NAME == "" ]]; then echo "create one"; else echo "update it"; fi
     - envsubst <docker-compose.yml>deploy-compose.yml 
-    - cat deploy-compose.yml 
+    - STACK_ID=$(curl "https://portainer.cc25.chasacademy.dev/api/stacks" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "'$STACK_NAME'") | .Id')
+    - if [[ $STACK_NAME == "" ]]; then echo "create one"; else echo "update it"; fi
+
