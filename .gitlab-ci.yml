@@ -2,6 +2,7 @@ stages:
   # - lint
   - build
   - deploy
+  - teardown
 # lint:
 #   stage: lint
 #   image: $CI_REGISTRY_IMAGE:latest
@@ -60,6 +61,11 @@ deploy:
     - if: $CI_MERGE_REQUEST_ID
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
     - when: always
+  environment:
+    name: review/$CI_COMMIT_REF_NAME
+    url: https://$CI_PROJECT_NAMESPACE-$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME.cc25.chasacademy.dev/docs
+    on_stop: stop_review
+
   script:
     - |
       set -e
@@ -69,6 +75,7 @@ deploy:
       export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username":"kipa","password":"o4OCeeWTYFEoseDe39EpVx1L7cph5h9y57FuU7QZ11w"}' | jq -r '.jwt')
       export STACK_NAME=$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME-$CI_PROJECT_NAMESPACE
       envsubst < docker-compose.yml > deploy-compose.yml 
+      cat deploy-compose.yml
       export ENTRYPOINT_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Id'  )
       echo "$ENTRYPOINT_ID"
       export SWARM_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.info.Swarm.Cluster.ID' -r  )
@@ -85,8 +92,44 @@ deploy:
         export CONTENT=$(cat deploy-compose.yml)
         export PAYLOAD=$(jq --null-input --arg compose "$CONTENT" '{"prune":true,"pullImage":true,"stackFileContent":"$compose"}')
         echo "$PAYLOAD"
-        curl -X PUT "${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" --json "$PAYLOAD"
+        curl -X PUT "${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" --json "$PAYLOAD" | jq
       fi
+
+stop_review:
+  stage: teardown
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  environment:
+    name: review/$CI_COMMIT_REF_NAME
+    action: stop
+  rules: 
+    - if: $CI_MERGE_REQUEST_ID
+      when: manual 
+  script:
+    - |
+      set -e
+      export URL="https://portainer.cc25.chasacademy.dev/api"
+
+      export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username":"kipa","password":"o4OCeeWTYFEoseDe39EpVx1L7cph5h9y57FuU7QZ11w"}' | jq -r '.jwt')
+      export STACK_NAME=$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME-$CI_PROJECT_NAMESPACE
+     
+      export ENTRYPOINT_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Id'  )
+      echo "$ENTRYPOINT_ID"
+      export SWARM_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.info.Swarm.Cluster.ID' -r  )
+      if [[ -z "$SWARM_ID" ]]; then 
+        echo "$SWARM_ID not found!!" && exit 1; 
+      fi
+      export STACK_ID=$(curl "${URL}/stacks" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "'$STACK_NAME'") | .Id')
+      echo $STACK_ID
+      if [[ -z "$STACK_ID" ]]; then 
+        echo "$STACK_ID not found" 
+        exit 1 
+      else 
+        echo "Deleting $STACK_NAME stack..."; 
+        curl -X DELETE "${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" 
+      fi
+
+    
+  
 
     
 
