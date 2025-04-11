@@ -31,7 +31,7 @@ build-job:
         - "**/*.json"
         - ./api/index.ts
 
-    - when: always
+
 
 build-utlils:
   stage: build
@@ -45,7 +45,7 @@ build-utlils:
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       changes:
         - Dockerfile-utils
-    - when: always
+  
 
   
 
@@ -71,7 +71,7 @@ deploy:
       export SWARM_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.info.Swarm.Cluster.ID' -r  )
       if [[ -z "$SWARM_ID" ]]; then echo "$SWARM_ID not found!!" && exit 1; fi
       export STACK_ID=$(curl "${URL}/stacks" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "'$STACK_NAME'") | .Id')
-      echo "$STACK_ID"
+      echo $STACK_ID
     
 
   # script:
