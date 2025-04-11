@@ -85,7 +85,7 @@ deploy:
         export CONTENT=$(cat deploy-compose.yml)
         export PAYLOEAD=(jq --null-input --arg compose "$CONTENT"'{"prune":true,"pullImage":true,"stackFileContent":"$compose"}')
         echo "$PAYLOAD"
-        curl -X PUT "${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" --json 
+        curl -X PUT "${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" --json "$PAYLOAD"
       fi
 
     
