@@ -30,6 +30,7 @@ build-job:
         - Dockerfile
         - "**/*.json"
         - ./api/index.ts
+    - when: always
 
 
 
