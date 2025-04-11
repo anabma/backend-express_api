@@ -119,8 +119,8 @@ stop_review:
         echo "$SWARM_ID not found!!" && exit 1; 
       fi
       echo "$STACK_NAME stack baby"
-      echo "$URL här e url baby"
-      export STACK_ID=$(curl "${URL}/stacks" -H "Authorization: Bearer $TOKEN_API" | jq '.[] | select(.Name == "'$STACK_NAME'") | .Id')
+    
+      export STACK_ID=$(curl "${URL}/stacks" -H "Authorization: Bearer $TOKEN_API" | jq '.[] | select(.Name == "$STACK_NAME") | .Id')
       echo $STACK_ID
       if [[ -z "$STACK_ID" ]]; then 
         echo "$STACK_ID not found baby" 
