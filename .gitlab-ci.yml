@@ -83,7 +83,9 @@ deploy:
       else 
         echo "update it"; 
         export CONTENT=$(cat deploy-compose.yml)
-        curl -X PUT "${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" --json '{"prune":true,"pullImage":true,"stackFileContent":"$CONTENT"}'
+        export PAYLOEAD=(jq --null-input --arg compose "$CONTENT"'{"prune":true,"pullImage":true,"stackFileContent":"$compose"}')
+        echo "$PAYLOAD"
+        curl -X PUT "${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" --json 
       fi
 
     
