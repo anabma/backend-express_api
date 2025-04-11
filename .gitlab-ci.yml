@@ -121,7 +121,7 @@ stop_review:
       echo "$STACK_NAME stack baby"
     
       STACK_ID=$(curl "${URL}/stacks" -H "Authorization: Bearer $TOKEN_API" | jq --arg name "$STACK_NAME" '.[] | select(.Name == "$name") | .Id')
-      echo $STACK_ID
+      echo "$STACK_ID"
       if [[ -z "$STACK_ID" ]]; then 
         echo "$STACK_ID not found baby" 
         exit 1 
