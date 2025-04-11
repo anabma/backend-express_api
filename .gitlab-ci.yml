@@ -63,7 +63,7 @@ deploy:
     - when: always
   environment:
     name: review/$CI_COMMIT_REF_NAME
-    url: https://$CI_PROJECT_NAMESPACE-$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME.cc25.chasacademy.dev/docs
+    url: https://$CI_PROJECT_NAMESPACE-$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME.$CI_ENVIRONMENT_DOMAIN/docs
     on_stop: stop_review
 
   script:
@@ -73,12 +73,12 @@ deploy:
       if [[ $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH ]]; then DOCKER_TAG=latest; else DOCKER_TAG=$CI_COMMIT_REF_NAME; fi
       export DOCKER_TAG
       export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username":"kipa","password":"o4OCeeWTYFEoseDe39EpVx1L7cph5h9y57FuU7QZ11w"}' | jq -r '.jwt')
-      export STACK_NAME=$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME-$CI_PROJECT_NAMESPACE
+      export STACK_NAME="$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME-$CI_PROJECT_NAMESPACE"
       envsubst < docker-compose.yml > deploy-compose.yml 
       cat deploy-compose.yml
       export ENTRYPOINT_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Id'  )
       echo "$ENTRYPOINT_ID"
-      export SWARM_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.info.Swarm.Cluster.ID' -r  )
+      export SWARM_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.info.Swarm.Cluster.ID' -r)
       if [[ -z "$SWARM_ID" ]]; then 
         echo "$SWARM_ID not found!!" && exit 1; 
       fi
@@ -103,7 +103,7 @@ stop_review:
     action: stop
   rules: 
     - if: $CI_MERGE_REQUEST_ID
-      when: manual 
+    when: manual 
   script:
     - |
       set -e
@@ -124,7 +124,7 @@ stop_review:
         echo "$STACK_ID not found" 
         exit 1 
       else 
-        echo "Deleting $STACK_NAME stack..."; 
+        echo "Deleting $STACK_NAME stack at ${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID..."; 
         curl -X DELETE "${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" 
       fi
 
