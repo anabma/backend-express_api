@@ -103,7 +103,7 @@ stop_review:
     action: stop
   rules: 
     - if: $CI_MERGE_REQUEST_ID
-    when: manual 
+    - when: manual 
   script:
     - |
       set -e
