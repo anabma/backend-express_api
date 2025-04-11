@@ -60,7 +60,7 @@ deploy:
     - when: always
   script:
     - |
-      set -euo pipefail
+      set -e
       export URL="https://portainer.cc25.chasacademy.dev/api"
       if [[ $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH ]]; then DOCKER_TAG=latest; else DOCKER_TAG=$CI_COMMIT_REF_NAME; fi
       export DOCKER_TAG
