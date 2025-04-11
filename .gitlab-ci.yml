@@ -82,7 +82,7 @@ deploy:
       if [[ -z "$SWARM_ID" ]]; then 
         echo "$SWARM_ID not found!!" && exit 1; 
       fi
-      export STACK_ID=$(curl "${URL}/stacks" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "'$STACK_NAME'") | .Id')
+      export STACK_ID=$(curl "${URL}/stacks" -H "Authorization:Bearer $TOKEN_API" | jq --arg name "$STACK_NAME" '.[] | select(.Name == "$name") | .Id')
       echo $STACK_ID
       if [[ -z "$STACK_ID" ]]; then 
         echo "create $STACK_NAME"; 
