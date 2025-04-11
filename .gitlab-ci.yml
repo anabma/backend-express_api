@@ -78,7 +78,7 @@ deploy:
       echo $STACK_ID
       if [[ $STACK_ID == "" ]]; then 
         echo "create $STACK_NAME"; 
-        curl -X POST "{$URL}/stacks/create/swarm/file?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" -F Name="$STACK_NAME" -F SwarmID="$SWARM_ID" -F file=@deploy-compose.yml; 
+        curl -X POST "${URL}/stacks/create/swarm/file?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" -F Name="$STACK_NAME" -F SwarmID="$SWARM_ID" -F file=@deploy-compose.yml; 
       else 
         echo "update it"; 
         
