@@ -69,7 +69,7 @@ deploy:
     - export SWARM_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.info.Swarm.Cluster.ID' -r  )
     - if [[ -z "$SWARM_ID" ]]; then echo "$SWARM_ID not found!!" && exit 1; fi
     - export STACK_ID=$(curl "${URL}/stacks" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "$STACK_NAME") | .Id')
-    - if [[ $STACK_ID == "" ]]; then echo "create $STACK_NAME" curl -X POST "$URL/stacks/create/swarm/file?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" -F Name="$STACK_NAME" -F SwarmID="$SWARM_ID" -F file=@deploy-compose.yml; else echo "update it"; fi
+    - if [[ $STACK_ID == "" ]]; then echo "create $STACK_NAME"; curl -X POST "$URL/stacks/create/swarm/file?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" -F Name="$STACK_NAME" -F SwarmID="$SWARM_ID" -F file=@deploy-compose.yml; else echo "update it"; fi
 
 
 
