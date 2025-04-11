@@ -112,7 +112,7 @@ stop_review:
       export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username":"kipa","password":"o4OCeeWTYFEoseDe39EpVx1L7cph5h9y57FuU7QZ11w"}' | jq -r '.jwt')
       export STACK_NAME=$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME-$CI_PROJECT_NAMESPACE
      
-      export ENTRYPOINT_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Id'  )
+      export ENTRYPOINT_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Id')
       echo "$ENTRYPOINT_ID"
       export SWARM_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.info.Swarm.Cluster.ID' -r  )
       if [[ -z "$SWARM_ID" ]]; then 
@@ -121,7 +121,7 @@ stop_review:
       export STACK_ID=$(curl "${URL}/stacks" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "'$STACK_NAME'") | .Id')
       echo $STACK_ID
       if [[ -z "$STACK_ID" ]]; then 
-        echo "$STACK_ID not found" 
+        echo "$STACK_ID not found baby" 
         exit 1 
       else 
         echo "Deleting $STACK_NAME stack at ${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID..."; 
