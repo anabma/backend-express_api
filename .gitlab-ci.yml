@@ -74,6 +74,7 @@ deploy:
       export DOCKER_TAG
       export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username":"kipa","password":"o4OCeeWTYFEoseDe39EpVx1L7cph5h9y57FuU7QZ11w"}' | jq -r '.jwt')
       export STACK_NAME=$CI_PROJECT_NAMESPACE-$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME
+      echo "här e token $TOKEN_API"
       envsubst < docker-compose.yml > deploy-compose.yml 
       cat deploy-compose.yml
       export ENTRYPOINT_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Id'  )
@@ -83,10 +84,10 @@ deploy:
         echo "$SWARM_ID not found!!" && exit 1; 
       fi
       STACK_ID=$(curl "${URL}/stacks" -H "Authorization:Bearer $TOKEN_API" | jq --arg name "$STACK_NAME" '.[] | select(.Name == $name) | .Id')
-      echo $STACK_ID
+      echo "här e stack id: $STACK_ID"
       if [[ -z "$STACK_ID" ]]; then 
         echo "create $STACK_NAME"; 
-        curl -X POST "${URL}/stacks/create/swarm/file?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" -F Name="$STACK_NAME" -F SwarmID="$SWARM_ID" -F file=@deploy-compose.yml; 
+        curl -X POST "${URL}/stacks/create/swarm/file?endpointId=$ENTRYPOINT_ID" -H "Authorization: Bearer $TOKEN_API" -F Name="$STACK_NAME" -F SwarmID="$SWARM_ID" -F file=@deploy-compose.yml; 
       else 
         echo "update it"; 
         export CONTENT=$(cat deploy-compose.yml)
