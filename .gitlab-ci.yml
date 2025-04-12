@@ -120,7 +120,7 @@ stop_review:
       fi
       echo "$STACK_NAME stack baby"
     
-      STACK_ID=$(curl https://portainer.cc25.chasacademy.dev/api/stacks -H "Authorization: Bearer $TOKEN_API" | jq --arg name "$STACK_NAME" '.[] | select(.Name == "$name") | .Id')
+      STACK_ID=$(curl https://portainer.cc25.chasacademy.dev/api/stacks -H "Authorization: Bearer $TOKEN_API" | jq --arg name "$STACK_NAME" '.[] | select(.Name == $name) | .Id')
       echo "$STACK_ID noooow"
       if [[ "$STACK_ID" = "" ]]; then 
         echo "$STACK_ID not found baby" 
