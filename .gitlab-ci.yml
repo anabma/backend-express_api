@@ -69,6 +69,9 @@ deploy:
   script:
     - |
       set -e
+      script:
+      ping -c 3 portainer.cc25.chasacademy.dev || (echo "Host unreachable!" && exit 1)
+
       export URL="https://portainer.cc25.chasacademy.dev/api"
       if [[ $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH ]]; then DOCKER_TAG=latest; else DOCKER_TAG=$CI_COMMIT_REF_NAME; fi
       export DOCKER_TAG
@@ -77,7 +80,7 @@ deploy:
       echo "här e token $TOKEN_API"
       envsubst < docker-compose.yml > deploy-compose.yml 
       cat deploy-compose.yml
-      export ENTRYPOINT_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Id'  )
+      export ENTRYPOINT_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Id' )
       echo "$ENTRYPOINT_ID"
       export SWARM_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.info.Swarm.Cluster.ID' -r)
       if [[ -z "$SWARM_ID" ]]; then 
