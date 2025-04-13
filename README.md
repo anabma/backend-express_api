@@ -6,7 +6,7 @@ _GUIDANCE FOR THIS REPO_
 **Steps:**
 - **Clone the repository:**
 
-_git clone_ git@git.chasacademy.dev:chas-challenge-2025/group-7/backend/express_api.git
+_git clone_ https://git.chasacademy.dev/chas-challenge-2025/group-7/backend/express_api
 
 - **Create a new feature branch:**
 
