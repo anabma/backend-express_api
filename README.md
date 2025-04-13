@@ -13,9 +13,9 @@ _git clone_ https://git.chasacademy.dev/chas-challenge-2025/group-7/backend/expr
 
 _git checkout -b new-feature_
 ****
- _**Develop and test locally on your feature branch.**_
+ - Develop and test locally on your feature branch.
 
- _**Run tests or start the app locally to ensure everything is working:**_
+ - **Run tests or start the app locally to ensure everything is working:**
 
 
 _npm run dev_
@@ -25,13 +25,13 @@ _npm run dev_
 
 _git push origin new-feature_
 
- _*Once pushed, go to GitLab and create a Merge Request from your feature branch to main.*_
+ - Once pushed, go to GitLab and create a Merge Request from your feature branch to main.
 
-*Start the pipeline automatically when the MR is created. You don’t need to trigger it manually.*
+- Start the pipeline automatically when the MR is created. You don’t need to trigger it manually.
 
-*Draft the MR until your feature is complete. In the GitLab MR settings:*
+- Draft the MR until your feature is complete. In the GitLab MR settings:
 
-**_Mark it as "Draft" to indicate it’s still in progress._**
+*_Mark it as "Draft" to indicate it’s still in progress._*
 - **Select "SQUASH COMMITS" and "DELETE SOURCE BRANCH" to maintain a clean commit history.**
 ****
 - **After pushing your changes, switch back to main and pull the latest changes:**
