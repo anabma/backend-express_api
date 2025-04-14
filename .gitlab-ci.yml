@@ -78,7 +78,7 @@ deploy:
       export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username":"kipa","password":"o4OCeeWTYFEoseDe39EpVx1L7cph5h9y57FuU7QZ11w"}' | jq -r '.jwt')
       echo "token: $TOKEN_API"
       export STACK_NAME=$CI_PROJECT_NAMESPACE-$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME
-      export NORMALIZED_STACK_NAME=$(echo "$STACK_NAME"| tr '[:upper:]''[:lower:]' | tr -cd '[:alnum:]-')
+      export NORMALIZED_STACK_NAME=$(echo "$STACK_NAME"| tr '[:upper:]' '[:lower:]' | tr -cd '[:alnum:]-')
       
       envsubst < docker-compose.yml > deploy-compose.yml 
       cat deploy-compose.yml
@@ -97,7 +97,7 @@ deploy:
       else 
         echo "update it..." 
         export CONTENT=$(cat deploy-compose.yml)
-        export PAYLOAD=$(jq --null-input --arg compose "$CONTENT" '{"prune":true,"pullImage":true,"stackFileContent":"$compose"}')
+        export PAYLOAD=$(jq --null-input --arg compose "$CONTENT" '{"prune":true,"pullImage":true,"stackFileContent":$compose}')
         echo "$PAYLOAD"
         curl -X PUT "${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" --json "$PAYLOAD" | jq
       fi
@@ -118,7 +118,7 @@ stop_review:
 
       export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username":"kipa","password":"o4OCeeWTYFEoseDe39EpVx1L7cph5h9y57FuU7QZ11w"}' | jq -r '.jwt')
       export STACK_NAME=$CI_PROJECT_NAMESPACE-$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME
-      export NORMALIZED_STACK_NAME=$(echo "$STACK_NAME"| tr '[:upper:]''[:lower:]' | tr -cd '[:alnum:]-')
+      export NORMALIZED_STACK_NAME=$(echo "$STACK_NAME"| tr '[:upper:]' '[:lower:]' | tr -cd '[:alnum:]-')
       
      
       export ENTRYPOINT_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Id')
