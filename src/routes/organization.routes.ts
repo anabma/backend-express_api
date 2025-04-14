@@ -1,5 +1,5 @@
 import express from "express"; 
-import { createOrganization, deleteOrganization, readManyOrganizations, readOneOrganization, updateOrganization } from "../controllers/organzation.controller";
+import { createOrganization, deleteOrganization, readManyOrganizations, readOneOrganization, updateOrganization } from "../controllers/organization.controller";
 
 const router = express.Router()
 
