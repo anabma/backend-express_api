@@ -78,6 +78,7 @@ deploy:
       export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username":"kipa","password":"o4OCeeWTYFEoseDe39EpVx1L7cph5h9y57FuU7QZ11w"}' | jq -r '.jwt')
       echo "token: $TOKEN_API"
       export STACK_NAME=$CI_PROJECT_NAMESPACE-$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME
+      export NORMALIZED_STACK_NAME=$(echo "$STACK_NAME"| tr '[:upper:]''[:lower:]' | tr -cd '[:alnum:]-')
       
       envsubst < docker-compose.yml > deploy-compose.yml 
       cat deploy-compose.yml
@@ -88,13 +89,13 @@ deploy:
       if [[ -z "$SWARM_ID" ]]; then 
         echo "$SWARM_ID not found!!" && exit 1; 
       fi
-      STACK_ID=$(curl "${URL}/stacks" -H "Authorization:Bearer $TOKEN_API" | jq --arg name "$STACK_NAME" '.[] | select(.Name == $name) | .Id')
+      STACK_ID=$(curl "${URL}/stacks" -H "Authorization:Bearer $TOKEN_API" | jq --arg name "$NORMALIZED_STACK_NAME" '.[] | select(.Name == $name) | .Id')
       echo "här e stack id: $STACK_ID"
       if [[ -z "$STACK_ID" ]]; then 
-        echo "create $STACK_NAME"; 
-        curl -X POST "${URL}/stacks/create/swarm/file?endpointId=$ENTRYPOINT_ID" -H "Authorization: Bearer $TOKEN_API" -F Name="$STACK_NAME" -F SwarmID="$SWARM_ID" -F file=@deploy-compose.yml; 
+        echo "create $NORMALIZED_STACK_NAME"; 
+        curl -X POST "${URL}/stacks/create/swarm/file?endpointId=$ENTRYPOINT_ID" -H "Authorization: Bearer $TOKEN_API" -F Name="$NORMALIZED_STACK_NAME" -F SwarmID="$SWARM_ID" -F file=@deploy-compose.yml; 
       else 
-        echo "update it"; 
+        echo "update it..." 
         export CONTENT=$(cat deploy-compose.yml)
         export PAYLOAD=$(jq --null-input --arg compose "$CONTENT" '{"prune":true,"pullImage":true,"stackFileContent":"$compose"}')
         echo "$PAYLOAD"
@@ -117,6 +118,8 @@ stop_review:
 
       export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username":"kipa","password":"o4OCeeWTYFEoseDe39EpVx1L7cph5h9y57FuU7QZ11w"}' | jq -r '.jwt')
       export STACK_NAME=$CI_PROJECT_NAMESPACE-$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME
+      export NORMALIZED_STACK_NAME=$(echo "$STACK_NAME"| tr '[:upper:]''[:lower:]' | tr -cd '[:alnum:]-')
+      
      
       export ENTRYPOINT_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Id')
       echo "$ENTRYPOINT_ID enpoit baby"
@@ -124,15 +127,15 @@ stop_review:
       if [[ -z "$SWARM_ID" ]]; then 
         echo "$SWARM_ID not found!!" && exit 1; 
       fi
-      echo "$STACK_NAME stack baby"
+      echo "$NORMALIZED_STACK_NAME stack baby"
     
-      STACK_ID=$(curl https://portainer.cc25.chasacademy.dev/api/stacks -H "Authorization: Bearer $TOKEN_API" | jq --arg name "$STACK_NAME" '.[] | select(.Name == $name) | .Id')
+      STACK_ID=$(curl https://portainer.cc25.chasacademy.dev/api/stacks -H "Authorization: Bearer $TOKEN_API" | jq --arg name "$NORMALIZED_STACK_NAME" '.[] | select(.Name == $name) | .Id')
       echo "$STACK_ID noooow"
       if [[ "$STACK_ID" = "" ]]; then 
         echo "$STACK_ID not found baby" 
         exit 1 
       else 
-        echo "Deleting $STACK_NAME stack at ${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID..."; 
+        echo "Deleting $NORMALIZED_STACK_NAME stack at ${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID..."; 
         curl -X DELETE "${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" 
       fi
 
