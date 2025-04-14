@@ -1,0 +1,8 @@
+model OrgProfile {
+  id           String         @id @default(uuid())
+  logo         String
+  colors       String
+  introText    String
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String @unique
+}

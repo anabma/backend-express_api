@@ -1,0 +1,20 @@
+model User {
+  id                 String         @id @default(uuid())
+  firstName           String
+  lastName           String
+  email              String         @unique
+  password           String
+  role               Role           @default(USER)
+  organization       Organization?  @relation("Org", fields: [organizationId], references: [id])
+  organizationId     String?
+  orgCourse          OrgCourse?     @relation(fields: [orgCourseId], references: [id])
+  orgCourseId        String?
+  Seat               Seat[]
+  ownedOrganizations Organization[] @relation("Owner")
+}
+
+enum Role {
+  USER
+  ADMIN
+  SUPERADMIN
+}

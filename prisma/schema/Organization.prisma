@@ -1,0 +1,12 @@
+model Organization {
+  id             String           @id @default(uuid())
+  name           String           @unique
+  owner          User             @relation("Owner", fields: [ownerId], references: [id])
+  ownerId        String
+  users          User[]           @relation("Org")
+  courses        OrgCourse[]
+  seats          Seat[]
+  profile        OrgProfile?
+  subscription   Subscription?
+  InvitationCode InvitationCode[]
+}

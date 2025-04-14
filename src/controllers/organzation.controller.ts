@@ -1,0 +1,112 @@
+import { Request, Response } from "express";
+
+import { prisma } from "../index";
+import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
+import { updateData } from "../utils/updateHelper";
+
+export const createOrganization = async (req: Request, res: Response) => {
+  const { name } = req.body;
+
+  const ownerId = "b78b28b1-1c70-4cea-86d2-732b8106b33a"; // Temp
+  //TODO: GET OWNERID FROM JWT?
+
+  try {
+    if (!name) {
+      res.status(400).json({ message: "Invalid arguments used" });
+    }
+
+    const org = await prisma.organization.create({
+      data: {
+        name,
+        owner: {
+          connect: {
+            id: ownerId,
+          },
+        },
+        profile: {
+          create: {
+            logo: "",
+            colors: "",
+            introText: "",
+          },
+        },
+        subscription: {
+          create: {
+            paymentInfo: "",
+            seatLimit: 0,
+          },
+        },
+      },
+    });
+    res.status(201).json({ message: org });
+  } catch (error) {
+    if (error instanceof PrismaClientKnownRequestError) {
+      if (error.code === "P2002") {
+        res
+          .status(409)
+          .json({ error: "Organization with that name already exists" });
+      } else {
+        console.log("Unknown errror");
+        res.status(500).json({ message: "couldn't create org" });
+      }
+    }
+  }
+};
+
+export const updateOrganization = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { name, ownerId } = req.body;
+
+  //TODO: MIDDLEWARE TO CHECK AUTHENTICATION OF PERSON UPDATING 
+
+  try {
+    const response = await updateData(id, {name, ownerId}, "organization");
+
+    res.status(200).json({ message: response });
+  } catch (error) {
+    res.status(500).json({message: "Unknown error"})
+  }
+};
+
+export const deleteOrganization = async (req: Request, res: Response) => {
+  const { id } = req.params
+
+    //TODO: MIDDLEWARE TO CHECK AUTHENTICATION OF PERSON UPDATING 
+
+  try {
+    const response = await prisma.organization.delete({where: {id}})
+    console.log(response)
+    res.status(200).json({message: "Organization successfully deleted"})
+  }
+  catch (error) {
+    console.error(error)
+    res.status(500).json({message: "Unknown error"})
+  }
+};
+
+export const readOneOrganization = async (req: Request, res:Response) => {
+  const { id } = req.params
+  try {
+    const response = await prisma.organization.findUnique({where:{id}, include: {subscription: true, profile: true}})
+
+    
+
+    res.status(200).json({message: response})
+  }
+  catch (error) {
+    console.error(error)
+    res.status(500).json({message: "Unknown error"})
+  }
+}
+
+export const readManyOrganizations = async (req: Request, res:Response) => {
+  try {
+    const response = await prisma.organization.findMany({include: {subscription: true, profile: true}})
+
+    res.status(200).json({message: response})
+  }
+  catch (error) {
+    console.error(error)
+    res.status(500).json({message: "Unknown error"})
+  }
+}

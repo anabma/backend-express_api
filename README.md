@@ -44,3 +44,4 @@ _git pull origin main_
 _If everything works as expected, change the MR status from **"Draft"** to **"Ready"** and merge it into main._
 ****
 * _Note: Always ask Kian or Anab for assistance if you run into issues._
+>>>>>>> README.md

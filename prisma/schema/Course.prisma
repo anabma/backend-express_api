@@ -1,0 +1,16 @@
+model Course {
+  id           String      @id @default(uuid())
+  name         String
+  description  String
+  learnifierId String
+  format       Format?
+  OrgCourse    OrgCourse[]
+}
+
+enum Format {
+  THREE
+  FIVE
+  SEVEN
+  NINE
+  ELEVEN
+}
