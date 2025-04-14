@@ -1,0 +1,9 @@
+model OrgCourse {
+  id             String        @id @default(uuid())
+  introText      String
+  course         Course        @relation(fields: [courseId], references: [id])
+  assignedUsers  User[]
+  courseId       String
+  Organization   Organization? @relation(fields: [organizationId], references: [id])
+  organizationId String?
+}

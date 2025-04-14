@@ -1,0 +1,7 @@
+model Seat {
+  id             String        @id @default(uuid())
+  user           User          @relation(fields: [userId], references: [id])
+  Organization   Organization? @relation(fields: [organizationId], references: [id])
+  organizationId String?
+  userId         String
+}
