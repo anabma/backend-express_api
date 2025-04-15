@@ -142,9 +142,5 @@ stop_review:
     
   
 
-    $(curl -sSL \
-        -H "Authorization: Bearer $PORTAINER_TOKEN" \
-        https://portainer.cc25.chasacademy.dev/api/endpoints \
-        | jq -r '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.Info.Swarm.Cluster.ID')
-
+    
 
