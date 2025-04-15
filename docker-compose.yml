@@ -24,14 +24,14 @@ services:
         - traefik.enable=true
         - traefik.docker.network=traefik-public
         - traefik.constraint-label=traefik-public
-        - traefik.http.routers.${STACK_NAME}-http.rule=Host(`${STACK_NAME}.cc25.chasacademy.dev`)
-        - traefik.http.routers.${STACK_NAME}-http.entrypoints=http
-        - traefik.http.routers.${STACK_NAME}-http.middlewares=https-redirect
-        - traefik.http.routers.${STACK_NAME}-https.rule=Host(`${STACK_NAME}.cc25.chasacademy.dev`)
-        - traefik.http.routers.${STACK_NAME}-https.entrypoints=https
-        - traefik.http.routers.${STACK_NAME}-https.tls=true
-        - traefik.http.routers.${STACK_NAME}-https.tls.certresolver=le
-        - traefik.http.services.${STACK_NAME}.loadbalancer.server.port=3000
+        - traefik.http.routers.${NORMALIZED_STACK_NAME}-http.rule=Host(`${NORMALIZED_STACK_NAME}.cc25.chasacademy.dev`)
+        - traefik.http.routers.${NORMALIZED_STACK_NAME}-http.entrypoints=http
+        - traefik.http.routers.${NORMALIZED_STACK_NAME}-http.middlewares=https-redirect
+        - traefik.http.routers.${NORMALIZED_STACK_NAME}-https.rule=Host(`${NORMALIZED_STACK_NAME}.cc25.chasacademy.dev`)
+        - traefik.http.routers.${NORMALIZED_STACK_NAME}-https.entrypoints=https
+        - traefik.http.routers.${NORMALIZED_STACK_NAME}-https.tls=true
+        - traefik.http.routers.${NORMALIZED_STACK_NAME}-https.tls.certresolver=le
+        - traefik.http.services.${NORMALIZED_STACK_NAME}.loadbalancer.server.port=3000
 
 networks:
   traefik-public:
