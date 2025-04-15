@@ -4,6 +4,10 @@ import express from "express";
 const app = express();
 const prisma = new PrismaClient();
 
+app.get("/", (req, res) => {
+  res.send("API is up and running!");
+});
+
 app.use(express.json());
 
 
