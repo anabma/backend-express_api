@@ -35,7 +35,7 @@ build-job:
 
 
 
-build-utlils:
+build-utils:
   stage: build
   image: docker:20
   before_script: 
@@ -46,7 +46,7 @@ build-utlils:
   rules:
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       changes:
-        - Dockerfile-utils
+        - Dockerfile-utills
     - when: always
   
 
@@ -55,7 +55,7 @@ build-utlils:
 deploy:
   stage: deploy
   needs:
-    - build-utlils
+    - build-utils
   image: $CI_REGISTRY_IMAGE/utils:latest
   rules:
     - if: $CI_MERGE_REQUEST_ID
@@ -127,7 +127,7 @@ stop_review:
       if [[ -z "$SWARM_ID" ]]; then 
         echo "$SWARM_ID not found!!" && exit 1; 
       fi
-      echo "$NORMALIZED_STACK_NAME stack baby"
+      echo "Stack name: $NORMALIZED_STACK_NAME "
     
       STACK_ID=$(curl "${URL}/stacks" -H "Authorization: Bearer $TOKEN_API" | jq --arg name "$NORMALIZED_STACK_NAME" '.[] | select(.Name == $name) | .Id')
       
