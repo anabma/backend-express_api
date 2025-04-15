@@ -84,7 +84,12 @@ deploy:
       cat deploy-compose.yml
       export ENTRYPOINT_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Id' )
       echo "$ENTRYPOINT_ID"
-      export SWARM_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.info.Swarm.Cluster.ID' -r)
+
+      export SWARM_ID=$(curl -sSL \
+      -H "Authorization: Bearer $PORTAINER_TOKEN" \
+      https://portainer.cc25.chasacademy.dev/api/endpoints \
+      | jq -r '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.Info.Swarm.Cluster.ID')
+
       echo "SwarmID: $SWARM_ID"
       if [[ -z "$SWARM_ID" ]]; then 
         echo "$SWARM_ID not found!!" && exit 1; 
@@ -122,8 +127,13 @@ stop_review:
       
      
       export ENTRYPOINT_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Id')
-      echo "$ENTRYPOINT_ID enpoit baby"
-      export SWARM_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.info.Swarm.Cluster.ID' -r  )
+      echo "$ENTRYPOINT_ID endpoint baby"
+
+      export SWARM_ID=$(curl -sSL \
+      -H "Authorization: Bearer $PORTAINER_TOKEN" \
+      https://portainer.cc25.chasacademy.dev/api/endpoints \
+      | jq -r '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.Info.Swarm.Cluster.ID')
+
       if [[ -z "$SWARM_ID" ]]; then 
         echo "$SWARM_ID not found!!" && exit 1; 
       fi
@@ -142,5 +152,6 @@ stop_review:
     
   
 
-    
 
+
+#$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.info.Swarm.Cluster.ID' -r)
