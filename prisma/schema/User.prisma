@@ -7,9 +7,10 @@ model User {
   role               Role           @default(USER)
   organization       Organization?  @relation("Org", fields: [organizationId], references: [id])
   organizationId     String?
-  orgCourse          OrgCourse?     @relation(fields: [orgCourseId], references: [id])
+  orgCourse          OrgCourse[]    
   orgCourseId        String?
   Seat               Seat[]
+  //team               Team[] 
   ownedOrganizations Organization[] @relation("Owner")
 }
 
