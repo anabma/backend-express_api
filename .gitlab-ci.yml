@@ -84,7 +84,7 @@ deploy:
       cat deploy-compose.yml
       export ENTRYPOINT_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Id' )
       echo "$ENTRYPOINT_ID"
-      export SWARM_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.info.Swarm.Cluster.ID' -r)
+      export SWARM_ID=$(curl "${URL}/endpoints" -H "Authorization: Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.Info.Swarm.Cluster.ID' -r)
       echo "SwarmID: $SWARM_ID"
       if [[ -z "$SWARM_ID" ]]; then 
         echo "$SWARM_ID not found!!" && exit 1; 
@@ -123,7 +123,7 @@ stop_review:
      
       export ENTRYPOINT_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Id')
       echo "$ENTRYPOINT_ID enpoit baby"
-      export SWARM_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.info.Swarm.Cluster.ID' -r  )
+      export SWARM_ID=$(curl "${URL}/endpoints" -H "Authorization: Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.Info.Swarm.Cluster.ID' -r)
       if [[ -z "$SWARM_ID" ]]; then 
         echo "$SWARM_ID not found!!" && exit 1; 
       fi
