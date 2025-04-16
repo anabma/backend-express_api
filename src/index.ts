@@ -1,29 +1,28 @@
 import { PrismaClient } from "@prisma/client";
 import express from "express";
-import organizationRouter from "./routes/organization.routes"
-import subscriptionRouter from "./routes/subscription.routes"
-import orgprofileRouter from "./routes/orgprofile.routes"
+import organizationRouter from "./routes/organization.routes";
+import subscriptionRouter from "./routes/subscription.routes";
+import orgprofileRouter from "./routes/orgprofile.routes";
 import userRoutes from "./routes/user.routes";
 import courseRoutes from "./routes/course.routes";
+import orgcourseRoutes from "./routes/orgcourse.routes";
 import { swaggerDocument } from "./swagger/swagger";
-import swaggerUi from 'swagger-ui-express';
-
+import swaggerUi from "swagger-ui-express";
 
 const app = express();
 export const prisma = new PrismaClient({
-  log: ['error', 'warn'],
+  log: ["error", "warn"],
 });
 app.use(express.json());
 
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
-app.use("/organizations", organizationRouter)
-app.use("/subscriptions", subscriptionRouter)
-app.use("/orgprofiles", orgprofileRouter)
+app.use("/organizations", organizationRouter);
+app.use("/subscriptions", subscriptionRouter);
+app.use("/orgprofiles", orgprofileRouter);
 app.use("/users", userRoutes);
 app.use("/courses", courseRoutes);
-
-
+app.use("/orgcourses", orgcourseRoutes);
 
 app.listen(3000, () => {
   console.log("Server is running on port 3000");
