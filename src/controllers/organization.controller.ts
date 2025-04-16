@@ -153,3 +153,16 @@ export const createInvitecode = async (req: Request, res:Response) => {
   }
 
 } 
+
+export const readInviteCodes = async (req: Request, res:Response) => {
+  const { orgId } = req.params
+  try {
+    const response = await prisma.organization.findUnique({where:{id:orgId}, include: {subscription: true, profile: true}})
+
+    res.status(200).json({message: response})
+  }
+  catch (error) {
+    console.error(error)
+    res.status(500).json({message: "Unknown error"})
+  }
+}

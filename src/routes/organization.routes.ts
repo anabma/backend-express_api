@@ -9,5 +9,7 @@ router.delete("/:id", deleteOrganization)
 router.get("/:id", readOneOrganization)
 router.get("/", readManyOrganizations)
 router.post("/:orgId/invite", createInvitecode);
+router.get("/:orgId/invite");
+
 
 export default router;
