@@ -5,13 +5,11 @@ model User {
   email              String         @unique
   password           String
   role               Role           @default(USER)
-  organization       Organization?  @relation("Org", fields: [organizationId], references: [id])
   organizationId     String?
-  orgCourse          OrgCourse[]    
-  orgCourseId        String?
-  Seat               Seat[]
-  //team               Team[] 
   ownedOrganizations Organization[] @relation("Owner")
+  Seat               Seat[]
+  OrgCourse          OrgCourse[]    
+  organization       Organization?  @relation("Org", fields: [organizationId], references: [id])
 }
 
 enum Role {

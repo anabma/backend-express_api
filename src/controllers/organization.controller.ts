@@ -157,7 +157,7 @@ export const createInvitecode = async (req: Request, res:Response) => {
 export const readInviteCodes = async (req: Request, res:Response) => {
   const { orgId } = req.params
   try {
-    const response = await prisma.organization.findUnique({where:{id:orgId}, include: {subscription: true, profile: true}})
+    const response = await prisma.invitationCode.findMany({where:{organizationId:orgId}})
 
     res.status(200).json({message: response})
   }
