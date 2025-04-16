@@ -1,7 +1,7 @@
 import express from "express"; 
 import { createInvitecode, createOrganization, deleteOrganization, readManyOrganizations, readOneOrganization, updateOrganization } from "../controllers/organization.controller";
 
-const router = express.Router()
+const router = express.Router();
 
 router.post("/", createOrganization)
 router.put("/:id", updateOrganization)
