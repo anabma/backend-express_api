@@ -1,0 +1,6 @@
+model GameFormat {
+  id     String   @id @default(uuid())
+  name   String
+  ages   Int[]
+  Course Course[]
+}

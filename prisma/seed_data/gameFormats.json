@@ -1,0 +1,27 @@
+[
+  {
+    "name": "3v3",
+    "ages": [6, 7],
+    "formatId": "THREE"
+  },
+  {
+    "name": "5v5",
+    "ages": [8, 9],
+    "formatId": "FIVE"
+  },
+  {
+    "name": "7v7",
+    "ages": [10, 11, 12],
+    "formatId": "SEVEN"
+  },
+  {
+    "name": "9v9",
+    "ages": [13, 14],
+    "formatId": "NINE"
+  },
+  {
+    "name": "11v11",
+    "ages": [15, 16, 17, 18, 19],
+    "formatId": "ELEVEN"
+  }
+]
