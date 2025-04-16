@@ -1,7 +1,7 @@
 // run command: npx prisma db seed
 // to seed the data to the database
 
-import { PrismaClient, Prisma, Course } from "@prisma/client";
+import { PrismaClient, Prisma, Course, GameFormat } from "@prisma/client";
 import fs from "fs";
 import path from "path";
 
@@ -25,6 +25,14 @@ const genData = {
   passwords: loadFromTxt("passwords.txt"),
   colors: loadFromTxt("colors.txt")
 }
+
+  // Load courses from JSON
+  type CourseCreate = Prisma.CourseCreateInput;
+  const courses = loadFromJson<CourseCreate[]>("courses.json");
+
+  // Load game formats from JSON
+  type GameFormatCreate = Prisma.GameFormatCreateInput;
+  const gameFormats = loadFromJson<GameFormatCreate[]>("gameFormats.json");
 
 /**
  * Loads data from a text file with entries separated by new lines.
@@ -111,11 +119,24 @@ function getRandom(array: string[], amount: number = 1): string | string[] {
  * @returns {Promise<void>}
  */
 async function main(): Promise<void> {
-  type CourseCreate = Prisma.CourseCreateInput;
-  const courses = loadFromJson<CourseCreate[]>("courses.json");
-
   // Get ORGS_AMOUNT random organization names from list
   const organizations = getRandom(genData.organizations, ORGS_AMOUNT);
+
+  // Create game formats
+  for (const format of gameFormats) {
+    const existingFormat = await prisma.gameFormat.findFirst({
+      where: { name: format.name }
+    });
+
+    if (!existingFormat) {
+      const newFormat = await prisma.gameFormat.create({
+        data: {
+          name: format.name,
+          ages: format.ages
+        }
+      });
+    }
+  }
 
   // Create courses
   // Save them in an array to create orgCourses later
@@ -127,12 +148,26 @@ async function main(): Promise<void> {
     });
 
     if (!existingCourse) {
+      const formatName = (() => {
+        if (!course.format) return "";
+        if (typeof course.format === "string") return course.format;
+        // Handle case where format might be from JSON with different structure
+        return (course.format as any).name || "";
+      })();
+      
+      const existingFormat = await prisma.gameFormat.findFirst({
+        where: { name: formatName }
+      });
+
       const newCourse = await prisma.course.create({
         data: {
           name: course.name,
           description: course.description,
           learnifierId: course.learnifierId || "default-id",
-          format: course.format || null
+          // Instead of directly using "format", use proper connection syntax
+          ...(existingFormat 
+            ? { gameFormatId: existingFormat.id } 
+            : {})
         }
       });
 

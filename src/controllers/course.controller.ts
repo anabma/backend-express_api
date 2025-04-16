@@ -1,5 +1,7 @@
 import { Request, Response } from "express";
-import { PrismaClient, Format } from "@prisma/client";
+import { PrismaClient } from "@prisma/client";
+import { updateData } from "../utils/updateHelper";
+
 const prisma = new PrismaClient();
 
 // GET /courses
@@ -45,22 +47,11 @@ export const createCourse = async (req: Request, res: Response) => {
 // PUT /course/:courseId
 export const updateCourse = async (req: Request, res: Response) => {
   const { courseId } = req.params;
-  const { name, description, learnifierId, format } = req.body;
+  const { name, description, learnifierId, gameFormatId } = req.body;
 
-  try {
-    const updateData: { name?: string, description?: string, learnifierId?: string, format?: Format } = {}
-
-    if (name) updateData.name = name;
-    if (description) updateData.description = description;
-    if (learnifierId) updateData.learnifierId = learnifierId;
-    if (format) updateData.format = format;
-
-    const updatedCourse = await prisma.course.update({
-      where: { id: courseId },
-      data: updateData
-    });
-
-    res.status(200).json({ data: updatedCourse });
+  try { 
+    const response = await updateData(courseId, {name, description, learnifierId, gameFormatId}, "course");
+    res.status(200).json({ data: response });
   } catch (error) {
     res.status(500).json({ error: "Internal server error" });
   }
