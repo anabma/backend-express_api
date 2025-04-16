@@ -1,8 +1,8 @@
 model InvitationCode {
   id             String       @id @default(uuid())
-  email          String
+  email          String       @unique
   code           String
-  organization   Organization @relation(fields: [organizationId], references: [id])
   userRole       Role         @default(USER)
   organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
 }
