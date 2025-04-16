@@ -8,12 +8,24 @@ import courseRoutes from "./routes/course.routes";
 import orgcourseRoutes from "./routes/orgcourse.routes";
 import { swaggerDocument } from "./swagger/swagger";
 import swaggerUi from "swagger-ui-express";
+import cors from 'cors';
 
 const app = express();
 export const prisma = new PrismaClient({
   log: ["error", "warn"],
 });
 app.use(express.json());
+
+const corsOptions = {
+  origin: 'http://localhost:3000',
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  allowedHeaders: ['Content-Type'], 
+  credentials: true
+};
+
+console.log('CORS Options:', corsOptions);
+
+app.use(cors(corsOptions));
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
