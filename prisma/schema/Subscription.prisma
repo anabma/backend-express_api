@@ -1,7 +1,7 @@
 model Subscription {
-  id             String           @id @default(uuid())
+  id             String       @id @default(uuid())
   paymentInfo    String
   seatLimit      Int
-  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  organizationId String           @unique
+  organizationId String       @unique
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 }
