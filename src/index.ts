@@ -9,14 +9,9 @@ import orgprofileRouter from "./routes/orgprofile.routes";
 import userRoutes from "./routes/user.routes";
 import courseRoutes from "./routes/course.routes";
 import orgcourseRoutes from "./routes/orgcourse.routes";
-<<<<<<< src/index.ts
 import teamRoutes from "./routes/team.routes";
-import { swaggerDocument } from "./swagger/swagger";
-import swaggerUi from "swagger-ui-express";
-=======
 import gameformatRoutes from "./routes/gameformat.routes";
 import cors from 'cors';
->>>>>>> src/index.ts
 
 const app = express();
 export const prisma = new PrismaClient({

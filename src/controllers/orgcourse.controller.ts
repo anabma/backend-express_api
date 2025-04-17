@@ -9,7 +9,7 @@ export const readManyOrgCourses = async (req: Request, res: Response) => {
       include: {
         course: true,
         Organization: true,
-        User: true,
+        assignedUsers: true,
       },
     });
     res.status(200).json({ data: orgCourses });
@@ -29,7 +29,7 @@ export const readOneOrgCourse = async (req: Request, res: Response) => {
       include: {
         course: true,
         Organization: true,
-        User: true,
+        assignedUsers: true,
       },
     });
     if (!orgCourse) {
@@ -45,7 +45,7 @@ export const readOneOrgCourse = async (req: Request, res: Response) => {
 
 //Create
 export const createOrgCourse = async (req: Request, res: Response) => {
-  const { courseId, organizationId, introText, assignedUserIds } = req.body;
+  const { courseId, organizationId, introText } = req.body;
 
   try {
     const newOrgCourse = await prisma.orgCourse.create({
@@ -53,12 +53,8 @@ export const createOrgCourse = async (req: Request, res: Response) => {
         courseId,
         organizationId,
         introText,
-        User: {
-          connect: assignedUserIds?.map((id: string) => ({ id })),
-        },
       },
       include: {
-        User: true,
         course: true,
       },
     });
@@ -81,14 +77,13 @@ export const updateOrgCourse = async (req: Request, res: Response) => {
       where: { id },
       data: {
         introText,
-        User: {
+        assignedUsers: {
           set: assignedUserIds?.map((id: string) => ({ id })),
         },
       },
       include: {
-        User: true,
-      },
-    });
+        assignedUsers: true,
+    }});
     res.status(200).json({ data: updateOrgCourse });
   } catch (error) {
     console.error(error);
