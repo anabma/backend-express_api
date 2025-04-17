@@ -7,5 +7,6 @@ router.post("/", controller.createUser);
 router.get("/:userId", controller.getUser);
 router.put("/:userId", controller.updateUser);
 router.delete("/:userId", controller.deleteUser);
+router.post("/:inviteCode", controller.createUserWithInviteCode)
 
 export default router;
