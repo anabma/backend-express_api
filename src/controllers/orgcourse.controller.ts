@@ -9,7 +9,7 @@ export const readManyOrgCourses = async (req: Request, res: Response) => {
       include: {
         course: true,
         Organization: true,
-        assignedUsers: true,
+        User: true,
       },
     });
     res.status(200).json({ data: orgCourses });
@@ -29,7 +29,7 @@ export const readOneOrgCourse = async (req: Request, res: Response) => {
       include: {
         course: true,
         Organization: true,
-        assignedUsers: true,
+        User: true,
       },
     });
     if (!orgCourse) {
@@ -47,20 +47,18 @@ export const readOneOrgCourse = async (req: Request, res: Response) => {
 export const createOrgCourse = async (req: Request, res: Response) => {
   const { courseId, organizationId, introText, assignedUserIds } = req.body;
 
-  console.log("Assigned user IDs:", assignedUserIds);
-
   try {
     const newOrgCourse = await prisma.orgCourse.create({
       data: {
         courseId,
         organizationId,
         introText,
-        assignedUsers: {
+        User: {
           connect: assignedUserIds?.map((id: string) => ({ id })),
         },
       },
       include: {
-        assignedUsers: true,
+        User: true,
         course: true,
       },
     });
@@ -83,12 +81,12 @@ export const updateOrgCourse = async (req: Request, res: Response) => {
       where: { id },
       data: {
         introText,
-        assignedUsers: {
+        User: {
           set: assignedUserIds?.map((id: string) => ({ id })),
         },
       },
       include: {
-        assignedUsers: true,
+        User: true,
       },
     });
     res.status(200).json({ data: updateOrgCourse });
