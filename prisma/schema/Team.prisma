@@ -1,0 +1,8 @@
+model Team {
+  id             String       @id @default(uuid())
+  year           Int
+  gender         String
+  coaches        User[]       @relation("Coaches")
+  organizationId String      
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}

@@ -1,0 +1,100 @@
+import { Request, Response } from "express";
+import { prisma } from "../index";
+
+export const createTeam = async (req: Request, res: Response) => {
+  const { year, gender, coaches, organizationId } = req.body;
+
+  try {
+    const newTeam = await prisma.team.create({
+      data: {
+        year,
+        gender,
+        coaches: {
+          connect: coaches?.map((id: string) => ({ id })),
+        },
+        organizationId,
+      },
+    });
+    res.status(201).json({ data: newTeam });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+export const readManyTeams = async (req: Request, res: Response) => {
+  try {
+    const teams = await prisma.team.findMany();
+    res.status(200).json({ data: teams });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+export const readOneTeam = async (req: Request, res: Response) => {
+  const { id } = req.params;
+
+  try {
+    const team = await prisma.team.findUnique({
+      where: { id },
+    });
+
+    if (!team) {
+      res.status(404).json({ error: "Team not found" });
+      return;
+    }
+    res.status(200).json({ data: team });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+export const readTeamsByOrganization = async (req: Request, res: Response) => {
+  const { orgId } = req.params;
+
+  try {
+    const teams = await prisma.team.findMany({
+      where: { organizationId: orgId },
+      include: { coaches: true },
+    });
+    res.status(200).json({ data: teams });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+export const updateTeam = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { year, coaches } = req.body;
+
+  try {
+    const team = await prisma.team.update({
+      where: { id },
+      data: {
+        year,
+        coaches: {
+          set: coaches?.map((id: string) => ({ id })),
+        },
+      },
+    });
+    res.status(200).json({ data: team });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+export const deleteTeam = async (req: Request, res: Response) => {
+  const { id } = req.params;
+
+  try {
+    await prisma.team.delete({ where: { id } });
+    res.status(200).json({ message: "Team deleted successfully." });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
