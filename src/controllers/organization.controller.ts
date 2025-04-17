@@ -126,7 +126,6 @@ export const createInvitecode = async (req: Request, res:Response) => {
   let inviteCode = "";
 
   try {
-
     while(inviteCode === "")
       {
         const tempCode = generateCode(10)
@@ -135,7 +134,6 @@ export const createInvitecode = async (req: Request, res:Response) => {
         })
         if(!findResponse) inviteCode = tempCode;
       }
-
     const newInvite = await prisma.invitationCode.create({
       data: {
         email, 
