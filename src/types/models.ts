@@ -13,8 +13,8 @@ export interface InvitationCode {
   email: string;
   code: string;
   organizationId: string;
-  organization: Organization;
-  userRole: Role; // 'USER' | 'ADMIN' | 'SUPERADMIN'
+  userRole: Role; // 'USER' | 'ADMIN' | 'SUPERADMIN' 
+  
 }
 
 export interface Organization {
