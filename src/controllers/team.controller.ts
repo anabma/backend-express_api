@@ -99,6 +99,29 @@ export const deleteTeam = async (req: Request, res: Response) => {
   }
 };
 
+export const getTeamCoaches = async (req: Request, res: Response) => {
+  const { teamId } = req.params;
+
+  try {
+    const team = await prisma.team.findUnique({
+      where: { id: teamId },
+      include: {
+        coaches: true
+      }
+    });
+
+    if (!team) {
+      return res.status(404).json({ error: "Team not found" });
+    }
+
+    res.status(200).json({ coaches: team.coaches });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+
 export const addCoachToTeam = async (req: Request, res: Response) => {
   const { teamId, userId } = req.params;
 
