@@ -1,5 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import express from "express";
+import passport from "passport";
+
 import { swaggerDocument } from "./swagger/swagger";
 import swaggerUi from "swagger-ui-express";
 
@@ -7,7 +9,11 @@ import organizationRouter from "./routes/organization.routes";
 import subscriptionRouter from "./routes/subscription.routes";
 import orgprofileRouter from "./routes/orgprofile.routes";
 import userRoutes from "./routes/user.routes";
+import authRoutes from './routes/auth.routes'
 import courseRoutes from "./routes/course.routes";
+
+import session from "express-session";
+const setup = require('./utils/passport')
 import orgcourseRoutes from "./routes/orgcourse.routes";
 import teamRoutes from "./routes/team.routes";
 import gameformatRoutes from "./routes/gameformat.routes";
@@ -19,6 +25,17 @@ export const prisma = new PrismaClient({
 });
 app.use(express.json());
 
+app.use(session({
+  secret: `${process.env.SESSION_KEY}`,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {maxAge: 24 * 60 * 60 * 1000, secure: false},
+}))
+app.use(passport.initialize());
+app.use(passport.session())
+
+
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 const corsOptions = {
   origin: 'http://localhost:5173',
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
@@ -37,6 +54,8 @@ app.use("/subscriptions", subscriptionRouter);
 app.use("/orgprofiles", orgprofileRouter);
 app.use("/users", userRoutes);
 app.use("/courses", courseRoutes);
+app.use('/auth', authRoutes)
+
 app.use("/orgcourses", orgcourseRoutes);
 app.use("/teams", teamRoutes);
 app.use("/gameformats", gameformatRoutes);

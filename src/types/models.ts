@@ -1,5 +1,21 @@
 export type Role = "USER" | "ADMIN" | "SUPERADMIN";
 
+export interface Profile {
+  name: string,
+  given_name: string,
+  family_name: string,
+  email: string,
+  email_verified: boolean,
+  id: string,
+}
+
+export interface SerializeUser extends Express.User  {
+  id?: string,
+  email?: string,
+  firstName?: string,
+  lastName?: string,
+}
+
 export interface Course {
   id: string;
   name: string;
