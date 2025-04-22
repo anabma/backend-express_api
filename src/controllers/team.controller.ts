@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { prisma } from "../index";
+import { getGameFormatByBirthYear } from "../utils/calculateTeamFormat";
 
 export const createTeam = async (req: Request, res: Response) => {
   const { year, gender, coaches, organizationId } = req.body;
@@ -15,7 +16,10 @@ export const createTeam = async (req: Request, res: Response) => {
         organizationId,
       },
     });
-    res.status(201).json({ data: newTeam });
+    res.status(201).json({ data: {
+      ...newTeam,
+      format: await getGameFormatByBirthYear(year)
+    } });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Internal server error" });
@@ -25,7 +29,15 @@ export const createTeam = async (req: Request, res: Response) => {
 export const readManyTeams = async (req: Request, res: Response) => {
   try {
     const teams = await prisma.team.findMany();
-    res.status(200).json({ data: teams });
+
+    const teamsWithFormat = await Promise.all(
+      teams.map(async team => ({
+        ...team,
+        format: await getGameFormatByBirthYear(team.year)
+      }))
+    );
+
+    res.status(200).json({ data: teamsWithFormat });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Internal server error" });
@@ -44,7 +56,10 @@ export const readOneTeam = async (req: Request, res: Response) => {
       res.status(404).json({ error: "Team not found" });
       return;
     }
-    res.status(200).json({ data: team });
+    res.status(200).json({ data: {
+      ...team,
+      format: await getGameFormatByBirthYear(team.year)
+    } });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Internal server error" });
@@ -59,7 +74,15 @@ export const readTeamsByOrganization = async (req: Request, res: Response) => {
       where: { organizationId: orgId },
       include: { coaches: true },
     });
-    res.status(200).json({ data: teams });
+
+    const teamsWithFormat = await Promise.all(
+      teams.map(async team => ({
+        ...team,
+        format: await getGameFormatByBirthYear(team.year)
+      }))
+    );
+
+    res.status(200).json({ data: teamsWithFormat });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Internal server error" });

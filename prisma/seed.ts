@@ -1,9 +1,12 @@
 // run command: npx prisma db seed
 // to seed the data to the database
 
-import { PrismaClient, Prisma, Course, GameFormat } from "@prisma/client";
-import fs from "fs";
-import path from "path";
+import { PrismaClient, Prisma, Course, User } from "@prisma/client";
+
+import { generateCode } from "../src/utils/generateInvCode";
+import { loadFromTxt, loadFromJson } from "../src/utils/loadFileData";
+import { getRandomArrayItems } from "../src/utils/arrayHelpers";
+import { generateRange } from "../src/utils/numberHelpers";
 
 const prisma = new PrismaClient();
 
@@ -13,103 +16,44 @@ ADJUSTABLE PARAMETERS
 // Adjust this to desired amount of organizations to generate
 const ORGS_AMOUNT = 10;
 // Change this to the [min, max] amount of users that should be generated per organization
-const USER_AMOUNT_RANGE = [5, 15];
+const USER_AMOUNT_RANGE = [5, 100];
 // Available subscription models
 const SEAT_LIMIT_OPTIONS = [10, 25, 50, 70, 100];
+// Invite code amount options
+const INVITE_CODE_OPTIONS = [0, 5, 0, 15, 0, 0, 0, 50, 0, 75];
+// Where the seed data to pull from is stored
+const DATA_LOCATION = "prisma/seed_data";
 
 // Data to pull from to generate random values
 const genData = {
-  organizations: loadFromTxt("organizations.txt"),
-  firstNames: loadFromTxt("firstNames.txt"),
-  lastNames: loadFromTxt("lastNames.txt"),
-  passwords: loadFromTxt("passwords.txt"),
-  colors: loadFromTxt("colors.txt")
+  organizations: loadFromTxt("organizations.txt", DATA_LOCATION),
+  firstNames: loadFromTxt("firstNames.txt", DATA_LOCATION),
+  lastNames: loadFromTxt("lastNames.txt", DATA_LOCATION),
+  passwords: loadFromTxt("passwords.txt", DATA_LOCATION),
+  colors: loadFromTxt("colors.txt", DATA_LOCATION)
 }
 
-  // Load courses from JSON
-  type CourseCreate = Prisma.CourseCreateInput;
-  const courses = loadFromJson<CourseCreate[]>("courses.json");
+// Load courses from JSON
+type CourseCreate = Prisma.CourseCreateInput;
+const courses = loadFromJson<CourseCreate[]>("courses.json", DATA_LOCATION);
 
-  // Load game formats from JSON
-  type GameFormatCreate = Prisma.GameFormatCreateInput;
-  const gameFormats = loadFromJson<GameFormatCreate[]>("gameFormats.json");
+// Load game formats from JSON
+type GameFormatCreate = Prisma.GameFormatCreateInput;
+const gameFormats = loadFromJson<GameFormatCreate[]>("gameFormats.json", DATA_LOCATION);
 
-/**
- * Loads data from a text file with entries separated by new lines.
- * Filters out empty lines and lines starting with "//".
- * 
- * @param {string} filename - The name of the file in the seed_data folder (without path)
- * @returns {string[]} An array of strings, each representing one line from the file
- * @example
- * const firstNames = loadFromTxt("firstNames.txt");
- */
-function loadFromTxt(filename: string): string[] {
-  const filePath = path.join(__dirname, "seed_data", filename);
-  
-  try {
-    // Read the file content and split by new lines
-    const fileContent = fs.readFileSync(filePath, "utf-8");
-    
-    // Split by new line and filter out any empty lines
-    return fileContent
-      .split('\n')
-      .map(line => line.trim())
-      .filter(line => line && !line.startsWith("//"));
-  } catch (error) {
-    console.error(`Error reading file ${filename}:`, error);
-    return [];
+// Generate user data with random values
+function generateUserData() {
+  const firstName = getRandomArrayItems(genData.firstNames, 0) as string;
+  const lastName = getRandomArrayItems(genData.lastNames, 0) as string;
+  const password = getRandomArrayItems(genData.passwords, 0) as string;
+
+  return {
+    firstName,
+    lastName,
+    password,
+    email: `${firstName}.${lastName}@email.com`.toLowerCase()
+    // todo: remove åäö etc. from email?
   }
-}
-
-/**
- * Loads and parses data from a JSON file.
- * 
- * @template T - The type of data expected from the JSON file
- * @param {string} filename - The name of the file in the seed_data folder (without path)
- * @returns {T} The parsed JSON data
- * @throws {Error} If the file cannot be read or parsed
- * @example
- * type CourseCreate = Prisma.CourseCreateInput;
- * const courses = loadFromJson<CourseCreate[]>("courses.json");
- */
-function loadFromJson<T>(filename: string): T {
-  const filePath = path.join(__dirname, "seed_data", filename);
-  
-  try {
-    const fileContent = fs.readFileSync(filePath, "utf-8");
-    return JSON.parse(fileContent) as T;
-  } catch (error) {
-    console.error(`Error reading JSON file ${filename}:`, error);
-    throw error;
-  }
-}
-
-/**
- * Returns random item(s) from the provided array.
- * 
- * @param {string[]} array - The array to pick random items from
- * @param {number} [amount=1] - Number of random items to return
- * @returns {string|string[]} A single string if amount is 0, otherwise an array of strings
- * @remarks
- * - If amount is 0, it defaults to 1
- * - When amount is 0, returns a single string instead of an array
- * @example
- * // Get a single random first name
- * const firstName = getRandom(firstNames, 0) as string;
- * 
- * // Get 3 random last names
- * const lastNames = getRandom(lastNames, 3) as string[];
- */
-function getRandom(array: string[], amount: number = 1): string | string[] {
-  if (amount === 0) amount = 1;
-  let returnData: string[] = [];
-
-  for (let i = 0; i < amount; i++) {
-    const randomArrayItem = array[Math.floor(Math.random() * array.length)];
-    returnData.push(randomArrayItem);
-  }
-
-  return amount === 1 ? returnData[0] : returnData;
 }
 
 /**
@@ -120,7 +64,7 @@ function getRandom(array: string[], amount: number = 1): string | string[] {
  */
 async function main(): Promise<void> {
   // Get ORGS_AMOUNT random organization names from list
-  const organizations = getRandom(genData.organizations, ORGS_AMOUNT);
+  const organizations = getRandomArrayItems(genData.organizations, ORGS_AMOUNT);
 
   // Create game formats
   for (const format of gameFormats) {
@@ -192,23 +136,21 @@ async function main(): Promise<void> {
     // If the organization doesn't exist, create a new one:
     if (!existingOrganization) {
       // Pick a random subscription model
-      const seatLimit = SEAT_LIMIT_OPTIONS[Math.floor(Math.random() * SEAT_LIMIT_OPTIONS.length)];
-      // Pick random values to assign to the admin user's attributes
-      const randomFirstName = getRandom(genData.firstNames, 0) as string;
-      const randomLastName = getRandom(genData.lastNames, 0) as string;
-      const randomPassword = getRandom(genData.passwords, 0) as string;
+      const seatLimit = getRandomArrayItems(SEAT_LIMIT_OPTIONS, 0);
+      // Generate random user data for the admin
+      const adminUserData = generateUserData();
 
       // Create an admin for the organization
       const adminUser = await prisma.user.upsert({
         where: { 
-          email: `${randomFirstName}.${randomLastName}@email.com`.toLowerCase()
+          email: adminUserData.email
         },
         update: {},
         create: {
-          email: `${randomFirstName}.${randomLastName}@email.com`.toLowerCase(),
-          firstName: randomFirstName,
-          lastName: randomLastName,
-          password: randomPassword,
+          email: adminUserData.email,
+          firstName: adminUserData.firstName,
+          lastName: adminUserData.lastName,
+          password: adminUserData.password,
           role: "ADMIN"
         }
       });
@@ -221,7 +163,7 @@ async function main(): Promise<void> {
           profile: {
             create: {
               logo: "logo.png",
-              colors: JSON.stringify(getRandom(genData.colors, 2)),
+              colors: JSON.stringify(getRandomArrayItems(genData.colors, 2)),
               introText: "Välkommen till vår förening!"
             }
           },
@@ -241,6 +183,41 @@ async function main(): Promise<void> {
       });
       
       let occupiedSeats = 0; // Keep track of how many seats are occupied
+
+      // Create invite codes for an organization
+      const randomCodeAmount = getRandomArrayItems(INVITE_CODE_OPTIONS, 0);
+
+      for (let i = 0; i < randomCodeAmount; i++) {
+        let randomUserData;
+        let existingInvitation;
+
+        do {
+          randomUserData = generateUserData();
+          // Check if an invitation with email already exists
+          existingInvitation = await prisma.invitationCode.findUnique({
+            where: { email: randomUserData.email }
+          });
+        } while (existingInvitation);
+
+        // Generate unique code
+        let inviteCode = "";
+        
+        while (!inviteCode) {
+          const tempCode = generateCode(10);
+          const existingCode = await prisma.invitationCode.findUnique({
+            where: { code: tempCode }
+          })
+          if (!existingCode) inviteCode = tempCode;
+        }
+
+        const invitationCode = await prisma.invitationCode.create({
+          data: {
+            organizationId: organization.id,
+            email: randomUserData.email,
+            code: inviteCode
+          }
+        });
+      }
       
       // Create orgCourses from all available courses
       for (const course of savedCourses) {
@@ -255,20 +232,19 @@ async function main(): Promise<void> {
 
       // Generate random amount (within provided range) of users that belong to the organization
       for (let i = 0; i < randomUserAmount; i++) {
-        const randomFirstName = getRandom(genData.firstNames, 0) as string;
-        const randomLastName = getRandom(genData.lastNames, 0) as string;
-        const randomPassword = getRandom(genData.passwords, 0) as string;
+        // Generate random user data
+        const regularUserData = generateUserData();
 
         const regularUser = await prisma.user.upsert({
           where: { 
-            email: `${randomFirstName}.${randomLastName}@email.com`.toLowerCase()
+            email: regularUserData.email
           },
           update: {},
           create: {
-            email: `${randomFirstName}.${randomLastName}@email.com`.toLowerCase(),
-            firstName: randomFirstName,
-            lastName: randomLastName,
-            password: randomPassword,
+            email: regularUserData.email,
+            firstName: regularUserData.firstName,
+            lastName: regularUserData.lastName,
+            password: regularUserData.password,
             role: "USER",
             organizationId: organization.id
           }
@@ -284,6 +260,94 @@ async function main(): Promise<void> {
           });
 
           occupiedSeats++;
+        }
+      }
+
+      // Create teams
+      const genders = ["Pojkar", "Flickor"];
+      const yearsRange = generateRange(2006, 2019);
+      const coachRange = [1, 3];
+
+      // Get all coaches for the organization
+      const availableCoaches = await prisma.user.findMany({
+        where: { 
+          organizationId: organization.id,
+          role: "USER"
+        }
+      });
+
+      let remainingCoaches = [...availableCoaches];
+
+      // Create all possible team combinations
+      const possibleTeams = [];
+      for (const gender of genders) {
+        for (const year of yearsRange) {
+          possibleTeams.push({ gender, year });
+        }
+      }
+
+      // Shuffle the possible teams to randomize creation order
+      const shuffledTeams = [...possibleTeams]
+      .sort(() => Math.random() - 0.5);
+
+      // Track created teams to prevent duplicates
+      const createdTeamKeys = new Set();
+
+      // Create teams until there are no more coaches
+      for (const teamInfo of shuffledTeams) {
+        // Generate a unique key for this team
+        const teamKey = `${teamInfo.gender}-${teamInfo.year}`;
+        
+        // Skip if this team already exists
+        if (createdTeamKeys.has(teamKey)) continue;
+
+        // Generate random number of coaches needed
+        const coachesNeeded = Math.floor(Math.random() * (coachRange[1] - coachRange[0] + 1)) + coachRange[0];
+
+        // Check if there are enough coaches left
+        if (remainingCoaches.length < coachesNeeded) break;
+
+        // Select random coaches from remaining pool
+        const selectedCoaches: User[] = [];
+        for (let i = 0; i < coachesNeeded; i++) {
+          const randomIndex = Math.floor(Math.random() * remainingCoaches.length);
+          selectedCoaches.push(remainingCoaches[randomIndex]);
+          // Remove the selected coach from available pool
+          remainingCoaches.splice(randomIndex, 1);
+        }
+
+        try {
+          const team = await prisma.$transaction(async (tx) => {
+            // Create the team
+            const newTeam = await tx.team.create({
+              data: {
+                organizationId: organization.id,
+                year: teamInfo.year,
+                gender: teamInfo.gender
+              }
+            });
+            
+            // Mark this team as created
+            createdTeamKeys.add(teamKey);
+            
+            // Then add coaches to the team
+            if (selectedCoaches.length > 0) {
+              return await tx.team.update({
+                where: { id: newTeam.id },
+                data: {
+                  coaches: {
+                    connect: selectedCoaches.map(coach => ({ id: coach.id }))
+                  }
+                },
+                include: { coaches: true }
+              });
+            }
+            
+            return newTeam;
+          });
+        } catch (error) {
+          // Put the coaches back in the pool if team creation fails
+          remainingCoaches.push(...selectedCoaches);
         }
       }
     }
