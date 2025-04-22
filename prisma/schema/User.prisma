@@ -8,9 +8,9 @@ model User {
   organizationId     String?
   ownedOrganizations Organization[] @relation("Owner")
   Seat               Seat[]
-  teams              Team[]         @relation("Coaches")
   organization       Organization?  @relation("Org", fields: [organizationId], references: [id])
   OrgCourse          OrgCourse[]    @relation("OrgCourseToUser")
+  teams     Team[]   @relation("CoachTeams")
 }
 
 enum Role {

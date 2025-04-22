@@ -98,3 +98,47 @@ export const deleteTeam = async (req: Request, res: Response) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
+
+export const addCoachToTeam = async (req: Request, res: Response) => {
+  const { teamId, userId } = req.params;
+
+  try {
+    const updatedTeam = await prisma.team.update({
+      where: { id: teamId },
+      data: {
+        coaches: {
+          connect: { id: userId }
+        }
+      },
+      include: { coaches: true }
+    });
+
+    res.status(200).json({ message: "Coach added to team", data: updatedTeam });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+export const removeCoachFromTeam = async (req: Request, res: Response) => {
+  const { teamId, userId } = req.params;
+
+  try {
+    const updatedTeam = await prisma.team.update({
+      where: { id: teamId },
+      data: {
+        coaches: {
+          disconnect: { id: userId }
+        }
+      },
+      include: { coaches: true }
+    });
+
+    res.status(200).json({ message: "Coach removed from team", data: updatedTeam });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+

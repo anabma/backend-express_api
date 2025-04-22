@@ -9,5 +9,4 @@ model Organization {
   seats          Seat[]
   subscription   Subscription?
   users          User[]           @relation("Org")
-  teams          Team[]
 }
