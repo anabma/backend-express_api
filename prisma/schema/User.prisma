@@ -1,18 +1,16 @@
 model User {
-  id               String         @id @default(uuid())
-  firstName        String
-  lastName         String
-  email            String         @unique
-  password         String
-  role             Role           @default(USER)
-  organizationId   String
-  organization     Organization?  @relation("Org", fields: [organizationId], references: [id])
-  Seat             Seat[]
-  OrgCourse        OrgCourse[]    @relation("OrgCourseToUser")
-  teams            Team[]         @relation("CoachTeams")
-  Organization     Organization[] 
-  ownerOfOrg       Organization?  @relation("Owner", fields: [organizationId], references: [id])
-  coachOfTeams     Team[]         @relation("CoachTeams")
+  id                String         @id @default(uuid())
+  firstName          String
+  lastName          String
+  email             String         @unique
+  password          String
+  role              Role           @default(USER)
+  organizationId    String
+  organization      Organization?  @relation("Org", fields: [organizationId], references: [id])
+  Seat              Seat[]
+  OrgCourse         OrgCourse[]    @relation("OrgCourseToUser")
+  teams             Team[]         @relation("TeamCoach")
+  ownedOrganization Organization? @relation("Owner")
 }
 
 enum Role {

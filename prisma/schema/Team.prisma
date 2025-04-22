@@ -4,8 +4,5 @@ model Team {
   gender         String
   organizationId String
   organization   Organization   @relation("TeamToOrganization", fields: [organizationId], references: [id])
-  teams          Team[]         @relation("CoachTeams")
-  teamId         String?
-  userId         String?
-  user           User?          @relation(fields: [userId], references: [id])
+  coaches        User[]         @relation("TeamCoach")
 }
