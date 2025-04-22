@@ -38,7 +38,7 @@ build-job:
         - docker-compose.yml
         - .gitlab-ci.yml
         - ./api/index.ts
-    # - when: always
+    - when: always
 
 
 
@@ -54,7 +54,7 @@ build-utils:
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       changes:
         - Dockerfile-utills
-    # - when: always
+    - when: always
   
 
   
@@ -67,7 +67,7 @@ deploy:
   rules:
     - if: $CI_MERGE_REQUEST_ID
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-    # - when: always
+    - when: always
   environment:
     name: review/$CI_COMMIT_REF_NAME
     url: https://review-$CI_COMMIT_REF_NAME.cc25.chasacademy.dev
