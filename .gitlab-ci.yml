@@ -1,13 +1,9 @@
 stages:
-  # - lint
+
   - build
   - deploy
   - teardown
-# lint:
-#   stage: lint
-#   image: $CI_REGISTRY_IMAGE:latest
-#   script: 
-#     - npm run lint
+
 build-job:
   image: docker:20
   stage: build
@@ -24,14 +20,25 @@ build-job:
     - if: $CI_MERGE_REQUEST_ID
       changes:
         - Dockerfile
-        - "**/*.json"
+        - package.json
+        - package-lock.json
+        - tsconfig.json
+        - src/**/*.ts
+        - docker-compose.yml
+        - .gitlab-ci.yml
         - ./api/index.ts
+
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       changes:
         - Dockerfile
-        - "**/*.json"
+        - package.json
+        - package-lock.json
+        - tsconfig.json
+        - src/**/*.ts
+        - docker-compose.yml
+        - .gitlab-ci.yml
         - ./api/index.ts
-    - when: always
+    # - when: always
 
 
 
@@ -47,7 +54,7 @@ build-utils:
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       changes:
         - Dockerfile-utills
-    - when: always
+    # - when: always
   
 
   
@@ -60,7 +67,7 @@ deploy:
   rules:
     - if: $CI_MERGE_REQUEST_ID
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-    - when: always
+    # - when: always
   environment:
     name: review/$CI_COMMIT_REF_NAME
     url: https://review-$CI_COMMIT_REF_NAME.cc25.chasacademy.dev
@@ -75,7 +82,7 @@ deploy:
       export URL="https://portainer.cc25.chasacademy.dev/api"
       if [[ $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH ]]; then DOCKER_TAG=latest; else DOCKER_TAG=$CI_COMMIT_REF_NAME; fi
       export DOCKER_TAG
-      export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username":"kipa","password":"o4OCeeWTYFEoseDe39EpVx1L7cph5h9y57FuU7QZ11w"}' | jq -r '.jwt')
+      export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username":"kipa","password":"${PASSWORD_KIA}"}' | jq -r '.jwt')
       
       export STACK_NAME=$CI_PROJECT_NAMESPACE-$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME
       export NORMALIZED_STACK_NAME=$(echo "$STACK_NAME"| tr '[:upper:]' '[:lower:]' | tr -cd '[:alnum:]-')
