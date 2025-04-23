@@ -69,3 +69,38 @@ export const readManySubscriptions = async (req: Request, res: Response) => {
     }
   }
 };
+
+export const activateSubscription = async (req: Request, res: Response) => {
+  const { orgId } = req.params;
+
+  try {
+    const subscription = await prisma.subscription.update({
+      where: { organizationId: orgId },
+      data: { status: "ACTIVE" },
+    });
+
+    res.status(200).json({ message: "Subscription activated", subscription });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+export const changeSubscription = async (req: Request, res: Response) => {
+  const { orgId } = req.params;
+  const { status } = req.body;
+
+  try {
+    const subscription = await prisma.subscription.update({
+      where: { organizationId: orgId },
+      data: { status },
+    });
+
+    res
+      .status(200)
+      .json({ message: "Subscription status updated", subscription });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
