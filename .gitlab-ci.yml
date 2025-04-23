@@ -83,7 +83,7 @@ deploy:
       if [[ $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH ]]; then DOCKER_TAG=latest; else DOCKER_TAG=$CI_COMMIT_REF_NAME; fi
       export DOCKER_TAG
       export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username":"kipa","password": "'$PASSWORD_KIA'"}' | jq -r '.jwt')
-      echo "$PASSWORD_KIA"
+      echo "$hellofromkia"
       export STACK_NAME=$CI_PROJECT_NAMESPACE-$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME
       export NORMALIZED_STACK_NAME=$(echo "$STACK_NAME"| tr '[:upper:]' '[:lower:]' | tr -cd '[:alnum:]-')
 
