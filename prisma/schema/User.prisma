@@ -1,16 +1,16 @@
 model User {
-  id                 String         @id @default(uuid())
+  id                String         @id @default(uuid())
   firstName          String
-  lastName           String
-  email              String         @unique
-  password           String
-  role               Role           @default(USER)
-  organizationId     String?
-  ownedOrganizations Organization[] @relation("Owner")
-  Seat               Seat[]
-  teams              Team[]         @relation("Coaches")
-  organization       Organization?  @relation("Org", fields: [organizationId], references: [id])
-  OrgCourse          OrgCourse[]    @relation("OrgCourseToUser")
+  lastName          String
+  email             String         @unique
+  password          String
+  role              Role           @default(USER)
+  organizationId    String
+  organization      Organization?  @relation("Org", fields: [organizationId], references: [id])
+  Seat              Seat[]
+  OrgCourse         OrgCourse[]    @relation("OrgCourseToUser")
+  teams             Team[]         @relation("TeamCoach")
+  ownedOrganization Organization? @relation("Owner")
 }
 
 enum Role {
@@ -18,3 +18,4 @@ enum Role {
   ADMIN
   SUPERADMIN
 }
+ 

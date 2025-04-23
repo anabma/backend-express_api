@@ -1,13 +1,13 @@
 model Organization {
   id             String           @id @default(uuid())
   name           String           @unique
-  ownerId        String
+  ownerId        String           @unique
+  owner          User             @relation("Owner", fields: [ownerId], references: [id])
   InvitationCode InvitationCode[]
   courses        OrgCourse[]
-  profile        OrgProfile?
-  owner          User             @relation("Owner", fields: [ownerId], references: [id])
+  profile         OrgProfile?
   seats          Seat[]
   subscription   Subscription?
   users          User[]           @relation("Org")
-  teams          Team[]
+  teams          Team[]           @relation("TeamToOrganization")
 }

@@ -18,6 +18,7 @@ import orgcourseRoutes from "./routes/orgcourse.routes";
 import teamRoutes from "./routes/team.routes";
 import gameformatRoutes from "./routes/gameformat.routes";
 import cors from 'cors';
+import teamRouter from "./routes/team.routes";
 
 const app = express();
 export const prisma = new PrismaClient({
@@ -39,7 +40,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 const corsOptions = {
   origin: 'http://localhost:5173',
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  allowedHeaders: ['Content-Type'], 
+  allowedHeaders: ['Content-Type'],
   credentials: true
 };
 
@@ -59,6 +60,7 @@ app.use('/auth', authRoutes)
 app.use("/orgcourses", orgcourseRoutes);
 app.use("/teams", teamRoutes);
 app.use("/gameformats", gameformatRoutes);
+app.use("/teams", teamRouter);
 
 app.listen(3000, () => {
   console.log("Server is running on port 3000");
