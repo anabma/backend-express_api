@@ -9,7 +9,8 @@ import {
   updateOrganization,
   readManySeatsByOrg,
   readOneSeatByOrg,
-  getOrganizationUsers
+  getOrganizationUsers,
+  updateSeat,
 } from "../controllers/organization.controller";
 
 const router = express.Router();
@@ -22,7 +23,10 @@ router.get("/", readManyOrganizations);
 router.post("/:orgId/invite", createInvitecode);
 router.get("/:orgId/invite", readInviteCodes);
 router.get("/:orgId/users", getOrganizationUsers);
+
 router.get("/:orgId/seats", readManySeatsByOrg);
 router.get("/:orgId/seats/:seatId", readOneSeatByOrg);
+
+router.put("/:orgId/seats/:seatId", updateSeat);
 
 export default router;
