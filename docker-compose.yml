@@ -46,8 +46,9 @@ networks:
   traefik-public:
     external: true
   internal:
-    # Internal network for inter-service communication
+    external: true
 
 volumes:
   postgres-data:
       external: false
+      
