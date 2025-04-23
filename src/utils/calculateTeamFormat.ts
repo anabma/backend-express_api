@@ -1,5 +1,4 @@
-import { PrismaClient } from "@prisma/client";
-const prisma = new PrismaClient();
+import { prisma } from "../index";
 
 export const getGameFormatByBirthYear = async (year: number) => {
   const currentYear = new Date().getFullYear();
@@ -9,5 +8,5 @@ export const getGameFormatByBirthYear = async (year: number) => {
 
   const gameFormat = gameFormats.find(format => format.ages.includes(playerAge));
   // console.log(gameFormat);
-  return gameFormat;
+  return gameFormat || null;
 }
