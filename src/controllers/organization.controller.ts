@@ -168,7 +168,7 @@ export const getOrganizationUsers = async (req: Request, res: Response) => {
   const { orgId } = req.params;
 
   try {
-    const users = await prisma.user.findFirst({
+    const users = await prisma.user.findMany({
       where: {
         organizationId: orgId,
       },
