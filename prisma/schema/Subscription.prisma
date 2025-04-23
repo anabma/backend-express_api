@@ -4,4 +4,10 @@ model Subscription {
   seatLimit      Int
   organizationId String       @unique
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  status         SubStatus    @default(INACTIVE)
+}
+
+enum SubStatus {
+  ACTIVE
+  INACTIVE
 }
