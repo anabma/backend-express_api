@@ -82,6 +82,22 @@ async function main(): Promise<void> {
     }
   }
 
+  // Create a superadmin
+  const superadminUserData = generateUserData();
+  const superadminUser = await prisma.user.upsert({
+    where: { 
+      email: superadminUserData.email
+    },
+    update: {},
+    create: {
+      email: superadminUserData.email,
+      firstName: superadminUserData.firstName,
+      lastName: superadminUserData.lastName,
+      password: superadminUserData.password,
+      role: "SUPERADMIN"
+    }
+  });
+
   // Create courses
   // Save them in an array to create orgCourses later
   let savedCourses: Course[] = [];
@@ -170,6 +186,7 @@ async function main(): Promise<void> {
           subscription: {
             create: {
               seatLimit,
+              status: "ACTIVE",
               paymentInfo: "stripe_info"
             }
           }
