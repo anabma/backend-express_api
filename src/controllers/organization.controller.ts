@@ -171,11 +171,9 @@ export const getOrganizationUsers = async (req: Request, res: Response) => {
       where: {
         organizationId: orgId,
       },
-
-      //Om vi vill hämta relaterade lag
-      // include: {
-      //   teams: true,
-      // },
+      include: {
+        teams: true, 
+      },
     });
 
     res.status(200).json({ users });

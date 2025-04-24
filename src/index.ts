@@ -13,12 +13,12 @@ import authRoutes from "./routes/auth.routes";
 import courseRoutes from "./routes/course.routes";
 
 import session from "express-session";
-const setup = require("./utils/passport");
 import orgcourseRoutes from "./routes/orgcourse.routes";
 import teamRoutes from "./routes/team.routes";
 import gameformatRoutes from "./routes/gameformat.routes";
 import cors from "cors";
 import meRoutes from "./routes/me.routes";
+import testRoutes from "./routes/test.routes";
 
 const app = express();
 export const prisma = new PrismaClient({
@@ -57,6 +57,7 @@ app.use("/orgprofiles", orgprofileRouter);
 app.use("/users", userRoutes);
 app.use("/courses", courseRoutes);
 app.use("/auth", authRoutes);
+app.use("/test", testRoutes)
 
 app.use("/orgcourses", orgcourseRoutes);
 app.use("/teams", teamRoutes);
