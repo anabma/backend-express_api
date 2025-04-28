@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import { PrismaClient, Format } from "@prisma/client";
+import { PrismaClient } from "@prisma/client";
 import { SerializeUser } from '../types/models'
 const prisma = new PrismaClient();
 
