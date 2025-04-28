@@ -107,3 +107,60 @@ export const createUserWithInviteCode = async (req: Request, res: Response) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
+
+export const uploadDocument = async (req: Request, res: Response) => {
+  const { userId } = req.params;
+  const { title, fileURL } = req.body;
+
+  try {
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId }
+    });
+
+    if (user?.role !== 'SUPERADMIN') {
+      res.status(403).json({ error: 'Only superadmins can upload documents' });
+      return;
+    }
+
+  const newDocument = await prisma.document.create({
+    data: {
+        title,
+        fileURL,
+        uploaderId: userId
+      },
+  });
+
+  res.status(200).json(newDocument);
+
+  }catch(error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+
+}
+
+export const getDocuments = async (req: Request, res: Response) => {
+  const { userId } = req.params;
+
+  try {
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId }
+    });
+
+    if (user?.role !== 'SUPERADMIN') {
+      res.status(403).json({ error: 'Only superadmins can upload documents' });
+      return;
+    }
+
+    const documents = await prisma.document.findMany()
+    res.status(200).json(documents)
+
+  }catch(error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+
+
+}
