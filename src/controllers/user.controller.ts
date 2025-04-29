@@ -110,7 +110,7 @@ export const createUserWithInviteCode = async (req: Request, res: Response) => {
 
 export const uploadDocument = async (req: Request, res: Response) => {
   const { userId } = req.params;
-  const { title, fileURL } = req.body;
+  const { title, fileURL, description } = req.body;
 
   try {
 
@@ -126,6 +126,7 @@ export const uploadDocument = async (req: Request, res: Response) => {
   const newDocument = await prisma.document.create({
     data: {
         title,
+        description,
         fileURL,
         uploaderId: userId
       },
