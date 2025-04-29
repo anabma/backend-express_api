@@ -1,7 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import express from "express";
 import passport from "passport";
-
+import cookieSession from 'cookie-session'
 import { swaggerDocument } from "./swagger/swagger";
 import swaggerUi from "swagger-ui-express";
 
@@ -12,7 +12,7 @@ import userRoutes from "./routes/user.routes";
 import authRoutes from "./routes/auth.routes";
 import courseRoutes from "./routes/course.routes";
 
-import session from "express-session";
+const setup = require("./utils/passport");
 import orgcourseRoutes from "./routes/orgcourse.routes";
 import teamRoutes from "./routes/team.routes";
 import gameformatRoutes from "./routes/gameformat.routes";
@@ -28,13 +28,25 @@ export const prisma = new PrismaClient({
 app.use(express.json());
 
 app.use(
-  session({
-    secret: `${process.env.SESSION_KEY}`,
-    resave: false,
-    saveUninitialized: false,
-    cookie: { maxAge: 24 * 60 * 60 * 1000, secure: false },
+  cookieSession({
+    name: 'academy',
+    keys : [ `${process.env.SESSION_KEY}`, `${process.env.SECRET_SESSION_KEY}`],
+    maxAge: 24 * 60 * 60 * 1000
   })
 );
+app.use(function(request, response, next) {
+  if (request.session && !request.session.regenerate) {
+    request.session.regenerate = (cb: Function) => {
+      cb()
+    }
+  }
+  if (request.session && !request.session.save) {
+    request.session.save = (cb: Function) => {
+      cb()
+    }
+  }
+  next()
+})
 app.use(passport.initialize());
 app.use(passport.session());
 
