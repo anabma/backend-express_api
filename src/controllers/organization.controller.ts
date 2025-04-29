@@ -89,8 +89,11 @@ export const readOneOrganization = async (req: Request, res: Response) => {
   try {
     const response = await prisma.organization.findUnique({
       where: { id },
-      include: { subscription: true, profile: true },
-    });
+      include: { subscription: true, profile: true, seats:true, users: {
+        include: {
+          teams: true
+        }}
+      }});
 
     res.status(200).json({ message: response });
   } catch (error) {

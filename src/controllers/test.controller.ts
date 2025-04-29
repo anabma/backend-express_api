@@ -46,6 +46,7 @@ export const getAdmin = async (req: Request, res: Response) => {
         OrgCourse: true,
         teams: true,
         ownedOrganization: true,
+        organizationId: true
       },});
     res.status(200).json({ data: user });
   } catch (error) {
