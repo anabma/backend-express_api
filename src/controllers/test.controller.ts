@@ -6,6 +6,7 @@ export const getUser = async (req: Request, res: Response) => {
   try {
     const user = await prisma.user.findFirst({where: {role: "USER"},
       select: {
+        id: true,
         firstName: true,
         lastName: true,
         email: true,
