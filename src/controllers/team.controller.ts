@@ -28,7 +28,13 @@ export const createTeam = async (req: Request, res: Response) => {
 
 export const readManyTeams = async (req: Request, res: Response) => {
   try {
-    const teams = await prisma.team.findMany();
+    const { org } = req.query;
+    const where = org ? { organizationId: org as string } : {};
+    
+    const teams = await prisma.team.findMany({
+      where,
+      include: { coaches: true },
+    });
 
     const teamsWithFormat = await Promise.all(
       teams.map(async team => ({

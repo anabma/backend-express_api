@@ -5,7 +5,11 @@ import { date } from "zod";
 //Read Many
 export const readManyOrgCourses = async (req: Request, res: Response) => {
   try {
+    const { org } = req.query;
+    const where = org ? { organizationId: org as string } : {};
+
     const orgCourses = await prisma.orgCourse.findMany({
+      where,
       include: {
         course: true,
         Organization: true,
