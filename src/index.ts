@@ -1,7 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import express from "express";
 import passport from "passport";
-import cookieSession from 'cookie-session'
+import cookieSession from "cookie-session";
 import { swaggerDocument } from "./swagger/swagger";
 import swaggerUi from "swagger-ui-express";
 
@@ -19,7 +19,7 @@ import gameformatRoutes from "./routes/gameformat.routes";
 import cors from "cors";
 import meRoutes from "./routes/me.routes";
 import testRoutes from "./routes/test.routes";
-import documentsRoutes from "./routes/documents.routes"
+import documentsRoutes from "./routes/documents.routes";
 
 const app = express();
 export const prisma = new PrismaClient({
@@ -29,24 +29,24 @@ app.use(express.json());
 
 app.use(
   cookieSession({
-    name: 'academy',
-    keys : [ `${process.env.SESSION_KEY}`, `${process.env.SECRET_SESSION_KEY}`],
-    maxAge: 24 * 60 * 60 * 1000
+    name: "academy",
+    keys: [`${process.env.SESSION_KEY}`, `${process.env.SECRET_SESSION_KEY}`],
+    maxAge: 24 * 60 * 60 * 1000,
   })
 );
-app.use(function(request, response, next) {
+app.use(function (request, response, next) {
   if (request.session && !request.session.regenerate) {
     request.session.regenerate = (cb: Function) => {
-      cb()
-    }
+      cb();
+    };
   }
   if (request.session && !request.session.save) {
     request.session.save = (cb: Function) => {
-      cb()
-    }
+      cb();
+    };
   }
-  next()
-})
+  next();
+});
 app.use(passport.initialize());
 app.use(passport.session());
 
@@ -70,7 +70,7 @@ app.use("/orgprofiles", orgprofileRouter);
 app.use("/users", userRoutes);
 app.use("/courses", courseRoutes);
 app.use("/auth", authRoutes);
-app.use("/test", testRoutes)
+app.use("/test", testRoutes);
 
 app.use("/orgcourses", orgcourseRoutes);
 app.use("/teams", teamRoutes);

@@ -8,7 +8,6 @@ const prisma = new PrismaClient();
 const ID = process.env.GOOGLE_CLIENT_ID ? process.env.GOOGLE_CLIENT_ID : '';
 const SECRET = process.env.GOOGLE_CLIENT_SECRET ? process.env.GOOGLE_CLIENT_SECRET : '';
 
-
 passport.serializeUser((user: SerializeUser, done) => {
     console.log('Inside serialize',user)
     done(null, user)
@@ -19,7 +18,6 @@ passport.deserializeUser((user: SerializeUser , done) => {
     done(null, user);
 })
 
-
 passport.use(
     new GoogleStrategy(
         {
@@ -27,7 +25,7 @@ passport.use(
             clientSecret: SECRET,
             callbackURL: "/auth/google/callback",
     }, async (_accessToken, _refreshToken, profile: Profile, done) => {
-        // callback after google login is completed 
+        // callback after google login is completed
         console.log('starting')
         const firstName = profile.given_name;
         const lastName = profile.family_name;
@@ -52,4 +50,3 @@ passport.use(
     }
 )
 );
-
