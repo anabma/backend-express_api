@@ -14,7 +14,7 @@ model User {
   documents         Document[]    
 }
 
-enum Role {
+enum RoleB {
   USER
   ADMIN
   SUPERADMIN
