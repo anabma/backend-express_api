@@ -1,0 +1,13 @@
+model Subscription {
+  id             String       @id @default(uuid())
+  paymentInfo    String
+  seatLimit      Int
+  organizationId String       @unique
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  status         SubStatus    @default(INACTIVE)
+}
+
+enum SubStatus {
+  ACTIVE
+  INACTIVE
+}
