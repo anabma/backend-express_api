@@ -1,8 +1,10 @@
 model Team {
-  id             String         @id @default(uuid())
+  id             String       @id @default(uuid())
   year           Int
   gender         String
   organizationId String
-  organization   Organization   @relation("TeamToOrganization", fields: [organizationId], references: [id])
-  coaches        User[]         @relation("TeamCoach")
+  organization   Organization @relation("TeamToOrganization", fields: [organizationId], references: [id])
+  coaches        User[]       @relation("TeamCoach")
+  gameFormat   GameFormat @relation(fields: [gameFormatId], references: [id])
+  gameFormatId String
 }
