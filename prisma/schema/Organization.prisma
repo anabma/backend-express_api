@@ -5,7 +5,7 @@ model Organization {
   owner          User             @relation("Owner", fields: [ownerId], references: [id])
   InvitationCode InvitationCode[]
   courses        OrgCourse[]
-  profile         OrgProfile?
+  profile        OrgProfile?
   seats          Seat[]
   subscription   Subscription?
   users          User[]           @relation("Org")

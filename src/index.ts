@@ -20,6 +20,7 @@ import cors from "cors";
 import meRoutes from "./routes/me.routes";
 import testRoutes from "./routes/test.routes";
 import documentsRoutes from "./routes/documents.routes";
+import feedbackRoutes from "./routes/feedback.routes";
 
 const app = express();
 export const prisma = new PrismaClient({
@@ -77,6 +78,7 @@ app.use("/teams", teamRoutes);
 app.use("/gameformats", gameformatRoutes);
 app.use("/me", meRoutes);
 app.use("/documents", documentsRoutes);
+app.use("/feedback", feedbackRoutes);
 
 app.listen(3000, () => {
   console.log("Server is running on port 3000");
