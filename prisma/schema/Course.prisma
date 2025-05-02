@@ -5,5 +5,5 @@ model Course {
   learnifierId String
   gameFormatId String?
   format       GameFormat? @relation(fields: [gameFormatId], references: [id])
-  OrgCourse    OrgCourse[]
+  orgCourse    OrgCourse[]
 }

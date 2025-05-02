@@ -115,7 +115,9 @@ export const readOneOrganization = async (req: Request, res: Response) => {
           firstName: true,
           lastName: true,
           email: true,
-          role: true
+          role: true,
+          teams:true,
+          orgCourse: true
         }
       };
       
@@ -128,7 +130,7 @@ export const readOneOrganization = async (req: Request, res: Response) => {
       where: { id },
       include: includeObj
     });
-
+    console.log(response)
     res.status(200).json({ data: response });
   } catch (error) {
     console.error(error);
