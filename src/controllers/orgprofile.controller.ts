@@ -16,13 +16,14 @@ export const updateOrgProfile = async (req: Request, res: Response) => {
     });
     if (!profId)
       throw new Error(`Couldn't find organization with id: ${orgId}`);
+    
     const response = await updateData(
       profId.id,
       { logo, colors, introText },
       "orgProfile"
     );
 
-    res.status(200).json({ message: response });
+    res.status(200).json({ data: response });
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: "Unknown error" });

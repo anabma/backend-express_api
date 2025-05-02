@@ -1,9 +1,11 @@
 import { Request, Response } from "express";
 
 import { prisma } from "../index";
+import { User } from "@prisma/client";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 import { updateData } from "../utils/updateHelper";
 import { generateCode } from "../utils/generateInvCode";
+import { addFullNameToUser } from '../utils/transformers';
 
 export const createOrganization = async (req: Request, res: Response) => {
   const { name } = req.body;
@@ -86,16 +88,48 @@ export const deleteOrganization = async (req: Request, res: Response) => {
 
 export const readOneOrganization = async (req: Request, res: Response) => {
   const { id } = req.params;
+  const { includeUsers, includeTeams, includeSeats } = req.query;
+
   try {
+    const includeObj: any = {
+      subscription: true,
+      profile: true,
+      owner: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true
+        }
+      }
+    };
+
+    if (includeSeats === "true") {
+      includeObj.seats = true;
+    }
+    
+    if (includeUsers === "true") {
+      includeObj.users = {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          role: true
+        }
+      };
+      
+      if (includeTeams === "true") {
+        includeObj.users.include = { teams: true };
+      }
+    }
+
     const response = await prisma.organization.findUnique({
       where: { id },
-      include: { subscription: true, profile: true, seats:true, users: {
-        include: {
-          teams: true
-        }}
-      }});
+      include: includeObj
+    });
 
-    res.status(200).json({ message: response });
+    res.status(200).json({ data: response });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Unknown error" });
@@ -105,10 +139,26 @@ export const readOneOrganization = async (req: Request, res: Response) => {
 export const readManyOrganizations = async (req: Request, res: Response) => {
   try {
     const response = await prisma.organization.findMany({
-      include: { subscription: true, profile: true },
+      include: { 
+        subscription: true, 
+        profile: true,
+        owner: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true
+          }
+        }
+      },
     });
 
-    res.status(200).json({ message: response });
+    const transformedResponse = response.map(org => ({
+      ...org,
+      owner: addFullNameToUser(org.owner as User),
+    }));
+
+    res.status(200).json({ data: transformedResponse });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Unknown error" });
@@ -178,8 +228,9 @@ export const getOrganizationUsers = async (req: Request, res: Response) => {
         teams: true, 
       },
     });
+    const transformedUsers = users.map(user => addFullNameToUser(user));
 
-    res.status(200).json({ users });
+    res.status(200).json({ data: transformedUsers });
   } catch (error) {
     console.error(error);
     res
@@ -199,7 +250,7 @@ export const readManySeatsByOrg = async (req: Request, res: Response) => {
       include: { seats: true },
     });
 
-    res.status(200).json({ message: response });
+    res.status(200).json({ data: response });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Internal server error" });
@@ -226,7 +277,7 @@ export const readOneSeatByOrg = async (req: Request, res: Response) => {
       return;
     }
 
-    res.status(200).json({ message: response });
+    res.status(200).json({ data: response });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Internal server error" });
