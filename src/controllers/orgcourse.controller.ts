@@ -12,7 +12,7 @@ export const readManyOrgCourses = async (req: Request, res: Response) => {
       where,
       include: {
         course: true,
-        Organization: true,
+        organization: true,
         assignedUsers: true,
       },
     });
@@ -50,7 +50,7 @@ export const readOneOrgCourse = async (req: Request, res: Response) => {
       where: { id },
       include: {
         course: true,
-        Organization: true,
+        organization: true,
         assignedUsers: true,
       },
     });

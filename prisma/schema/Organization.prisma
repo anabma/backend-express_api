@@ -3,7 +3,7 @@ model Organization {
   name           String           @unique
   ownerId        String           @unique
   owner          User             @relation("Owner", fields: [ownerId], references: [id])
-  InvitationCode InvitationCode[]
+  invitationCode InvitationCode[]
   courses        OrgCourse[]
   profile        OrgProfile?
   seats          Seat[]
