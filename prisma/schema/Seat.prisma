@@ -3,5 +3,5 @@ model Seat {
   organizationId String?
   userId         String?
   Organization   Organization? @relation(fields: [organizationId], references: [id])
-  user           User?          @relation(fields: [userId], references: [id])
+  user           User?         @relation(fields: [userId], references: [id])
 }

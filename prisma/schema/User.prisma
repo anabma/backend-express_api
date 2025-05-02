@@ -1,17 +1,19 @@
 model User {
-  id                String         @id @default(uuid())
-  firstName          String
+  id                String        @id @default(uuid())
+  firstName         String
   lastName          String
-  email             String         @unique
+  email             String        @unique
   password          String
-  role              Role           @default(USER)
+  role              Role          @default(USER)
   organizationId    String?
-  organization      Organization?  @relation("Org", fields: [organizationId], references: [id])
+  organization      Organization? @relation("Org", fields: [organizationId], references: [id])
   Seat              Seat[]
-  OrgCourse         OrgCourse[]    @relation("OrgCourseToUser")
-  teams             Team[]         @relation("TeamCoach")
-  ownedOrganization Organization?  @relation("Owner")
-  documents         Document[]    
+  OrgCourse         OrgCourse[]   @relation("OrgCourseToUser")
+  teams             Team[]        @relation("TeamCoach")
+  ownedOrganization Organization? @relation("Owner")
+  documents         Document[]
+  Feedback Feedback[] @relation("UserFeedback")
+
 }
 
 enum Role {
