@@ -22,7 +22,25 @@ export const readManyOrgCourses = async (req: Request, res: Response) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
+//Read Many from Specific Org
+export const readManyOrgCoursesFromOrg = async (req: Request, res: Response) => {
+  const { id } = req.params;
 
+  try {
+    const orgCourses = await prisma.orgCourse.findMany({
+      where: { organizationId: id },
+      include: {
+        course: true,
+        Organization: true,
+        assignedUsers: true,
+      },
+    });
+    res.status(200).json({ data: orgCourses });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
 //Read One
 export const readOneOrgCourse = async (req: Request, res: Response) => {
   const { id } = req.params;
@@ -94,7 +112,47 @@ export const updateOrgCourse = async (req: Request, res: Response) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
+//Update 
+//assign new user to specific OrgCourse
+export const AddUserToOrgCourse = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { user } = req.body;
 
+  try {
+    const orgcourse = await prisma.orgCourse.findUnique({
+      where: { id },
+      include: {
+        assignedUsers: {
+          select: {id: true}
+        }
+      }
+    })
+
+    if (orgcourse?.assignedUsers.some(currentUser => currentUser.id === user.id)) {
+      res.status(409).json({ data: `${user.firstName} already has access to this course.`});
+      return;
+    } else {
+      const oldUsers = orgcourse?.assignedUsers.map(user => ({id: user.id})) ?? [];
+      const updatedUsers = [...oldUsers, {id: user.id}]
+  
+      const updateOrgCourse = await prisma.orgCourse.update({
+        where: { id: orgcourse?.id },
+        data: {
+          assignedUsers: {
+            set: updatedUsers
+          }
+        },
+        include: {
+          assignedUsers: true
+        }
+      })
+      res.status(200).json({ data: `Added user : ${user.firstName} to orgCourse: ${orgcourse?.id}.` });
+    }
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
 //Delete
 export const deleteOrgCourse = async (req: Request, res: Response) => {
   const { id } = req.params;
