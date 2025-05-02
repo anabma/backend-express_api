@@ -1,4 +1,3 @@
-
 model GameFormat {
   id     String   @id @default(uuid())
   name   String
