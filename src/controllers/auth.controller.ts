@@ -16,7 +16,6 @@ export const logout = (req: Request, res: Response, next: NextFunction) => {
             } 
             else 
             {
-                req.session = null;
                 res.status(200).json({message: 'Logged out'})
             }
         })
