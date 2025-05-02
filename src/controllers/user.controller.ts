@@ -2,13 +2,16 @@ import { Request, Response } from "express";
 import { PrismaClient } from "@prisma/client";
 import { updateData } from "../utils/updateHelper";
 import { InvitationCode } from "../types/models";
+import { addFullNameToUser } from "../utils/transformers";
 const prisma = new PrismaClient();
 
 // GET /users
 export const getUsers = async (req: Request, res: Response) => {
   try {
     const users = await prisma.user.findMany();
-    res.status(200).json({ data: users });
+    res.status(200).json({
+      data: users.map(user => addFullNameToUser(user)) 
+    });
   } catch (error) {
     res.status(500).json({ error: "Internal server error" });
   }
@@ -20,7 +23,13 @@ export const getUser = async (req: Request, res: Response) => {
 
   try {
     const user = await prisma.user.findUnique({ where: { id: userId } });
-    res.status(200).json({ data: user });
+
+    if (!user) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    };
+
+    res.status(200).json({ data: addFullNameToUser(user) });
   } catch (error) {
     res.status(500).json({ error: "Internal server error" });
   }

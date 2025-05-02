@@ -165,7 +165,10 @@ export const addCoachToTeam = async (req: Request, res: Response) => {
       include: { coaches: true }
     });
 
-    res.status(200).json({ message: "Coach added to team", data: updatedTeam });
+    res.status(200).json({
+      data: updatedTeam,
+      message: "Coach added to team",
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Internal server error" });
@@ -186,7 +189,10 @@ export const removeCoachFromTeam = async (req: Request, res: Response) => {
       include: { coaches: true }
     });
 
-    res.status(200).json({ message: "Coach removed from team", data: updatedTeam });
+    res.status(200).json({
+      data: updatedTeam,
+      message: "Coach removed from team",
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Internal server error" });
