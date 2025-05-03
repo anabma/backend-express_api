@@ -23,7 +23,10 @@ export const readManyOrgCourses = async (req: Request, res: Response) => {
   }
 };
 //Read Many from Specific Org
-export const readManyOrgCoursesFromOrg = async (req: Request, res: Response) => {
+export const readManyOrgCoursesFromOrg = async (
+  req: Request,
+  res: Response
+) => {
   const { id } = req.params;
 
   try {
@@ -31,7 +34,7 @@ export const readManyOrgCoursesFromOrg = async (req: Request, res: Response) => 
       where: { organizationId: id },
       include: {
         course: true,
-        Organization: true,
+        organization: true,
         assignedUsers: true,
       },
     });
@@ -105,14 +108,15 @@ export const updateOrgCourse = async (req: Request, res: Response) => {
       },
       include: {
         assignedUsers: true,
-    }});
+      },
+    });
     res.status(200).json({ data: updateOrgCourse });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Internal server error" });
   }
 };
-//Update 
+//Update
 //assign new user to specific OrgCourse
 export const AddUserToOrgCourse = async (req: Request, res: Response) => {
   const { id } = req.params;
@@ -123,30 +127,39 @@ export const AddUserToOrgCourse = async (req: Request, res: Response) => {
       where: { id },
       include: {
         assignedUsers: {
-          select: {id: true}
-        }
-      }
-    })
+          select: { id: true },
+        },
+      },
+    });
 
-    if (orgcourse?.assignedUsers.some(currentUser => currentUser.id === user.id)) {
-      res.status(409).json({ data: `${user.firstName} already has access to this course.`});
+    if (
+      orgcourse?.assignedUsers.some((currentUser) => currentUser.id === user.id)
+    ) {
+      res
+        .status(409)
+        .json({ data: `${user.firstName} already has access to this course.` });
       return;
     } else {
-      const oldUsers = orgcourse?.assignedUsers.map(user => ({id: user.id})) ?? [];
-      const updatedUsers = [...oldUsers, {id: user.id}]
-  
+      const oldUsers =
+        orgcourse?.assignedUsers.map((user) => ({ id: user.id })) ?? [];
+      const updatedUsers = [...oldUsers, { id: user.id }];
+
       const updateOrgCourse = await prisma.orgCourse.update({
         where: { id: orgcourse?.id },
         data: {
           assignedUsers: {
-            set: updatedUsers
-          }
+            set: updatedUsers,
+          },
         },
         include: {
-          assignedUsers: true
-        }
-      })
-      res.status(200).json({ data: `Added user : ${user.firstName} to orgCourse: ${orgcourse?.id}.` });
+          assignedUsers: true,
+        },
+      });
+      res
+        .status(200)
+        .json({
+          data: `Added user : ${user.firstName} to orgCourse: ${orgcourse?.id}.`,
+        });
     }
   } catch (error) {
     console.error(error);
