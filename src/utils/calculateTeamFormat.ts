@@ -1,4 +1,4 @@
-import { prisma } from "../index";
+import { prisma } from "../lib/prisma";
 
 export const getGameFormatByBirthYear = async (year: number) => {
   const currentYear = new Date().getFullYear();

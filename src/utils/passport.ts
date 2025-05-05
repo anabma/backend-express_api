@@ -1,14 +1,12 @@
 import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth2";
 import { Profile, SerializeUser } from "../types/models";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../lib/prisma";
 import { createUser } from "../controllers/learnifier.controller";
 const username = process.env.LEANIFIER_PUBLIC_KEY
 const password = process.env.LEARNIFIER_SECRET_KEY
 let auth = btoa(`${username}:${password}`);
 const endpointURL = process.env.LEARNIFIER;
-
-const prisma = new PrismaClient();
 
 passport.serializeUser((user: SerializeUser, done) => {
   console.log("Inside serialize", user);

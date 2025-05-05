@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { prisma } from "../index";
+import { prisma } from "../lib/prisma";
 import { getGameFormatByBirthYear } from "../utils/calculateTeamFormat";
 
 export const createTeam = async (req: Request, res: Response) => {

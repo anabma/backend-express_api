@@ -1,9 +1,9 @@
 import { Request, Response } from "express";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../lib/prisma";
+
 import { updateData } from "../utils/updateHelper";
-import { InvitationCode } from "../types/models";
 import { addFullNameToUser } from "../utils/transformers";
-const prisma = new PrismaClient();
+import { InvitationCode } from "../types/models";
 
 // GET /users
 export const getUsers = async (req: Request, res: Response) => {

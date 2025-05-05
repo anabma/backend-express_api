@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
+import { prisma } from "../lib/prisma";
 
-import { prisma } from "../index";
 import { updateData } from "../utils/updateHelper";
 
 export const updateSubscription = async (req: Request, res: Response) => {
@@ -14,7 +14,9 @@ export const updateSubscription = async (req: Request, res: Response) => {
         id: true,
       },
     });
+    
     if (!subId) throw new Error("Couldn't get subscription ID");
+
     const response = await updateData(
       subId.id,
       { paymentInfo, seatLimit },

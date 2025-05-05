@@ -1,9 +1,9 @@
 import { Request, Response } from "express";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../lib/prisma";
 import { SerializeUser } from "../types/models";
-const prisma = new PrismaClient();
-const username = process.env.LEARNIFIER_PUBLIC_KEY
-const password = process.env.LEARNIFIER_SECRET_KEY
+
+const username = process.env.LEARNIFIER_PUBLIC_KEY;
+const password = process.env.LEARNIFIER_SECRET_KEY;
 let auth = btoa(`${username}:${password}`);
 const endpointURL = process.env.LEARNIFIER;
 

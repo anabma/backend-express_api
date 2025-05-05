@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 
 import { updateData } from "../utils/updateHelper";
-import { prisma } from "..";
+import { prisma } from "../lib/prisma";
 
 export const updateOrgProfile = async (req: Request, res: Response) => {
   const { logo, colors, introText } = req.body;

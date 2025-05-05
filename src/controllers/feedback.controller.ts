@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { prisma } from "../index";
+import { prisma } from "../lib/prisma";
 
 export const createFeedback = async (req: Request, res: Response) => {
   const { userId, email, category, message, rating } = req.body;

@@ -1,8 +1,7 @@
 import { Request, Response } from "express";
-import { PrismaClient } from "@prisma/client";
-import { updateData } from "../utils/updateHelper";
+import { prisma } from "../lib/prisma";
 
-const prisma = new PrismaClient();
+import { updateData } from "../utils/updateHelper";
 
 // GET /courses
 export const getCourses = async (req: Request, res: Response) => {
