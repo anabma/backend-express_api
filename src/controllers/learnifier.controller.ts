@@ -7,6 +7,11 @@ const password = process.env.LEARNIFIER_SECRET_KEY
 let auth = btoa(`${username}:${password}`);
 const endpointURL = process.env.LEARNIFIER;
 
+interface projectResponse {
+    name: string;
+    uuid: string;
+    userDescription: string;
+}
 
 // GET /learnifier/project
 export const projectList = async (req: Request, res: Response) => {
@@ -22,7 +27,8 @@ export const projectList = async (req: Request, res: Response) => {
         
         const response = await request.json();
         if(!response) res.status(500)
-        res.status(200).json({data: response})
+        console.log(response)
+        res.status(200).json({data: response.map((project:projectResponse) => {return {description: project.userDescription, name:project.name, id: project.uuid}})})
 
     } catch (error) {
         console.error('Error:', error)
