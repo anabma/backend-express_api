@@ -16,9 +16,7 @@ export const getUsers = async (req: Request, res: Response) => {
 
     const users = await prisma.user.findMany({
       where: filter,
-      include: {
-        teams: { select: { id: true } }
-      }
+      include: { teams: true }
     });
 
     res.status(200).json({
@@ -40,7 +38,7 @@ export const getUser = async (req: Request, res: Response) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      include: { teams: { select: { id: true }}}
+      include: { teams: true }
     });
 
     if (!user) {
