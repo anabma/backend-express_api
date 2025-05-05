@@ -3,15 +3,14 @@ model User {
   firstName         String
   lastName          String
   email             String        @unique
-  password          String
   role              Role          @default(USER)
   organizationId    String?
-  organization      Organization?  @relation("Org", fields: [organizationId], references: [id])
-  seat              Seat[]
-  orgCourse         OrgCourse[]    @relation("OrgCourseToUser")
-  teams             Team[]         @relation("TeamCoach")
-  ownedOrganization Organization?  @relation("Owner")
-  documents         Document[]    
+  organization      Organization? @relation("Org", fields: [organizationId], references: [id])
+  seat              Seat?
+  orgCourse         OrgCourse[]   @relation("OrgCourseToUser")
+  teams             Team[]        @relation("TeamCoach")
+  ownedOrganization Organization? @relation("Owner")
+  documents         Document[]
   feedback Feedback[] @relation("UserFeedback")
 
 }
