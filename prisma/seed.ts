@@ -93,7 +93,6 @@ async function main(): Promise<void> {
       email: superadminUserData.email,
       firstName: superadminUserData.firstName,
       lastName: superadminUserData.lastName,
-      password: superadminUserData.password,
       role: "SUPERADMIN"
     }
   });
@@ -166,7 +165,6 @@ async function main(): Promise<void> {
           email: adminUserData.email,
           firstName: adminUserData.firstName,
           lastName: adminUserData.lastName,
-          password: adminUserData.password,
           role: "ADMIN"
         }
       });
@@ -261,7 +259,6 @@ async function main(): Promise<void> {
             email: regularUserData.email,
             firstName: regularUserData.firstName,
             lastName: regularUserData.lastName,
-            password: regularUserData.password,
             role: "USER",
             organizationId: organization.id
           }

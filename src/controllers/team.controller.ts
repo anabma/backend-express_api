@@ -65,6 +65,7 @@ export const readOneTeam = async (req: Request, res: Response) => {
   try {
     const team = await prisma.team.findUnique({
       where: { id },
+      include: { gameFormat: { select: { name: true } } },
     });
 
     if (!team) {
@@ -73,7 +74,6 @@ export const readOneTeam = async (req: Request, res: Response) => {
     }
     res.status(200).json({ data: {
       ...team,
-      format: await getGameFormatByBirthYear(team.year)
     } });
   } catch (error) {
     console.error(error);

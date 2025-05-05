@@ -5,6 +5,6 @@ model Team {
   organizationId String
   organization   Organization @relation("TeamToOrganization", fields: [organizationId], references: [id])
   coaches        User[]       @relation("TeamCoach")
-  gameFormat   GameFormat @relation(fields: [gameFormatId], references: [id])
-  gameFormatId String
+  gameFormat   GameFormat? @relation(fields: [gameFormatId], references: [id])
+  gameFormatId String?
 }
