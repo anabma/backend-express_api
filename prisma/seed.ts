@@ -7,6 +7,7 @@ import { generateCode } from "../src/utils/generateInvCode";
 import { loadFromTxt, loadFromJson } from "../src/utils/loadFileData";
 import { getRandomArrayItems } from "../src/utils/arrayHelpers";
 import { generateRange } from "../src/utils/numberHelpers";
+import { getGameFormatByBirthYear } from "../src/utils/calculateTeamFormat";
 
 const prisma = new PrismaClient();
 
@@ -93,7 +94,6 @@ async function main(): Promise<void> {
       email: superadminUserData.email,
       firstName: superadminUserData.firstName,
       lastName: superadminUserData.lastName,
-      password: superadminUserData.password,
       role: "SUPERADMIN"
     }
   });
@@ -166,7 +166,6 @@ async function main(): Promise<void> {
           email: adminUserData.email,
           firstName: adminUserData.firstName,
           lastName: adminUserData.lastName,
-          password: adminUserData.password,
           role: "ADMIN"
         }
       });
@@ -261,21 +260,23 @@ async function main(): Promise<void> {
             email: regularUserData.email,
             firstName: regularUserData.firstName,
             lastName: regularUserData.lastName,
-            password: regularUserData.password,
             role: "USER",
             organizationId: organization.id
           }
         });
 
         // Assign user to a seat if there are seats available
-        if (occupiedSeats < seatLimit) {
-          const seat = await prisma.seat.create({
+        const existingSeat = await prisma.seat.findUnique({
+          where: { userId: regularUser.id }
+        });
+        
+        if (!existingSeat && occupiedSeats < seatLimit) {
+          await prisma.seat.create({
             data: {
               organizationId: organization.id,
-              userId: regularUser.id
+              userId: regularUser.id,
             }
           });
-
           occupiedSeats++;
         }
       }
@@ -335,12 +336,15 @@ async function main(): Promise<void> {
 
         try {
           const team = await prisma.$transaction(async (tx) => {
+
+          const gameFormat = await getGameFormatByBirthYear(teamInfo.year)
             // Create the team
             const newTeam = await tx.team.create({
               data: {
                 organizationId: organization.id,
                 year: teamInfo.year,
-                gender: teamInfo.gender
+                gender: teamInfo.gender,
+                gameFormatId: gameFormat?.id
               }
             });
             
