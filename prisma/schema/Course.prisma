@@ -6,4 +6,5 @@ model Course {
   gameFormatId String?
   format       GameFormat? @relation(fields: [gameFormatId], references: [id])
   orgCourse    OrgCourse[]
+  teams        Team[]
 }
