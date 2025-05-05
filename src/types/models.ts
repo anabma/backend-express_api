@@ -59,6 +59,7 @@ export interface User {
   orgCourse?: OrgCourse;
   Seat: Seat[];
   ownedOrganizations: Organization[];
+  // teams: string[];
 }
 
 export interface OrgCourse {

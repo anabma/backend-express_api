@@ -16,7 +16,11 @@ export const getUsers = async (req: Request, res: Response) => {
 
     const users = await prisma.user.findMany({
       where: filter,
+      include: {
+        teams: { select: { id: true } }
+      }
     });
+
     res.status(200).json({
       data: users.map(user => addFullNameToUser(user)),
       meta: {
@@ -34,7 +38,10 @@ export const getUser = async (req: Request, res: Response) => {
   const { userId } = req.params;
 
   try {
-    const user = await prisma.user.findUnique({ where: { id: userId } });
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      include: { teams: { select: { id: true }}}
+    });
 
     if (!user) {
       res.status(404).json({ error: "User not found" });
