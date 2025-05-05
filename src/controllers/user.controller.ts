@@ -8,9 +8,21 @@ const prisma = new PrismaClient();
 // GET /users
 export const getUsers = async (req: Request, res: Response) => {
   try {
-    const users = await prisma.user.findMany();
+    const { role, organizationId } = req.query;
+    const filter: any = {};
+    
+    if (role) filter.role = role as string;
+    if (organizationId) filter.organizationId = organizationId as string;
+
+    const users = await prisma.user.findMany({
+      where: filter,
+    });
     res.status(200).json({
-      data: users.map(user => addFullNameToUser(user)) 
+      data: users.map(user => addFullNameToUser(user)),
+      meta: {
+        total: users.length,
+        filters: { role, organizationId }
+      }
     });
   } catch (error) {
     res.status(500).json({ error: "Internal server error" });
