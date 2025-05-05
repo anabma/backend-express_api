@@ -1,0 +1,94 @@
+import { Request, Response } from "express";
+import { prisma } from "../lib/prisma";
+
+export class SeatController {
+  // *
+  // * GET BY ORGANIZATION
+  // *
+  async getByOrganization(req: Request, res: Response) {
+    const { orgId } = req.params;
+  
+    try {
+      const response = await prisma.organization.findMany({
+        where: { id: orgId },
+        include: { seats: true },
+      });
+  
+      res.status(200).json({ data: response });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  };
+
+  // *
+  // * GET BY ID
+  // *
+  async getById(req: Request, res: Response) {
+    const { orgId, seatId } = req.params;
+  
+    try {
+      const response = await prisma.organization.findUnique({
+        where: { id: orgId },
+        include: {
+          seats: {
+            where: { id: seatId },
+          },
+        },
+      });
+  
+      if (!response || response.seats.length === 0) {
+        res
+          .status(404)
+          .json({ message: "Seat not found for this organization." });
+        return;
+      }
+  
+      res.status(200).json({ data: response });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  };
+
+  // *
+  // * UPDATE
+  // *
+  async update(req: Request, res: Response) {
+    const { orgId, seatId } = req.params;
+    const { userId } = req.body;
+  
+    try {
+      const org = await prisma.organization.findUnique({
+        where: { id: orgId },
+        include: {
+          seats: {
+            where: { id: seatId },
+          },
+        },
+      });
+  
+      const seat = org?.seats[0];
+  
+      if (!seat) {
+        res.status(404).json({ message: "Seat not found for this organization" });
+        return;
+      }
+  
+      const updatedSeat = await prisma.seat.update({
+        where: { id: seatId },
+        data: {
+          user:
+            userId === "" ? { disconnect: true } : { connect: { id: userId } },
+        },
+        include: { user: true },
+      });
+      res.status(200).json({ data: updatedSeat });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  };  
+}
+
+export const seatController = new SeatController();

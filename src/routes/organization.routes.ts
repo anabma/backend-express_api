@@ -1,32 +1,28 @@
 import express from "express";
-import {
-  createInvitecode,
-  createOrganization,
-  deleteOrganization,
-  readInviteCodes,
-  readManyOrganizations,
-  readOneOrganization,
-  updateOrganization,
-  readManySeatsByOrg,
-  readOneSeatByOrg,
-  getOrganizationUsers,
-  updateSeat,
-} from "../controllers/organization.controller";
+import { organizationController } from "../controllers/organization.controller";
+import { invitationController } from "../controllers/invite.controller";
+import { seatController } from "../controllers/seat.controller";
+import { organizationUserController } from "../controllers/organization.user.controller";
 
 const router = express.Router();
 
-router.post("/", createOrganization);
-router.put("/:id", updateOrganization);
-router.delete("/:id", deleteOrganization);
-router.get("/:id", readOneOrganization);
-router.get("/", readManyOrganizations);
-router.post("/:orgId/invite", createInvitecode);
-router.get("/:orgId/invite", readInviteCodes);
-router.get("/:orgId/users", getOrganizationUsers);
+// Organization routes
+router.post("/", organizationController.create);
+router.get("/", organizationController.getAll);
+router.get("/:id", organizationController.getById);
+router.put("/:id", organizationController.update);
+router.delete("/:id", organizationController.delete);
 
-router.get("/:orgId/seats", readManySeatsByOrg);
-router.get("/:orgId/seats/:seatId", readOneSeatByOrg);
+// User routes
+router.get("/:orgId/users", organizationUserController.getAll);
 
-router.put("/:orgId/seats/:seatId", updateSeat);
+// Invitation routes
+router.post("/:orgId/invites", invitationController.create);
+router.get("/:orgId/invites", invitationController.getByOrganization);
+
+// Seat routes
+router.get("/:orgId/seats", seatController.getByOrganization);
+router.get("/:orgId/seats/:seatId", seatController.getById);
+router.put("/:orgId/seats/:seatId", seatController.update);
 
 export default router;
