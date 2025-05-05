@@ -31,7 +31,7 @@ export const readManyOrgCoursesFromOrg = async (req: Request, res: Response) => 
       where: { organizationId: id },
       include: {
         course: true,
-        Organization: true,
+        organization: true,
         assignedUsers: true,
       },
     });

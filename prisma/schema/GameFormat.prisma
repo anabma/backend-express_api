@@ -3,4 +3,5 @@ model GameFormat {
   name   String
   ages   Int[]
   Course Course[]
+  team   Team[]
 }

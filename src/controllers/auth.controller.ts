@@ -9,15 +9,17 @@ export const getAuth = (req: Request, res: Response) => {
 };
 
 export const logout = (req: Request, res: Response, next: NextFunction) => {
-  req.logout(function (err) {
-    if (err) {
-      return next(err), res.status(500).json({ message: "No one to logout" });
-    } else {
-      req.session = null;
-      res.status(200).json({ message: "Logged out" });
-    }
-  });
-};
+    req.logout(function(err) {
+        if (err) 
+            { 
+                return next(err), res.status(500).json({message: 'No one to logout'}) 
+            } 
+            else 
+            {
+                res.status(200).json({message: 'Logged out'})
+            }
+        })
+}
 
 export const oauthCallback = (
   req: Request,

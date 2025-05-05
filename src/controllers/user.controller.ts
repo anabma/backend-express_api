@@ -41,14 +41,13 @@ export const createUser = async (req: Request, res: Response) => {
     firstName,
     lastName,
     email,
-    password,
     // TODO: role
     // TODO: organization
   } = req.body;
 
   try {
     const user = await prisma.user.create({
-      data: { firstName, lastName, email, password },
+      data: { firstName, lastName, email },
     });
     res.status(201).json({ data: user });
   } catch (error) {
@@ -88,7 +87,7 @@ export const deleteUser = async (req: Request, res: Response) => {
 
 export const createUserWithInviteCode = async (req: Request, res: Response) => {
   const { inviteCode } = req.params;
-  const { firstName, lastName, password } = req.body;
+  const { firstName, lastName } = req.body;
   try {
     const userData: InvitationCode | null =
       await prisma.invitationCode.findFirst({ where: { code: inviteCode } });
@@ -102,7 +101,6 @@ export const createUserWithInviteCode = async (req: Request, res: Response) => {
         firstName,
         lastName,
         email: userData.email,
-        password,
         organizationId: userData.organizationId,
       },
     });

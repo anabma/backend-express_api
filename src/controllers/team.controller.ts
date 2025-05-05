@@ -6,6 +6,14 @@ export const createTeam = async (req: Request, res: Response) => {
   const { year, gender, coaches, organizationId } = req.body;
 
   try {
+
+    const gameFormat = await getGameFormatByBirthYear(year)
+
+    if (!gameFormat) {
+      res.status(400).json({ error: "No game format found for the given birth year" });
+      return
+    }
+
     const newTeam = await prisma.team.create({
       data: {
         year,
@@ -14,6 +22,7 @@ export const createTeam = async (req: Request, res: Response) => {
           connect: coaches?.map((id: string) => ({ id })),
         },
         organizationId,
+        gameFormatId: gameFormat?.id
       },
     });
     res.status(201).json({ data: {
