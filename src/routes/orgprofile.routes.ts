@@ -7,10 +7,8 @@ import { uploadImage } from "../controllers/orgimage.controller";
 import { upload } from "../middleware/upload";
 
 const router = express.Router();
-
-router.put("/:orgId", updateOrgProfile);
 router.get("/:orgId", getOrgProfile);
-// Image upload
-router.post("/:id/upload", upload.single("image"), uploadImage);
+router.post("/upload/:orgId", upload.single("image"), uploadImage);
+router.put("/:orgId", updateOrgProfile);
 
 export default router;
