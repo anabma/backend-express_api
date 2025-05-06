@@ -1,7 +1,7 @@
 import { Router } from "express";
 import * as controller from "../controllers/auth.controller";
 import passport from "passport";
-import { authCheck } from "../middleware/auth";
+import { authCheck, learnifierAccount } from "../middleware/auth";
 
 const router = Router();
 
@@ -21,6 +21,7 @@ router.get(
     failureMessage: true,
   }),
   authCheck,
+  learnifierAccount,
   controller.oauthCallback
 );
 router.post("/logout", authCheck, controller.logout);

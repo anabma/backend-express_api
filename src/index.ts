@@ -21,7 +21,7 @@ import meRoutes from "./routes/me.routes";
 import testRoutes from "./routes/test.routes";
 import feedbackRoutes from "./routes/feedback.routes";
 import documentsRoutes from "./routes/documents.routes"
-//import learnifierRoutes from './routes/learnifier.routes'
+import learnifierRoutes from './routes/learnifier.routes'
 
 const app = express();
 export const prisma = new PrismaClient({
@@ -73,7 +73,7 @@ app.use("/users", userRoutes);
 app.use("/courses", courseRoutes);
 app.use("/auth", authRoutes);
 app.use("/test", testRoutes)
-//app.use('/learnifier', learnifierRoutes)
+app.use('/learnifier', learnifierRoutes)
 
 app.use("/orgcourses", orgcourseRoutes);
 app.use("/teams", teamRoutes);
