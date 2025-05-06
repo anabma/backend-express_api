@@ -4,7 +4,14 @@ import { User } from "@prisma/client";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 
 import { updateData } from "../utils/updateHelper";
-import { addFullNameToUser } from '../utils/transformers';
+import { addFullNameToUser } from "../utils/transformers";
+
+// Functions:
+// CREATE
+// GET ALL
+// GET BY ID
+// UPDATE
+// DELETE
 
 export class OrganizationController {
   // *
@@ -14,13 +21,13 @@ export class OrganizationController {
     const { name } = req.body;
     const ownerId = "b78b28b1-1c70-4cea-86d2-732b8106b33a"; // Temp
     //TODO: GET OWNERID FROM JWT?
-  
+
     try {
       if (!name) {
         res.status(400).json({ message: "Invalid arguments used" });
         return;
       }
-  
+
       const org = await prisma.organization.create({
         data: {
           name,
@@ -61,28 +68,28 @@ export class OrganizationController {
   async getAll(req: Request, res: Response) {
     try {
       const organizations = await prisma.organization.findMany({
-        include: { 
-          subscription: true, 
+        include: {
+          subscription: true,
           profile: true,
           owner: {
             select: {
               id: true,
               firstName: true,
               lastName: true,
-              email: true
-            }
-          }
+              email: true,
+            },
+          },
         },
       });
-  
-      const transformedOrganizations = organizations.map(org => ({
+
+      const transformedOrganizations = organizations.map((org) => ({
         ...org,
         owner: addFullNameToUser(org.owner as User),
       }));
-  
+
       res.status(200).json({
         data: transformedOrganizations,
-        meta: { total: transformedOrganizations.length }
+        meta: { total: transformedOrganizations.length },
       });
     } catch (error) {
       console.error(error);
@@ -91,12 +98,12 @@ export class OrganizationController {
   }
 
   // *
-  // * GET ONE
+  // * GET BY ID
   // *
   async getById(req: Request, res: Response) {
     const { id } = req.params;
     const { includeUsers, includeTeams, includeSeats } = req.query;
-  
+
     try {
       const includeObj: any = {
         subscription: true,
@@ -106,15 +113,15 @@ export class OrganizationController {
             id: true,
             firstName: true,
             lastName: true,
-            email: true
-          }
-        }
+            email: true,
+          },
+        },
       };
-  
+
       if (includeSeats === "true") {
         includeObj.seats = true;
       }
-      
+
       if (includeUsers === "true") {
         includeObj.users = {
           select: {
@@ -123,11 +130,11 @@ export class OrganizationController {
             lastName: true,
             email: true,
             role: true,
-            teams:true,
-            orgCourse: true
-          }
+            teams: true,
+            orgCourse: true,
+          },
         };
-        
+
         if (includeTeams === "true") {
           includeObj.users.include = { teams: true };
         }
@@ -135,12 +142,12 @@ export class OrganizationController {
 
       const organization = await prisma.organization.findUnique({
         where: { id },
-        include: includeObj
+        include: includeObj,
       });
 
       if (!organization) {
-       res.status(404).json({ message: "Organization not found" });
-       return;
+        res.status(404).json({ message: "Organization not found" });
+        return;
       }
 
       res.status(200).json({ data: organization });
@@ -156,11 +163,15 @@ export class OrganizationController {
   async update(req: Request, res: Response) {
     const { id } = req.params;
     const { name, ownerId } = req.body;
-  
+
     //TODO: MIDDLEWARE TO CHECK AUTHENTICATION OF PERSON UPDATING
-  
+
     try {
-      const updatedOrg = await updateData(id, { name, ownerId }, "organization");
+      const updatedOrg = await updateData(
+        id,
+        { name, ownerId },
+        "organization"
+      );
       res.status(200).json({ data: updatedOrg });
     } catch (error) {
       res.status(500).json({ message: "Failed to update organization" });
@@ -174,7 +185,7 @@ export class OrganizationController {
     const { id } = req.params;
 
     //TODO: MIDDLEWARE TO CHECK AUTHENTICATION OF PERSON UPDATING
-  
+
     try {
       const response = await prisma.organization.delete({ where: { id } });
       console.log(response);

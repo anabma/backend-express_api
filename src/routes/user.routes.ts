@@ -1,12 +1,16 @@
 import { Router } from "express";
-import * as controller from "../controllers/user.controller";
+import { userController } from "../controllers/user.controller";
+
 const router = Router();
 
-router.get("/", controller.getUsers);
-router.post("/", controller.createUser);
-router.get("/:userId", controller.getUser);
-router.put("/:userId", controller.updateUser);
-router.delete("/:userId", controller.deleteUser);
-router.post("/:inviteCode", controller.createUserWithInviteCode);
+// User routes
+router.post("/", userController.create);
+router.get("/", userController.getAll);
+router.get("/:userId", userController.getById);
+router.put("/:userId", userController.update);
+router.delete("/:userId", userController.delete);
+
+// Invite routes
+router.post("/invite/:inviteCode", userController.createWithInviteCode);
 
 export default router;

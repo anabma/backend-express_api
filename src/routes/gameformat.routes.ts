@@ -1,8 +1,10 @@
 import { Router } from "express";
-import * as controller from "../controllers/gameformat.controller";
+import { gameFormatController } from "../controllers/gameformat.controller";
+
 const router = Router();
 
-router.get("/", controller.getGameFormats);
-router.get("/:formatId", controller.getGameFormat);
+// GameFormat routes
+router.get("/", gameFormatController.getAll);
+router.get("/:formatId", gameFormatController.getById);
 
 export default router;

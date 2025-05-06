@@ -2,6 +2,10 @@ import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { generateCode } from "../utils/generateInvCode";
 
+// Functions:
+// CREATE
+// GET BY ORGANIZATION
+
 export class InvitationController {
   // *
   // * CREATE

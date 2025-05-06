@@ -1,167 +1,319 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
-import { date } from "zod";
 
-//Read Many
-export const readManyOrgCourses = async (req: Request, res: Response) => {
-  try {
-    const { org } = req.query;
-    const where = org ? { organizationId: org as string } : {};
+// Functions:
+// CREATE
+// GET ALL
+// GET BY ORGANIZATION
+// GET BY ID
+// UPDATE
+// DELETE
+// ASSIGN USER TO COURSE
+// REMOVE USER FROM COURSE
+// GET USERS FOR COURSE
 
-    const orgCourses = await prisma.orgCourse.findMany({
-      where,
-      include: {
-        course: true,
-        organization: true,
-        assignedUsers: true,
-      },
-    });
-    res.status(200).json({ data: orgCourses });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
-//Read Many from Specific Org
-export const readManyOrgCoursesFromOrg = async (req: Request, res: Response) => {
-  const { id } = req.params;
+export class OrganizationCourseController {
+  // *
+  // * CREATE
+  // *
+  async create(req: Request, res: Response) {
+    const { courseId, organizationId, introText } = req.body;
 
-  try {
-    const orgCourses = await prisma.orgCourse.findMany({
-      where: { organizationId: id },
-      include: {
-        course: true,
-        organization: true,
-        assignedUsers: true,
-      },
-    });
-    res.status(200).json({ data: orgCourses });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
-//Read One
-export const readOneOrgCourse = async (req: Request, res: Response) => {
-  const { id } = req.params;
-
-  try {
-    const orgCourse = await prisma.orgCourse.findUnique({
-      where: { id },
-      include: {
-        course: true,
-        organization: true,
-        assignedUsers: true,
-      },
-    });
-    if (!orgCourse) {
-      res.status(404).json({ message: "OrgCourse not found" });
-      return;
-    }
-    res.status(200).json({ data: orgCourse });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
-
-//Create
-export const createOrgCourse = async (req: Request, res: Response) => {
-  const { courseId, organizationId, introText } = req.body;
-
-  try {
-    const newOrgCourse = await prisma.orgCourse.create({
-      data: {
-        courseId,
-        organizationId,
-        introText,
-      },
-      include: {
-        course: true,
-      },
-    });
-    res.status(201).json({ data: newOrgCourse });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
-
-//Update
-//Här ersätts bara alla assignedUsers, vilket även det kanske borde göras bättre sen
-//En endpoint för att hantera assignedUsers-logiken (lägga till, ta bort användare), eller flera endpoints?
-export const updateOrgCourse = async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const { introText, assignedUserIds } = req.body;
-
-  try {
-    const updateOrgCourse = await prisma.orgCourse.update({
-      where: { id },
-      data: {
-        introText,
-        assignedUsers: {
-          set: assignedUserIds?.map((id: string) => ({ id })),
+    try {
+      const newOrgCourse = await prisma.orgCourse.create({
+        data: {
+          courseId,
+          organizationId,
+          introText,
         },
-      },
-      include: {
-        assignedUsers: true,
-    }});
-    res.status(200).json({ data: updateOrgCourse });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
+        include: {
+          course: true,
+        },
+      });
+      
+      res.status(201).json({ data: newOrgCourse });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Internal server error" });
+    }
   }
-};
-//Update 
-//assign new user to specific OrgCourse
-export const AddUserToOrgCourse = async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const { user } = req.body;
 
-  try {
-    const orgcourse = await prisma.orgCourse.findUnique({
-      where: { id },
-      include: {
-        assignedUsers: {
-          select: {id: true}
-        }
+  // *
+  // * GET ALL
+  // *
+  async getAll(req: Request, res: Response) {
+    try {
+      const { org } = req.query;
+      const where = org ? { organizationId: org as string } : {};
+
+      const orgCourses = await prisma.orgCourse.findMany({
+        where,
+        include: {
+          course: true,
+          organization: true,
+          assignedUsers: true,
+        },
+      });
+      
+      res.status(200).json({ 
+        data: orgCourses,
+        meta: { total: orgCourses.length }
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  }
+
+  // *
+  // * GET BY ORGANIZATION
+  // *
+  async getByOrganization(req: Request, res: Response) {
+    const { orgId } = req.params;
+
+    try {
+      const orgCourses = await prisma.orgCourse.findMany({
+        where: { organizationId: orgId },
+        include: {
+          course: true,
+          organization: true,
+          assignedUsers: true,
+        },
+      });
+      
+      res.status(200).json({ 
+        data: orgCourses,
+        meta: { total: orgCourses.length }
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  }
+
+  // *
+  // * GET BY ID
+  // *
+  async getById(req: Request, res: Response) {
+    const { id } = req.params;
+
+    try {
+      const orgCourse = await prisma.orgCourse.findUnique({
+        where: { id },
+        include: {
+          course: true,
+          organization: true,
+          assignedUsers: true,
+        },
+      });
+      
+      if (!orgCourse) {
+        res.status(404).json({ error: "Organization course not found" });
+        return;
       }
-    })
+      
+      res.status(200).json({ data: orgCourse });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  }
 
-    if (orgcourse?.assignedUsers.some(currentUser => currentUser.id === user.id)) {
-      res.status(409).json({ data: `${user.firstName} already has access to this course.`});
-      return;
-    } else {
-      const oldUsers = orgcourse?.assignedUsers.map(user => ({id: user.id})) ?? [];
-      const updatedUsers = [...oldUsers, {id: user.id}]
-  
-      const updateOrgCourse = await prisma.orgCourse.update({
-        where: { id: orgcourse?.id },
+  // *
+  // * UPDATE
+  // *
+  async update(req: Request, res: Response) {
+    const { id } = req.params;
+    const { introText, assignedUserIds } = req.body;
+
+    try {
+      const updateData: any = {};
+      
+      if (introText !== undefined) {
+        updateData.introText = introText;
+      }
+      
+      if (assignedUserIds) {
+        updateData.assignedUsers = {
+          set: assignedUserIds.map((id: string) => ({ id })),
+        };
+      }
+      
+      const updatedOrgCourse = await prisma.orgCourse.update({
+        where: { id },
+        data: updateData,
+        include: {
+          assignedUsers: true,
+        },
+      });
+      
+      res.status(200).json({ data: updatedOrgCourse });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  }
+
+  // *
+  // * DELETE
+  // *
+  async delete(req: Request, res: Response) {
+    const { id } = req.params;
+
+    try {
+      await prisma.orgCourse.delete({ where: { id } });
+      res.status(200).json({ message: "Organization course deleted successfully" });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  }
+
+  // *
+  // * ASSIGN USER TO COURSE
+  // *
+  async assignUser(req: Request, res: Response) {
+    const { id } = req.params;
+    const { user } = req.body;
+
+    try {
+      const orgCourse = await prisma.orgCourse.findUnique({
+        where: { id },
+        include: {
+          assignedUsers: {
+            select: { id: true }
+          }
+        }
+      });
+
+      if (!orgCourse) {
+        res.status(404).json({ error: "Organization course not found" });
+        return;
+      }
+
+      // Check if user is already assigned
+      if (orgCourse.assignedUsers.some(currentUser => currentUser.id === user.id)) {
+        res.status(409).json({ 
+          message: `${user.firstName} already has access to this course` 
+        });
+        return;
+      }
+
+      // Prepare the updated list of users
+      const currentUsers = orgCourse.assignedUsers.map(u => ({ id: u.id }));
+      const updatedUsers = [...currentUsers, { id: user.id }];
+
+      // Update the orgCourse with the new user
+      const updatedOrgCourse = await prisma.orgCourse.update({
+        where: { id },
         data: {
           assignedUsers: {
             set: updatedUsers
           }
         },
         include: {
+          assignedUsers: true,
+          course: true
+        }
+      });
+
+      res.status(200).json({ 
+        data: updatedOrgCourse,
+        message: `User ${user.firstName} was assigned to the course successfully`
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  }
+
+  // *
+  // * REMOVE USER FROM COURSE
+  // *
+  async removeUser(req: Request, res: Response) {
+    const { id, userId } = req.params;
+
+    try {
+      const orgCourse = await prisma.orgCourse.findUnique({
+        where: { id },
+        include: {
+          assignedUsers: {
+            select: { id: true, firstName: true, lastName: true }
+          }
+        }
+      });
+
+      if (!orgCourse) {
+        res.status(404).json({ error: "Organization course not found" });
+        return;
+      }
+
+      // Check if user is assigned to this course
+      const userToRemove = orgCourse.assignedUsers.find(u => u.id === userId);
+      if (!userToRemove) {
+        res.status(404).json({ 
+          error: "User is not assigned to this course" 
+        });
+        return;
+      }
+
+      // Prepare the updated list of users (excluding the one to remove)
+      const updatedUsers = orgCourse.assignedUsers
+        .filter(u => u.id !== userId)
+        .map(u => ({ id: u.id }));
+
+      // Update the orgCourse without the user
+      const updatedOrgCourse = await prisma.orgCourse.update({
+        where: { id },
+        data: {
+          assignedUsers: {
+            set: updatedUsers
+          }
+        },
+        include: {
+          assignedUsers: true,
+          course: true
+        }
+      });
+
+      res.status(200).json({ 
+        data: updatedOrgCourse,
+        message: `User ${userToRemove.firstName} ${userToRemove.lastName} was removed from the course successfully`
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  }
+
+  // *
+  // * GET USERS FOR COURSE
+  // *
+  async getAssignedUsers(req: Request, res: Response) {
+    const { id } = req.params;
+
+    try {
+      const orgCourse = await prisma.orgCourse.findUnique({
+        where: { id },
+        include: {
           assignedUsers: true
         }
-      })
-      res.status(200).json({ data: `Added user : ${user.firstName} to orgCourse: ${orgcourse?.id}.` });
-    }
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
-//Delete
-export const deleteOrgCourse = async (req: Request, res: Response) => {
-  const { id } = req.params;
+      });
 
-  try {
-    await prisma.orgCourse.delete({ where: { id } });
-    res.status(200).json({ message: "Course deleted successfully." });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
+      if (!orgCourse) {
+        res.status(404).json({ error: "Organization course not found" });
+        return;
+      }
+
+      res.status(200).json({ 
+        data: orgCourse.assignedUsers,
+        meta: { total: orgCourse.assignedUsers.length }
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Internal server error" });
+    }
   }
-};
+}
+
+export const organizationCourseController = new OrganizationCourseController();

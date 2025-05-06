@@ -1,26 +1,22 @@
 import express from "express";
-import {
-  createTeam,
-  readManyTeams,
-  readOneTeam,
-  updateTeam,
-  deleteTeam,
-  readTeamsByOrganization,
-  addCoachToTeam,
-  removeCoachFromTeam,
-  getTeamCoaches,
-} from "../controllers/team.controller";
+import { teamController } from "../controllers/team.controller";
+import { teamCoachesController } from "../controllers/team.coaches.controller";
 
 const router = express.Router();
 
-router.post("/", createTeam);
-router.get("/", readManyTeams);
-router.get("/:id", readOneTeam);
-router.get("/by-organization/:orgId", readTeamsByOrganization);
-// router.get("/:teamId/coaches", getTeamCoaches);
-router.put("/:id", updateTeam);
-router.put("/:teamId/coaches/add/:userId", addCoachToTeam);
-router.put("/:teamId/coaches/remove/:userId", removeCoachFromTeam);
-router.delete("/:id", deleteTeam);
+// Team routes
+router.post("/", teamController.create);
+router.get("/", teamController.getAll);
+router.get("/:id", teamController.getById);
+router.put("/:id", teamController.update);
+router.delete("/:id", teamController.delete);
+
+// Organization-specific team routes
+router.get("/organization/:orgId", teamController.getByOrganization);
+
+// Coach management routes
+router.get("/:teamId/coaches", teamCoachesController.getCoaches);
+router.post("/:teamId/coaches/:userId", teamCoachesController.addCoach);
+router.delete("/:teamId/coaches/:userId", teamCoachesController.removeCoach);
 
 export default router;

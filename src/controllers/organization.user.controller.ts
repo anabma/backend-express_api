@@ -2,6 +2,8 @@ import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { addFullNameToUser } from "../utils/transformers";
 
+// GET ALL
+
 export class OrganizationUserController {
   // *
   // * GET ALL

@@ -1,12 +1,9 @@
 import express from "express";
-import {
-  updateOrgProfile,
-  getOrgProfile,
-} from "../controllers/organization.profile.controller";
+import { orgProfileController } from "../controllers/organization.profile.controller";
 
 const router = express.Router();
 
-router.put("/:orgId", updateOrgProfile);
-router.get("/:orgId", getOrgProfile);
+router.get("/:orgId", orgProfileController.getByOrganizationId);
+router.put("/:orgId", orgProfileController.update);
 
 export default router;

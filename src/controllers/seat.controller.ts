@@ -1,11 +1,17 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 
+// Functions:
+// GET BY ORGANIZATION
+// GET BY ID
+// UPDATE
+
 export class SeatController {
   // *
   // * GET BY ORGANIZATION
   // *
   async getByOrganization(req: Request, res: Response) {
+    // Get organization ID from parameters
     const { orgId } = req.params;
   
     try {
@@ -83,6 +89,7 @@ export class SeatController {
         },
         include: { user: true },
       });
+      
       res.status(200).json({ data: updatedSeat });
     } catch (error) {
       console.error(error);
