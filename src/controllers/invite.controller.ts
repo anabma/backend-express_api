@@ -56,7 +56,7 @@ export class InvitationController {
       });
   
       res.status(200).json({
-        message: invites,
+        data: invites,
         meta: { total: invites.length }
       });
     } catch (error) {

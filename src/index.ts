@@ -2,18 +2,19 @@ import express from "express";
 import passport from "passport";
 import cookieSession from "cookie-session";
 import cors from "cors";
+const setup = require("./utils/passport");
 import { swaggerDocument } from "./swagger/swagger";
 import swaggerUi from "swagger-ui-express";
 
-import organizationRouter from "./routes/organization.routes";
-import subscriptionRouter from "./routes/subscription.routes";
-import orgprofileRouter from "./routes/organization.profile.routes";
-import userRoutes from "./routes/user.routes";
 import authRoutes from "./routes/auth.routes";
-import courseRoutes from "./routes/course.routes";
+import userRoutes from "./routes/user.routes";
 
-const setup = require("./utils/passport");
-import orgcourseRoutes from "./routes/orgcourse.routes";
+import organizationRouter from "./routes/organization.routes";
+import orgprofileRouter from "./routes/organization.profile.routes";
+import orgcourseRoutes from "./routes/organization.course.routes";
+import subscriptionRouter from "./routes/subscription.routes";
+
+import courseRoutes from "./routes/course.routes";
 import teamRoutes from "./routes/team.routes";
 import gameformatRoutes from "./routes/gameformat.routes";
 import feedbackRoutes from "./routes/feedback.routes";

@@ -7,7 +7,7 @@ import {
   deleteOrgCourse,
   readManyOrgCoursesFromOrg,
   AddUserToOrgCourse
-} from "../controllers/orgcourse.controller";
+} from "../controllers/organization.course.controller";
 
 const router = express.Router();
 
