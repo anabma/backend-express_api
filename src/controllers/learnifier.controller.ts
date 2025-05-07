@@ -13,6 +13,12 @@ interface projectResponse {
     userDescription: string;
 }
 
+interface participationResponse {
+    projectName: string;
+    id: string;
+    accessLink: string;
+}
+
 // GET /learnifier/project
 export const projectList = async (req: Request, res: Response) => {
 
@@ -28,8 +34,7 @@ export const projectList = async (req: Request, res: Response) => {
         const response = await request.json();
         if(!response) res.status(500)
         console.log(response)
-        res.status(200).json({data:response})
-        //res.status(200).json({data: response.map((project:projectResponse) => {return {description: project.userDescription, name:project.name, id: project.uuid}})})
+        res.status(200).json({data: response.map((project:projectResponse) => {return {description: project.userDescription, name:project.name, id: project.uuid}})})
 
     } catch (error) {
         console.error('Error:', error)
@@ -60,6 +65,28 @@ export const createUser = async (req: Request, res: Response) => {
         res.status(201).json({data: response})
     } catch (error) {
         console.error('Error:', error)
+    }
+}
+
+// POST /learnifier/user/participation
+
+export const getUserParticipations = async (req: Request, res: Response) => {
+    const user: SerializeUser = req.user ? req.user : {};
+    const userid = req.body.id;
+    try {
+        const request = await fetch(`${endpointURL}/users/${userid}/projectParticipations`, {
+            method: 'GET',
+            headers: {
+                "Content-type" : "application/json",
+                'Authorization' : `Basic ${auth}`,
+            }
+        })
+        const response = await request.json();
+        if(!response) res.status(500)
+        res.status(200).json({data: response.map((v: participationResponse) => {return {projectName: v.projectName, accessLink: v.accessLink, id: v.id}})})
+        // res.status(200).json({data: response})
+    } catch (error) {
+        console.error('Error:', error )
     }
 }
 
