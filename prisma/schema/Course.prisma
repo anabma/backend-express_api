@@ -1,7 +1,6 @@
 model Course {
   id           String      @id @default(uuid())
   name         String
-  description  String
   learnifierId String
   gameFormatId String?
   format       GameFormat? @relation(fields: [gameFormatId], references: [id])

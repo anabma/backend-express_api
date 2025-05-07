@@ -28,7 +28,8 @@ export const projectList = async (req: Request, res: Response) => {
         const response = await request.json();
         if(!response) res.status(500)
         console.log(response)
-        res.status(200).json({data: response.map((project:projectResponse) => {return {description: project.userDescription, name:project.name, id: project.uuid}})})
+        res.status(200).json({data:response})
+        //res.status(200).json({data: response.map((project:projectResponse) => {return {description: project.userDescription, name:project.name, id: project.uuid}})})
 
     } catch (error) {
         console.error('Error:', error)
