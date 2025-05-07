@@ -11,13 +11,11 @@ const endpointURL = process.env.LEARNIFIER;
 const prisma = new PrismaClient();
 
 passport.serializeUser((user: SerializeUser, done) => {
-  console.log("Inside serialize", user);
-  done(null, user);
+    done(null, user);
 });
 
 passport.deserializeUser((user: SerializeUser, done) => {
-  console.log("Inside deserialize:", user);
-  done(null, user);
+    done(null, user);
 });
 
 const ID = process.env.GOOGLE_CLIENT_ID || "";
@@ -33,12 +31,12 @@ if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
 } else {
   passport.use(
     new GoogleStrategy(
-      {
+        {
         clientID: ID,
         clientSecret: SECRET,
         callbackURL: "/auth/google/callback",
-      },
-      async (_accessToken, _refreshToken, profile: Profile, done) => {
+        },
+        async (_accessToken, _refreshToken, profile: Profile, done) => {
         // callback after google login is completed
         console.log("starting");
         const firstName = profile.given_name;
@@ -48,12 +46,12 @@ if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
         try {
             prisma.user.findUnique({ where: { email: email } }).then(async (user) => {
             if(user) {
-                done(null, {email: user.email, role: user.role, id: user.id, firstName: user.firstName, lastName: user.lastName})
+                done(null, {email: user.email, role: user.role, id: user.id, firstName: user.firstName, lastName: user.lastName, status: false})
             } else {
                 const user = await prisma.user.create({
                 data: { firstName , lastName , email }
                 });
-                done(null, {email: user.email , role: user.role, id: user.id, firstName: user.firstName, lastName: user.lastName})
+                done(null, {email: user.email , role: user.role, id: user.id, firstName: user.firstName, lastName: user.lastName, status: true})
                 createUser
             }
             });
