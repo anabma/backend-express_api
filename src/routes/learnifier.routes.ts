@@ -11,6 +11,6 @@ router.get('/user/awards', controller.getAwards)
 router.get('/participation', controller.getParticipaiton)
 router.post('/participation', controller.createParticipaiton)
 
-router.get('/project', controller.projectList)
+router.get('/projects', controller.projectList)
 
 export default router
