@@ -13,7 +13,7 @@ model User {
   ownedOrganization Organization? @relation("Owner")
   documents         Document[]
   feedback Feedback[] @relation("UserFeedback")
-
+  profileImage      String?
 }
 
 enum Role {
