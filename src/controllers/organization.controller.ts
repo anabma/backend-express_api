@@ -6,6 +6,9 @@ import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 import { updateData } from "../utils/updateHelper";
 import { generateCode } from "../utils/generateInvCode";
 import { addFullNameToUser } from '../utils/transformers';
+import { IUser } from "../types/models";
+import { addUserToProject } from "../utils/projectUtils";
+import { SeatResponse } from "../types/responses";
 
 export const createOrganization = async (req: Request, res: Response) => {
   const { name } = req.body;
@@ -307,14 +310,23 @@ export const updateSeat = async (req: Request, res: Response) => {
       return;
     }
 
-    const updatedSeat = await prisma.seat.update({
+    const updatedSeat: SeatResponse = await prisma.seat.update({
       where: { id: seatId },
       data: {
         user:
           userId === "" ? { disconnect: true } : { connect: { id: userId } },
       },
-      include: { user: true },
+      include: { user: { include: { teams: {include: {courses: true}} }} },
     });
+
+    const user = updatedSeat.user as IUser;
+    
+    if(user && user.teams) {
+      user.teams.map((team) => {
+        addUserToProject(user, team);
+      })
+    }
+
     res.status(200).json({ data: updatedSeat });
   } catch (error) {
     console.error(error);
