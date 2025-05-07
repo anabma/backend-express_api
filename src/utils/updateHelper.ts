@@ -1,4 +1,4 @@
-import { prisma } from "..";
+import { prisma } from "../lib/prisma";
 
 /**
  * A helper function to update a record in any given table in the Prisma schema.

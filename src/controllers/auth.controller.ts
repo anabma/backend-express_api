@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../lib/prisma";
+
 import { SerializeUser } from "../types/models";
-const prisma = new PrismaClient();
 
 export const getAuth = (req: Request, res: Response) => {
   const user: SerializeUser = req.user ? req.user : {};
@@ -9,17 +9,14 @@ export const getAuth = (req: Request, res: Response) => {
 };
 
 export const logout = (req: Request, res: Response, next: NextFunction) => {
-    req.logout(function(err) {
-        if (err) 
-            { 
-                return next(err), res.status(500).json({message: 'No one to logout'}) 
-            } 
-            else 
-            {
-                res.status(200).json({message: 'Logged out'})
-            }
-        })
-}
+  req.logout(function (err) {
+    if (err) {
+      return next(err), res.status(500).json({ message: "No one to logout" });
+    } else {
+      res.status(200).json({ message: "Logged out" });
+    }
+  });
+};
 
 export const oauthCallback = (
   req: Request,
