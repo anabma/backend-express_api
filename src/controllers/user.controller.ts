@@ -26,13 +26,84 @@ export class UserController {
       // TODO: organization
     } = req.body;
 
-    try {
-      const user = await prisma.user.create({
-        data: { firstName, lastName, email },
-      });
-      res.status(201).json({ data: user });
-    } catch (error) {
-      res.status(500).json({ error: "Failed to create user" });
+  try {
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+
+    if (!user) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    };
+
+    res.status(200).json({ data: addFullNameToUser(user) });
+  } catch (error) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+// POST /users
+export const createUser = async (req: Request, res: Response) => {
+  const {
+    firstName,
+    lastName,
+    email,
+    // TODO: role
+    // TODO: organization
+  } = req.body;
+
+  try {
+    const user = await prisma.user.create({
+      data: { firstName, lastName, email },
+    });
+    res.status(201).json({ data: user });
+  } catch (error) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+// PUT /users/:userId
+export const updateUser = async (req: Request, res: Response) => {
+  const { userId } = req.params;
+  const { firstName, lastName, password, profileImage } = req.body;
+
+  try {
+    const response = await updateData(
+      userId,
+      { ...(firstName && { firstName }), 
+        ...(lastName && { lastName }), 
+        ...(password && { password }), 
+        ...(profileImage && { profileImage }),
+      },
+      "user"
+    );
+
+    res.status(200).json({ data: response });
+  } catch (error) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+// DELETE /users/:userId
+export const deleteUser = async (req: Request, res: Response) => {
+  const { userId } = req.params;
+
+  try {
+    await prisma.user.delete({ where: { id: userId } });
+    res.status(200).json({ message: "User deleted successfully." });
+  } catch (error) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+export const createUserWithInviteCode = async (req: Request, res: Response) => {
+  const { inviteCode } = req.params;
+  const { firstName, lastName } = req.body;
+  try {
+    const userData: InvitationCode | null =
+      await prisma.invitationCode.findFirst({ where: { code: inviteCode } });
+
+    if (!userData) {
+      res.status(404).json({ message: "Invite code not found" });
+      return;
     }
   }
 
