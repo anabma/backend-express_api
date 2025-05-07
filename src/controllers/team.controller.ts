@@ -59,6 +59,25 @@ export const readManyTeams = async (req: Request, res: Response) => {
   }
 };
 
+export const getCoursesByTeam = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    const courseResponse = await prisma.team.findUnique({
+      where: { id: id },
+      include: { courses: true },
+    });
+
+    if (!courseResponse) {
+      res.status(404).json({ error: "Team not found" });
+    }
+
+    res.status(200).json({ data: courseResponse });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
 export const readOneTeam = async (req: Request, res: Response) => {
   const { id } = req.params;
 
