@@ -9,7 +9,7 @@ import { getGameFormatByBirthYear } from "../utils/calculateTeamFormat";
 // GET BY ORGANIZATION
 // UPDATE
 // DELETE
-// GET COURSES BY TEAM
+// GET TEAM COURSES
 
 export class TeamController {
   // *
@@ -85,13 +85,15 @@ export class TeamController {
   // *
   async getById(req: Request, res: Response) {
     const { id } = req.params;
+    const includeCourses = req.query.includeCourses === "true";
 
     try {
       const team = await prisma.team.findUnique({
         where: { id },
         include: { 
           gameFormat: { select: { name: true } },
-          coaches: true
+          coaches: true,
+          courses: includeCourses
         },
       });
 
@@ -198,21 +200,36 @@ export class TeamController {
   }
 
   // *
-  // * GET COURSES BY TEAM
+  // * GET TEAM COURSES
   // *
-  async getCoursesByTeam(req: Request, res: Response) {
+  async getTeamCourses(req: Request, res: Response) {
     const { id } = req.params;
+    
     try {
-      const courseResponse = await prisma.team.findUnique({
-        where: { id: id },
-        include: { courses: true },
+      const team = await prisma.team.findUnique({
+        where: { id },
+        select: { id: true }
       });
   
-      if (!courseResponse) {
+      if (!team) {
         res.status(404).json({ error: "Team not found" });
+        return;
       }
-  
-      res.status(200).json({ data: courseResponse });
+      
+      const teamWithCourses = await prisma.team.findUnique({
+        where: { id },
+        select: { courses: true },
+      });
+      
+      const courses = teamWithCourses?.courses || [];
+      
+      res.status(200).json({ 
+        data: courses,
+        meta: { 
+          total: courses.length,
+          teamId: id
+        }
+      });
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: "Internal server error" });

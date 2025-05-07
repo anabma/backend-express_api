@@ -15,7 +15,7 @@ router.delete("/:id", teamController.delete);
 router.get("/organization/:orgId", teamController.getByOrganization);
 
 // Course-specific team routes
-router.get("/:id/courses/", teamController.getCoursesByTeam);
+router.get("/:id/courses", teamController.getTeamCourses);
 
 // Coach management routes
 router.get("/:teamId/coaches", teamCoachesController.getCoaches);
