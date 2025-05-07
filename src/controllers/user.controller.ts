@@ -128,16 +128,20 @@ export class UserController {
   // *
   async update(req: Request, res: Response) {
     const { userId } = req.params;
-    const { firstName, lastName, password } = req.body;
+    const { firstName, lastName, password, profileImage } = req.body;
   
     try {
       const updatedUser = await updateData(
         userId,
-        { firstName, lastName, password },
+        { ...(firstName && { firstName }), 
+          ...(lastName && { lastName }), 
+          ...(password && { password }), 
+          ...(profileImage && { profileImage }),
+        },
         "user"
       );
   
-      res.status(200).json({ data: updatedUser });
+    res.status(200).json({ data: updatedUser });
     } catch (error) {
       res.status(500).json({ error: "Failed to update user" });
     }
