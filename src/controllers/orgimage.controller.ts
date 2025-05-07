@@ -6,11 +6,11 @@ export const uploadImage = async (req: Request, res: Response) => {
   console.log(organizationId);
 
   if (!organizationId) {
-    res.status(400).json({ error: "Ogiltigt id" });
+    res.status(400).json({ error: "Invalid id" });
   }
 
   if (!req.file) {
-    res.status(400).json({ error: "Ingen bild uppladdad" });
+    res.status(400).json({ error: "No image uploaded" });
   }
 
   try {
@@ -24,7 +24,10 @@ export const uploadImage = async (req: Request, res: Response) => {
 
     const updatedProfile = await prisma.orgProfile.update({
       where: { organizationId },
-      data: { logo: req.file?.path },
+      data: {
+        logo: req.file?.path,
+        introText: req.body.introText,
+      },
     });
 
     res.json(updatedProfile);
