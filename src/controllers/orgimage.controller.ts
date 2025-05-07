@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { prisma } from "../index";
+import { prisma } from "../lib/prisma";
 
 export const uploadImage = async (req: Request, res: Response) => {
   const organizationId = String(req.params.orgId);
@@ -7,10 +7,12 @@ export const uploadImage = async (req: Request, res: Response) => {
 
   if (!organizationId) {
     res.status(400).json({ error: "Invalid id" });
+    return;
   }
 
   if (!req.file) {
     res.status(400).json({ error: "No image uploaded" });
+    return;
   }
 
   try {
@@ -20,6 +22,7 @@ export const uploadImage = async (req: Request, res: Response) => {
 
     if (!orgProfile) {
       res.status(404).json({ error: "Organization profile not found" });
+      return;
     }
 
     const updatedProfile = await prisma.orgProfile.update({

@@ -23,7 +23,7 @@ import documentsRoutes from "./routes/documents.routes";
 import meRoutes from "./routes/me.routes";
 import testRoutes from "./routes/test.routes";
 import path from "path";
-import learnifierRoutes from ""./routes/learnifier.routes";
+import learnifierRoutes from "./routes/learnifier.routes";
 
 const app = express();
 
