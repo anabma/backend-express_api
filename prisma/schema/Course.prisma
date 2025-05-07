@@ -3,6 +3,7 @@ model Course {
   name         String
   learnifierId String
   gameFormatId String?
+  description  String
   format       GameFormat? @relation(fields: [gameFormatId], references: [id])
   orgCourse    OrgCourse[]
   teams        Team[]
