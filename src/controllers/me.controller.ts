@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { prisma } from "../index";
+import { prisma } from "../lib/prisma";
 
 export const getMe = async (req: Request, res: Response) => {
   const { userId } = req.params; 
@@ -34,6 +34,6 @@ export const getMe = async (req: Request, res: Response) => {
   } catch (error) {
     console.error(error);
 
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ error: "Failed to retrieve user" });
   }
 };

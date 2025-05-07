@@ -1,230 +1,240 @@
 import { Request, Response } from "express";
-import { prisma } from "../index";
+import { prisma } from "../lib/prisma";
 import { getGameFormatByBirthYear } from "../utils/calculateTeamFormat";
 
-export const createTeam = async (req: Request, res: Response) => {
-  const { year, gender, coaches, organizationId } = req.body;
+// Functions:
+// CREATE
+// GET ALL
+// GET BY ID
+// GET BY ORGANIZATION
+// UPDATE
+// DELETE
+// GET TEAM COURSES
 
-  try {
+export class TeamController {
+  // *
+  // * CREATE
+  // *
+  async create(req: Request, res: Response) {
+    const { year, gender, coaches, organizationId } = req.body;
 
-    const gameFormat = await getGameFormatByBirthYear(year)
+    try {
+      const gameFormat = await getGameFormatByBirthYear(year);
 
-    if (!gameFormat) {
-      res.status(400).json({ error: "No game format found for the given birth year" });
-      return
-    }
-
-    const newTeam = await prisma.team.create({
-      data: {
-        year,
-        gender,
-        coaches: {
-          connect: coaches?.map((id: string) => ({ id })),
-        },
-        organizationId,
-        gameFormatId: gameFormat?.id
-      },
-    });
-    res.status(201).json({ data: {
-      ...newTeam,
-      format: await getGameFormatByBirthYear(year)
-    } });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
-
-export const readManyTeams = async (req: Request, res: Response) => {
-  try {
-    const { org } = req.query;
-    const where = org ? { organizationId: org as string } : {};
-    
-    const teams = await prisma.team.findMany({
-      where,
-      include: { coaches: true },
-    });
-
-    const teamsWithFormat = await Promise.all(
-      teams.map(async team => ({
-        ...team,
-        format: await getGameFormatByBirthYear(team.year)
-      }))
-    );
-
-    res.status(200).json({ data: teamsWithFormat });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
-
-export const getCoursesByTeam = async (req: Request, res: Response) => {
-  const { id } = req.params;
-  try {
-    const courseResponse = await prisma.team.findUnique({
-      where: { id: id },
-      include: { courses: true },
-    });
-
-    if (!courseResponse) {
-      res.status(404).json({ error: "Team not found" });
-    }
-
-    res.status(200).json({ data: courseResponse });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
-
-export const readOneTeam = async (req: Request, res: Response) => {
-  const { id } = req.params;
-
-  try {
-    const team = await prisma.team.findUnique({
-      where: { id },
-      include: { gameFormat: { select: { name: true } } },
-    });
-
-    if (!team) {
-      res.status(404).json({ error: "Team not found" });
-      return;
-    }
-    res.status(200).json({ data: {
-      ...team,
-    } });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
-
-export const readTeamsByOrganization = async (req: Request, res: Response) => {
-  const { orgId } = req.params;
-
-  try {
-    const teams = await prisma.team.findMany({
-      where: { organizationId: orgId },
-      include: { coaches: true },
-    });
-
-    const teamsWithFormat = await Promise.all(
-      teams.map(async team => ({
-        ...team,
-        format: await getGameFormatByBirthYear(team.year)
-      }))
-    );
-
-    res.status(200).json({ data: teamsWithFormat });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
-
-export const updateTeam = async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const { year, coaches } = req.body;
-
-  try {
-    const team = await prisma.team.update({
-      where: { id },
-      data: {
-        year,
-        coaches: {
-          set: coaches?.map((id: string) => ({ id })),
-        },
-      },
-    });
-    res.status(200).json({ data: team });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
-
-export const deleteTeam = async (req: Request, res: Response) => {
-  const { id } = req.params;
-
-  try {
-    await prisma.team.delete({ where: { id } });
-    res.status(200).json({ message: "Team deleted successfully." });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
-
-export const getTeamCoaches = async (req: Request, res: Response) => {
-  const { teamId } = req.params;
-
-  try {
-    const team = await prisma.team.findUnique({
-      where: { id: teamId },
-      include: {
-        coaches: true
+      if (!gameFormat) {
+        res.status(400).json({ error: "No game format found for the given birth year" });
+        return;
       }
-    });
 
-    if (!team) {
-      return res.status(404).json({ error: "Team not found" });
+      const newTeam = await prisma.team.create({
+        data: {
+          year,
+          gender,
+          coaches: {
+            connect: coaches?.map((id: string) => ({ id })),
+          },
+          organizationId,
+          gameFormatId: gameFormat?.id
+        },
+      });
+      
+      res.status(201).json({ 
+        data: {
+          ...newTeam,
+          format: await getGameFormatByBirthYear(year)
+        } 
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Failed to create team" });
     }
-
-    res.status(200).json({ coaches: team.coaches });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
   }
-};
 
+  // *
+  // * GET ALL
+  // *
+  async getAll(req: Request, res: Response) {
+    try {
+      const { org } = req.query;
+      const where = org ? { organizationId: org as string } : {};
+      
+      const teams = await prisma.team.findMany({
+        where,
+        include: { coaches: true },
+      });
 
-export const addCoachToTeam = async (req: Request, res: Response) => {
-  const { teamId, userId } = req.params;
+      const teamsWithFormat = await Promise.all(
+        teams.map(async team => ({
+          ...team,
+          format: await getGameFormatByBirthYear(team.year)
+        }))
+      );
 
-  try {
-    const updatedTeam = await prisma.team.update({
-      where: { id: teamId },
-      data: {
-        coaches: {
-          connect: { id: userId }
+      res.status(200).json({ 
+        data: teamsWithFormat,
+        meta: { total: teamsWithFormat.length }
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Failed to retrieve teams" });
+    }
+  }
+
+  // *
+  // * GET BY ID
+  // *
+  async getById(req: Request, res: Response) {
+    const { id } = req.params;
+    const includeCourses = req.query.includeCourses === "true";
+
+    try {
+      const team = await prisma.team.findUnique({
+        where: { id },
+        include: { 
+          gameFormat: { select: { name: true } },
+          coaches: true,
+          courses: includeCourses
+        },
+      });
+
+      if (!team) {
+        res.status(404).json({ error: "Team not found" });
+        return;
+      }
+      
+      res.status(200).json({ data: team });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Faield to retrieve team" });
+    }
+  }
+
+  // *
+  // * GET BY ORGANIZATION
+  // *
+  async getByOrganization(req: Request, res: Response) {
+    const { orgId } = req.params;
+
+    try {
+      const teams = await prisma.team.findMany({
+        where: { organizationId: orgId },
+        include: { coaches: true },
+      });
+
+      const teamsWithFormat = await Promise.all(
+        teams.map(async team => ({
+          ...team,
+          format: await getGameFormatByBirthYear(team.year)
+        }))
+      );
+
+      res.status(200).json({ 
+        data: teamsWithFormat,
+        meta: { total: teamsWithFormat.length }
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Failed to retrieve organization teams" });
+    }
+  }
+
+  // *
+  // * UPDATE
+  // *
+  async update(req: Request, res: Response) {
+    const { id } = req.params;
+    const { year, gender, coaches } = req.body;
+
+    try {
+      // Get game format if year is being updated
+      let gameFormatId;
+      if (year) {
+        const gameFormat = await getGameFormatByBirthYear(year);
+        if (!gameFormat) {
+          res.status(400).json({ error: "No game format found for the given birth year" });
+          return;
         }
-      },
-      include: { coaches: true }
-    });
+        gameFormatId = gameFormat.id;
+      }
 
-    res.status(200).json({
-      data: updatedTeam,
-      message: "Coach added to team",
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
+      // Prepare update data
+      const updateData: any = {};
+      if (year) updateData.year = year;
+      if (gender) updateData.gender = gender;
+      if (gameFormatId) updateData.gameFormatId = gameFormatId;
+      if (coaches) {
+        updateData.coaches = {
+          set: coaches.map((id: string) => ({ id }))
+        };
+      }
 
-export const removeCoachFromTeam = async (req: Request, res: Response) => {
-  const { teamId, userId } = req.params;
-
-  try {
-    const updatedTeam = await prisma.team.update({
-      where: { id: teamId },
-      data: {
-        coaches: {
-          disconnect: { id: userId }
+      const team = await prisma.team.update({
+        where: { id },
+        data: updateData,
+        include: {
+          coaches: true,
+          gameFormat: true
         }
-      },
-      include: { coaches: true }
-    });
-
-    res.status(200).json({
-      data: updatedTeam,
-      message: "Coach removed from team",
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
+      });
+      
+      res.status(200).json({ data: team });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Failed to update team" });
+    }
   }
-};
 
+  // *
+  // * DELETE
+  // *
+  async delete(req: Request, res: Response) {
+    const { id } = req.params;
 
+    try {
+      await prisma.team.delete({ where: { id } });
+      res.status(200).json({ message: "Team deleted successfully" });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Failed to delete team" });
+    }
+  }
+
+  // *
+  // * GET TEAM COURSES
+  // *
+  async getTeamCourses(req: Request, res: Response) {
+    const { id } = req.params;
+    
+    try {
+      const team = await prisma.team.findUnique({
+        where: { id },
+        select: { id: true }
+      });
+  
+      if (!team) {
+        res.status(404).json({ error: "Team not found" });
+        return;
+      }
+      
+      const teamWithCourses = await prisma.team.findUnique({
+        where: { id },
+        select: { courses: true },
+      });
+      
+      const courses = teamWithCourses?.courses || [];
+      
+      res.status(200).json({ 
+        data: courses,
+        meta: { 
+          total: courses.length,
+          teamId: id
+        }
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Failed to retrieve team courses" });
+    }
+  }
+}
+
+export const teamController = new TeamController();

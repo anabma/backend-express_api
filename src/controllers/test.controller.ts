@@ -1,8 +1,5 @@
 import { Request, Response } from "express";
-import { PrismaClient } from "@prisma/client";
-const prisma = new PrismaClient();
-
-
+import { prisma } from "../lib/prisma";
 
 export const getUser = async (req: Request, res: Response) => {
   try {
@@ -81,5 +78,3 @@ export const getSuperAdmin = async (req: Request, res: Response) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
-
-

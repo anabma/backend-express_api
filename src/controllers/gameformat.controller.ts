@@ -1,26 +1,42 @@
 import { Request, Response } from "express";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../lib/prisma";
 
-const prisma = new PrismaClient();
+// Functions:
+// GET ALL
+// GET BY ID
 
-// GET /gameformats
-export const getGameFormats = async (req: Request, res: Response) => {
-  try {
-    const formats = await prisma.gameFormat.findMany();
-    res.status(200).json({ data: formats });
-  } catch (error) {
-    res.status(500).json({ error: "Internal server error" });
+export class GameFormatController {
+  // *
+  // * GET ALL
+  // *
+  async getAll(req: Request, res: Response) {
+    try {
+      const formats = await prisma.gameFormat.findMany();
+      res.status(200).json({ data: formats });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to retrieve game formats" });
+    }
+  }
+
+  // *
+  // * GET BY ID
+  // *
+  async getById(req: Request, res: Response) {
+    const { formatId } = req.params;
+
+    try {
+      const format = await prisma.gameFormat.findUnique({ where: { id: formatId } });
+      
+      if (!format) {
+        res.status(404).json({ error: "Game format not found" });
+        return;
+      }
+
+      res.status(200).json({ data: format });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to retrieve game format" });
+    }
   }
 }
 
-// GET /gameformats/:formatId
-export const getGameFormat = async (req: Request, res: Response) => {
-  const { formatId } = req.params;
-
-  try {
-    const format = await prisma.gameFormat.findUnique({ where: { id: formatId } });
-    res.status(200).json({ data: format });
-  } catch (error) {
-    res.status(500).json({ error: "Internal server error" });
-  }
-}
+export const gameFormatController = new GameFormatController();
