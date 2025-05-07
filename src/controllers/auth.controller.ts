@@ -20,7 +20,7 @@ export const logout = (req: Request, res: Response, next: NextFunction) => {
             }
         })
 }
-
+// After succesfull oath loggin user is redirected to frontend
 export const oauthCallback = (
   req: Request,
   res: Response,
