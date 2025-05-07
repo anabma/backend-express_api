@@ -3,8 +3,8 @@ import { Strategy as GoogleStrategy } from "passport-google-oauth2";
 import { Profile, SerializeUser } from "../types/models";
 import { prisma } from "../lib/prisma";
 import { createUser } from "../controllers/learnifier.controller";
-const username = process.env.LEANIFIER_PUBLIC_KEY
-const password = process.env.LEARNIFIER_SECRET_KEY
+const username = process.env.LEANIFIER_PUBLIC_KEY;
+const password = process.env.LEARNIFIER_SECRET_KEY;
 let auth = btoa(`${username}:${password}`);
 const endpointURL = process.env.LEARNIFIER;
 
@@ -42,16 +42,31 @@ if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
         const email = profile.email;
 
         try {
-            prisma.user.findUnique({ where: { email: email } }).then(async (user) => {
-            if(user) {
-                done(null, {email: user.email, role: user.role, id: user.id, firstName: user.firstName, lastName: user.lastName, status: false})
-            } else {
-                const user = await prisma.user.create({
-                data: { firstName , lastName , email }
+          prisma.user
+            .findUnique({ where: { email: email } })
+            .then(async (user) => {
+              if (user) {
+                done(null, {
+                  email: user.email,
+                  role: user.role,
+                  id: user.id,
+                  firstName: user.firstName,
+                  lastName: user.lastName, status: false,
                 });
-                done(null, {email: user.email , role: user.role, id: user.id, firstName: user.firstName, lastName: user.lastName, status: true})
-                createUser
-            }
+              } else {
+                const user = await prisma.user.create({
+                  data: { firstName, lastName, email },
+                });
+                done(null, {
+                  email: user.email,
+                  role: user.role,
+                  id: user.id,
+                  firstName: user.firstName,
+                  lastName: user.lastName,
+                  status: true,
+                });
+                createUser;
+              }
             });
         } catch (error) {
           console.error("error:", error);
