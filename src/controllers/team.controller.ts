@@ -9,6 +9,7 @@ import { getGameFormatByBirthYear } from "../utils/calculateTeamFormat";
 // GET BY ORGANIZATION
 // UPDATE
 // DELETE
+// GET COURSES BY TEAM
 
 export class TeamController {
   // *
@@ -190,6 +191,28 @@ export class TeamController {
     try {
       await prisma.team.delete({ where: { id } });
       res.status(200).json({ message: "Team deleted successfully" });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  }
+
+  // *
+  // * GET COURSES BY TEAM
+  // *
+  async getCoursesByTeam(req: Request, res: Response) {
+    const { id } = req.params;
+    try {
+      const courseResponse = await prisma.team.findUnique({
+        where: { id: id },
+        include: { courses: true },
+      });
+  
+      if (!courseResponse) {
+        res.status(404).json({ error: "Team not found" });
+      }
+  
+      res.status(200).json({ data: courseResponse });
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: "Internal server error" });

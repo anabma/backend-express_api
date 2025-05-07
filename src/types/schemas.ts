@@ -4,7 +4,7 @@ import { z } from "zod";
 import {
   type InvitationCode,
   type Organization,
-  type User,
+  type IUser,
   type OrgCourse,
   type Seat,
   type OrgProfile,

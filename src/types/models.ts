@@ -14,6 +14,7 @@ export interface SerializeUser extends Express.User  {
   email?: string,
   firstName?: string,
   lastName?: string,
+  status?: boolean
 }
 
 export interface Course {
@@ -37,8 +38,8 @@ export interface Organization {
   id: string;
   name: string;
   ownerId: string;
-  owner: User;
-  users: User[];
+  owner: IUser;
+  users: IUser[];
   courses: OrgCourse[];
   seats: Seat[];
   profile?: OrgProfile;
@@ -46,28 +47,49 @@ export interface Organization {
   InvitationCode: InvitationCode[];
 }
 
-export interface User {
+export interface IUser {
   id: string;
   firstName: string;
   lastName: string;
   email: string;
-  password: string;
   role: Role;
-  organizationId?: string;
+  organizationId?: string | null;
   organization?: Organization;
   orgCourseId?: string;
   orgCourse?: OrgCourse;
-  Seat: Seat[];
-  ownedOrganizations: Organization[];
-  // teams: string[];
+  seat?: Seat;
+  ownedOrganizations?: Organization;
+  teams: ITeam[]
 }
+
+export interface ITeam {
+  id: string;
+  year: number;
+  gender: string;
+  organizationId: string | null;
+  organization?: Organization;
+  coaches?: IUser[];
+  gameFormatId?: string | null;
+  gameFormat?: IGameFormat | null;
+  courses: Course[];
+}
+
+
+export interface IGameFormat {
+  id: string;
+  name: string;
+  ages: number[];
+  course: Course[];
+  team: ITeam[];
+}
+
 
 export interface OrgCourse {
   id: string;
   introText: string;
   courseId: string;
   course: Course;
-  assignedUsers: User[];
+  assignedUsers: IUser[];
   organizationId?: string;
   Organization?: Organization;
 }
@@ -75,7 +97,7 @@ export interface OrgCourse {
 export interface Seat {
   id: string;
   userId: string;
-  user: User;
+  user: IUser;
   organizationId?: string;
   Organization?: Organization;
 }

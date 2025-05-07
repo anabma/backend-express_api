@@ -22,7 +22,9 @@ import documentsRoutes from "./routes/documents.routes";
 
 import meRoutes from "./routes/me.routes";
 import testRoutes from "./routes/test.routes";
-//import learnifierRoutes from './routes/learnifier.routes'
+import feedbackRoutes from "./routes/feedback.routes";
+import documentsRoutes from "./routes/documents.routes"
+import learnifierRoutes from './routes/learnifier.routes'
 
 const app = express();
 
@@ -71,8 +73,8 @@ app.use("/orgprofiles", orgprofileRouter);
 app.use("/users", userRoutes);
 app.use("/courses", courseRoutes);
 app.use("/auth", authRoutes);
-app.use("/test", testRoutes);
-//app.use('/learnifier', learnifierRoutes)
+app.use("/test", testRoutes)
+app.use('/learnifier', learnifierRoutes)
 
 app.use("/orgcourses", orgcourseRoutes);
 app.use("/teams", teamRoutes);

@@ -4,7 +4,10 @@ import { User } from "@prisma/client";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 
 import { updateData } from "../utils/updateHelper";
+
 import { addFullNameToUser } from "../utils/transformers";
+
+import { SeatResponse } from "../types/responses";
 
 // Functions:
 // CREATE
