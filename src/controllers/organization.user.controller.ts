@@ -24,10 +24,9 @@ export class OrganizationUserController {
         meta: { total: users.length }
       });
     } catch (error) {
-      console.error(error);
       res
         .status(500)
-        .json({ message: "Could not fetch users for organization." });
+        .json({ error: "Failed to retrieve organization users" });
     }
   };
 }

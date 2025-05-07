@@ -26,7 +26,7 @@ export class SeatController {
       res.status(200).json({ data: response });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ message: "Internal server error" });
+      res.status(500).json({ error: "Failed to retrieve organization seats" });
     }
   };
 
@@ -49,14 +49,14 @@ export class SeatController {
       if (!response || response.seats.length === 0) {
         res
           .status(404)
-          .json({ message: "Seat not found for this organization." });
+          .json({ error: "Seat not found for this organization." });
         return;
       }
   
       res.status(200).json({ data: response });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ message: "Internal server error" });
+      res.status(500).json({ error: "Failed to retrieve seat" });
     }
   };
 
@@ -80,7 +80,7 @@ export class SeatController {
       const seat = org?.seats[0];
   
       if (!seat) {
-        res.status(404).json({ message: "Seat not found for this organization" });
+        res.status(404).json({ error: "Seat not found for this organization" });
         return;
       }
   
@@ -104,7 +104,7 @@ export class SeatController {
       res.status(200).json({ data: updatedSeat });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ message: "Internal server error" });
+      res.status(500).json({ message: "Failed to update seat" });
     }
   };  
 }

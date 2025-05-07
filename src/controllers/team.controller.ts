@@ -46,7 +46,7 @@ export class TeamController {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to create team" });
     }
   }
 
@@ -76,7 +76,7 @@ export class TeamController {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to retrieve teams" });
     }
   }
 
@@ -105,7 +105,7 @@ export class TeamController {
       res.status(200).json({ data: team });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Faield to retrieve team" });
     }
   }
 
@@ -134,7 +134,7 @@ export class TeamController {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to retrieve organization teams" });
     }
   }
 
@@ -180,7 +180,7 @@ export class TeamController {
       res.status(200).json({ data: team });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to update team" });
     }
   }
 
@@ -195,7 +195,7 @@ export class TeamController {
       res.status(200).json({ message: "Team deleted successfully" });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to delete team" });
     }
   }
 
@@ -232,7 +232,7 @@ export class TeamController {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to retrieve team courses" });
     }
   }
 }

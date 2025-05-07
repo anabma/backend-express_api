@@ -14,7 +14,7 @@ export class GameFormatController {
       const formats = await prisma.gameFormat.findMany();
       res.status(200).json({ data: formats });
     } catch (error) {
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to retrieve game formats" });
     }
   }
 
@@ -34,7 +34,7 @@ export class GameFormatController {
 
       res.status(200).json({ data: format });
     } catch (error) {
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to retrieve game format" });
     }
   }
 }

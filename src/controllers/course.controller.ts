@@ -32,7 +32,7 @@ export class CourseController {
       res.status(201).json({ data: course });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to create course" });
     }
   }
 
@@ -49,7 +49,7 @@ export class CourseController {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to retrieve courses" });
     }
   }
 
@@ -72,7 +72,7 @@ export class CourseController {
       res.status(200).json({ data: course });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to retrieve course" });
     }
   }
 
@@ -102,7 +102,7 @@ export class CourseController {
       res.status(200).json({ data: updatedCourse });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to update course" });
     }
   }
 
@@ -126,7 +126,7 @@ export class CourseController {
       res.status(200).json({ message: "Course deleted successfully" });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to delete course" });
     }
   }
 }

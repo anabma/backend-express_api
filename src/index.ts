@@ -22,8 +22,6 @@ import documentsRoutes from "./routes/documents.routes";
 
 import meRoutes from "./routes/me.routes";
 import testRoutes from "./routes/test.routes";
-import feedbackRoutes from "./routes/feedback.routes";
-import documentsRoutes from "./routes/documents.routes"
 import learnifierRoutes from './routes/learnifier.routes'
 
 const app = express();

@@ -26,7 +26,7 @@ export class OrgProfileController {
       res.status(200).json({ data: orgProfile });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to retrieve organization profile" });
     }
   }
 
@@ -57,7 +57,7 @@ export class OrgProfileController {
       res.status(200).json({ data: updatedProfile });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to update organization profile" });
     }
   }
 }

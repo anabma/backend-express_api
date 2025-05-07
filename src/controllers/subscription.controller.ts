@@ -26,7 +26,7 @@ export class SubscriptionController {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to retrieve subscriptions" });
     }
   }
 
@@ -50,7 +50,7 @@ export class SubscriptionController {
       res.status(200).json({ data: subscription });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to retrieve organization subscription" });
     }
   }
 
@@ -81,7 +81,7 @@ export class SubscriptionController {
       res.status(200).json({ data: updatedSubscription });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to update subscription" });
     }
   }
 
@@ -141,7 +141,7 @@ export class SubscriptionController {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to update seat limit" });
     }
   }
 
@@ -187,7 +187,7 @@ export class SubscriptionController {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to activate subscription" });
     }
   }
 
@@ -227,7 +227,7 @@ export class SubscriptionController {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to deactivate subscription" });
     }
   }
 }

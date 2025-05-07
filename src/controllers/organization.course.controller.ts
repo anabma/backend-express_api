@@ -34,7 +34,7 @@ export class OrganizationCourseController {
       res.status(201).json({ data: newOrgCourse });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Faield to create organization course" });
     }
   }
 
@@ -61,7 +61,7 @@ export class OrganizationCourseController {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to retrieve organization courses" });
     }
   }
 
@@ -87,7 +87,7 @@ export class OrganizationCourseController {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to retrieve organization courses" });
     }
   }
 
@@ -115,7 +115,7 @@ export class OrganizationCourseController {
       res.status(200).json({ data: orgCourse });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to retrieve organization course" });
     }
   }
 
@@ -150,7 +150,7 @@ export class OrganizationCourseController {
       res.status(200).json({ data: updatedOrgCourse });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to update organization course" });
     }
   }
 
@@ -165,7 +165,7 @@ export class OrganizationCourseController {
       res.status(200).json({ message: "Organization course deleted successfully" });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to delete organization course" });
     }
   }
 
@@ -223,7 +223,7 @@ export class OrganizationCourseController {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to assign user to course" });
     }
   }
 
@@ -281,8 +281,7 @@ export class OrganizationCourseController {
         message: `User ${userToRemove.firstName} ${userToRemove.lastName} was removed from the course successfully`
       });
     } catch (error) {
-      console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to remove user from course" });
     }
   }
 
@@ -311,7 +310,7 @@ export class OrganizationCourseController {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Faield to retrieve course users" });
     }
   }
 }

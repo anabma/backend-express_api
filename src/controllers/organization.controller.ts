@@ -7,8 +7,6 @@ import { updateData } from "../utils/updateHelper";
 
 import { addFullNameToUser } from "../utils/transformers";
 
-import { SeatResponse } from "../types/responses";
-
 // Functions:
 // CREATE
 // GET ALL
@@ -27,7 +25,7 @@ export class OrganizationController {
 
     try {
       if (!name) {
-        res.status(400).json({ message: "Invalid arguments used" });
+        res.status(400).json({ error: "Invalid arguments used" });
         return;
       }
 
@@ -58,8 +56,7 @@ export class OrganizationController {
             .status(409)
             .json({ error: "Organization with that name already exists" });
         } else {
-          console.log("Unknown errror");
-          res.status(500).json({ message: "couldn't create org" });
+          res.status(500).json({ error: "Failed to create organization" });
         }
       }
     }
@@ -96,7 +93,7 @@ export class OrganizationController {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ message: "Unknown error" });
+      res.status(500).json({ error: "Failed to retrieve organizations" });
     }
   }
 
@@ -149,14 +146,14 @@ export class OrganizationController {
       });
 
       if (!organization) {
-        res.status(404).json({ message: "Organization not found" });
+        res.status(404).json({ error: "Organization not found" });
         return;
       }
 
       res.status(200).json({ data: organization });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ message: "Failed to retrieve organization" });
+      res.status(500).json({ error: "Failed to retrieve organization" });
     }
   }
 
@@ -177,7 +174,7 @@ export class OrganizationController {
       );
       res.status(200).json({ data: updatedOrg });
     } catch (error) {
-      res.status(500).json({ message: "Failed to update organization" });
+      res.status(500).json({ error: "Failed to update organization" });
     }
   }
 
@@ -195,7 +192,7 @@ export class OrganizationController {
       res.status(200).json({ message: "Organization successfully deleted" });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ message: "Unknown error" });
+      res.status(500).json({ error: "Failed to delete organization" });
     }
   }
 }

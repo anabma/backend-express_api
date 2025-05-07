@@ -32,7 +32,7 @@ export class TeamCoachesController {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to retrieve team coaches" });
     }
   }
 
@@ -59,7 +59,7 @@ export class TeamCoachesController {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to add coach to team" });
     }
   }
 
@@ -86,7 +86,7 @@ export class TeamCoachesController {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Faield to remove coach from team" });
     }
   }
 }

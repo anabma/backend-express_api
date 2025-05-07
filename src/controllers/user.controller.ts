@@ -32,7 +32,7 @@ export class UserController {
       });
       res.status(201).json({ data: user });
     } catch (error) {
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to create user" });
     }
   }
 
@@ -47,7 +47,7 @@ export class UserController {
         await prisma.invitationCode.findFirst({ where: { code: inviteCode } });
   
       if (!userData) {
-        res.status(404).json({ message: "Invite code not found" });
+        res.status(404).json({ error: "Invite code not found" });
         return;
       }
       const user = await prisma.user.create({
@@ -62,10 +62,10 @@ export class UserController {
         await prisma.invitationCode.delete({ where: { code: inviteCode } });
       }
   
-      res.status(200).json(user);
+      res.status(200).json({ data: user });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to create user from invite code" });
     }
   }
 
@@ -93,7 +93,7 @@ export class UserController {
         },
       });
     } catch (error) {
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Faield to retrieve users" });
     }
   }
 
@@ -117,7 +117,7 @@ export class UserController {
       res.status(200).json({ data: addFullNameToUser(user) });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to retrieve user" });
     }
   }
 
@@ -137,7 +137,7 @@ export class UserController {
   
       res.status(200).json({ data: updatedUser });
     } catch (error) {
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to update user" });
     }
   }
 
@@ -151,7 +151,7 @@ export class UserController {
       await prisma.user.delete({ where: { id: userId } });
       res.status(200).json({ message: "User deleted successfully." });
     } catch (error) {
-      res.status(500).json({ error: "Internal server error" });
+      res.status(500).json({ error: "Failed to delete user" });
     }
   }
 }

@@ -15,11 +15,11 @@ export class InvitationController {
     const { email } = req.body;
   
     if (!email) {
-      res.status(400).json({ message: "Email is required." });
+      res.status(400).json({ error: "Email is required." });
       return;
     }
     if (!orgId?.trim()) {
-      res.status(400).json({ message: "Invalid or missing organization ID." });
+      res.status(400).json({ error: "Invalid or missing organization ID." });
       return;
     }
   
@@ -45,7 +45,7 @@ export class InvitationController {
       res.status(200).json({ data: newInvite });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ message: "Failed to create invite" });
+      res.status(500).json({ error: "Failed to create invite" });
     }
   };
 
@@ -65,7 +65,7 @@ export class InvitationController {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ message: "Failed to retrieve invites" });
+      res.status(500).json({ error: "Failed to retrieve invites" });
     }
   };
 }
