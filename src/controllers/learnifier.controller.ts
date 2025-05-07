@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { PrismaClient } from "@prisma/client";
 import { SerializeUser } from "../types/models";
+import { participationResponse } from "../types/responses";
 const prisma = new PrismaClient();
 const username = process.env.LEARNIFIER_PUBLIC_KEY
 const password = process.env.LEARNIFIER_SECRET_KEY
@@ -13,11 +14,7 @@ interface projectResponse {
     userDescription: string;
 }
 
-interface participationResponse {
-    projectName: string;
-    id: string;
-    accessLink: string;
-}
+
 
 // GET /learnifier/project
 export const projectList = async (req: Request, res: Response) => {
@@ -83,8 +80,7 @@ export const getUserParticipations = async (req: Request, res: Response) => {
         })
         const response = await request.json();
         if(!response) res.status(500)
-        res.status(200).json({data: response.map((v: participationResponse) => {return {projectName: v.projectName, accessLink: v.accessLink, id: v.id}})})
-        // res.status(200).json({data: response})
+        res.status(200).json({data: response.map((v: participationResponse) => {return {projectName: v.projectName, accessLink: v.accessLink, participantId: v.id, projectId: v.projectId}})})
     } catch (error) {
         console.error('Error:', error )
     }

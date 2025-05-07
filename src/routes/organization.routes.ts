@@ -11,6 +11,7 @@ import {
   readOneSeatByOrg,
   getOrganizationUsers,
   updateSeat,
+  removeSeatAndTeamSlotAndParticipation
 } from "../controllers/organization.controller";
 
 const router = express.Router();
@@ -28,5 +29,6 @@ router.get("/:orgId/seats", readManySeatsByOrg);
 router.get("/:orgId/seats/:seatId", readOneSeatByOrg);
 
 router.put("/:orgId/seats/:seatId", updateSeat);
+router.delete("/:orgId/seats/:seatId", removeSeatAndTeamSlotAndParticipation);
 
 export default router;

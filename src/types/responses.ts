@@ -6,3 +6,10 @@ export interface SeatResponse {
     userId: string | null;
     user: IUser | null;
 }
+
+export interface participationResponse {
+    projectName: string;
+    id: number;
+    accessLink: string;
+    projectId: number
+}

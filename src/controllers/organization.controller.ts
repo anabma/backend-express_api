@@ -7,8 +7,10 @@ import { updateData } from "../utils/updateHelper";
 import { generateCode } from "../utils/generateInvCode";
 import { addFullNameToUser } from '../utils/transformers';
 import { IUser } from "../types/models";
-import { addUserToProject } from "../utils/projectUtils";
-import { SeatResponse } from "../types/responses";
+import { addUserToProject, participationList, removeUserFromProject } from "../utils/projectUtils";
+import { participationResponse, SeatResponse } from "../types/responses";
+import { SerializeUser } from "../types/models";
+
 
 export const createOrganization = async (req: Request, res: Response) => {
   const { name } = req.body;
@@ -333,3 +335,47 @@ export const updateSeat = async (req: Request, res: Response) => {
     res.status(500).json({ message: "Internal server error" });
   }
 };
+
+export const removeSeatAndTeamSlotAndParticipation = async (req: Request, res: Response) => {
+  const { orgId, seatId, teamId } = req.params;
+  const { id } = req.body
+  
+  try {
+    const org = await prisma.organization.findUnique({
+      where: { id: orgId },
+      include: {
+        seats: {
+          where: { id: seatId },
+        },
+      },
+    });
+
+    const seat = org?.seats[0];
+
+    if (!seat) {
+      res.status(404).json({ message: "Seat not found for this organization" });
+      return;
+    }
+    // const removeSeat = await prisma.seat.delete({
+    //   where: {id: seatId}
+    // }) 
+    const user = await prisma.user.findFirst({
+      where: { id: id },
+      include: {teams}
+    })
+
+    // if(removeSeat) {
+      participationList(id).then((list) => {
+        if(!list) return
+        list.map((v) => {
+          removeUserFromProject(v.id, v.projectId)
+        })
+      })
+    // }
+    res.status(200)
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({message: "Internal servar error"})
+  }
+}
+
