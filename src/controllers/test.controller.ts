@@ -34,6 +34,7 @@ export const getAdmin = async (req: Request, res: Response) => {
   try {
     const user = await prisma.user.findFirst({where: {role: "ADMIN"},
       select: {
+        id: true,
         firstName: true,
         lastName: true,
         email: true,
@@ -61,6 +62,7 @@ export const getSuperAdmin = async (req: Request, res: Response) => {
   try {
     const user = await prisma.user.findFirst({where: {role: "SUPERADMIN"},
       select: {
+        id: true,
         firstName: true,
         lastName: true,
         email: true,
