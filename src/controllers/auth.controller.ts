@@ -1,30 +1,44 @@
 import { NextFunction, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
-
 import { SerializeUser } from "../types/models";
 
-export const getAuth = (req: Request, res: Response) => {
-  const user: SerializeUser = req.user ? req.user : {};
-  res.status(200).json({ data: user });
-};
-
-export const logout = (req: Request, res: Response, next: NextFunction) => {
-  req.logout(function (err) {
-    if (err) {
-      return next(err), res.status(500).json({ message: "No one to logout" });
-    } else {
-      res.status(200).json({ message: "Logged out" });
+export class AuthController {
+  // 
+  // * Gets user info
+  //  GET /auth/current/log
+  async getAuth(req: Request, res: Response) {
+    const cookie = req.user as SerializeUser;
+    if(!cookie) return
+    try {
+      const user = await prisma.user.findFirst({
+        where: {id: cookie.id}
+      })
+      res.status(200).json({data: user})
+    } catch (error) {
+    res.status(500).json({error: `${error}`})
     }
-  });
-};
+  };
+  // 
+  //  * Destroys the session associated with cookie sent
+  //  GET /auth/logout
+  async logout(req: Request, res: Response, next: NextFunction) {
+    req.logout(function (err) {
+      if (err) {
+        return next(err), res.status(500).json({ message: "No one to logout" });
+      } else {
+        res.status(200).json({ message: "Logged out" });
+      }
+    })
+  };
+  //
+  //  * Callback after succesfull google login
+  // 
+  async oauthCallback (req: Request, res: Response, next: NextFunction) {
+    if (!req.user) res.status(500).json({ message: "No session found" });
+    const user: SerializeUser = req.user ? req.user : {};
+    res.redirect(`http://localhost:5173/register/`);
+    res.status(200);
+  };
+}
 
-export const oauthCallback = (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
-  if (!req.user) res.status(500).json({ message: "No session found" });
-  const user: SerializeUser = req.user ? req.user : {};
-  res.redirect(`http://localhost:5173/register/`);
-  res.status(200);
-};
+export const authController = new AuthController();
