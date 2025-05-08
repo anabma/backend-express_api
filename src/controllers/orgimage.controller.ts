@@ -1,3 +1,4 @@
+import path from "path";
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 
@@ -32,11 +33,14 @@ export class OrgImageController {
       return;
     }
 
+    // Extract just the filename, but store the upload path for frontend
+    const relativeFilePath = `uploads/${path.basename(req.file.path)}`;
+
     const updatedProfile = await prisma.orgProfile.update({
       where: { organizationId },
       data: {
-        logo: req.file?.path,
-        introText: req.body.introText,
+        logo: relativeFilePath,
+        introText: req.body.introText || orgProfile.introText,
       },
     });
 
