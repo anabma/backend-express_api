@@ -74,6 +74,7 @@ export class OrgImageController {
     });
 
     res.status(200).json({ data: updatedProfile });
+    res.status(200).json({ data: updatedProfile });
   } catch (error) {
     console.error("Error in logo upload:", error);
       
@@ -89,6 +90,10 @@ export class OrgImageController {
     res.status(500).json({ error: "Failed to upload organization logo" });
   }
 };
+
+}
+
+export const orgImageController = new OrgImageController();
 
 }
 
