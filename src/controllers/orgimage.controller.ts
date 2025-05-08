@@ -1,7 +1,14 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 
-export const uploadImage = async (req: Request, res: Response) => {
+// Functions:
+// UPLOAD
+
+export class OrgImageController {
+  //*
+  //* UPLOAD
+  //*
+  async upload(req: Request, res: Response) {
   const organizationId = String(req.params.orgId);
   console.log(organizationId);
 
@@ -33,8 +40,12 @@ export const uploadImage = async (req: Request, res: Response) => {
       },
     });
 
-    res.json(updatedProfile);
+    res.status(200).json({ data: updatedProfile });
   } catch (error) {
-    res.status(500).json({ error: "Fel vid uppladdning" });
+    res.status(500).json({ error: "Failed to upload organization logo" });
   }
 };
+
+}
+
+export const orgImageController = new OrgImageController();

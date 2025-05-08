@@ -1,16 +1,12 @@
-import express from "express";
-import {
-  getDocuments,
-  uploadDocument,
-  updateDocument,
-  deleteDocument,
-} from "../controllers/documents.controller";
+import {Router } from "express";
+import { documentController } from "../controllers/documents.controller";
 
-const router = express.Router();
+const router = Router();
 
-router.get("/", getDocuments);
-router.post("/:userId", uploadDocument);
-router.put("/:docId", updateDocument);
-router.delete("/:docId", deleteDocument);
+// Document routes
+router.post("/", documentController.create);
+router.get("/", documentController.getAll);
+router.put("/:courseId", documentController.update);
+router.delete("/:courseId", documentController.delete);
 
 export default router;
