@@ -2,7 +2,6 @@ import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth2";
 import { Profile, SerializeUser } from "../types/models";
 import { prisma } from "../lib/prisma";
-import { createUser } from "../controllers/learnifier.controller";
 const username = process.env.LEANIFIER_PUBLIC_KEY;
 const password = process.env.LEARNIFIER_SECRET_KEY;
 let auth = btoa(`${username}:${password}`);
@@ -65,7 +64,6 @@ if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
                   lastName: user.lastName,
                   status: true,
                 });
-                createUser;
               }
             });
         } catch (error) {
