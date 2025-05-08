@@ -53,6 +53,8 @@ export interface IUser {
   lastName: string;
   email: string;
   role: Role;
+  profileImage?: string | null;
+  learnifierId?: string | null; 
   organizationId?: string | null;
   organization?: Organization;
   orgCourseId?: string;
