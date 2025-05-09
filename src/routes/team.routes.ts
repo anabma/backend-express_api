@@ -19,7 +19,7 @@ router.get("/:id/courses", teamController.getTeamCourses);
 
 // Coach management routes
 router.get("/:teamId/coaches", teamCoachesController.getCoaches);
-router.post("/:teamId/coaches/:userId", teamCoachesController.addCoach);
+router.put("/:teamId/coaches/:userId", teamCoachesController.addCoach);
 router.delete("/:teamId/coaches/:userId", teamCoachesController.removeCoach);
 
 export default router;

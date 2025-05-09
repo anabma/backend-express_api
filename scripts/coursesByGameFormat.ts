@@ -3,7 +3,7 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 const extraCourseIds = [
-  '9fa47141-1861-46b1-a4c7-117c42492da6',
+  'c6ba11d8-724d-427f-8e3c-cc947b706440',
 ];
 
 async function main() {
@@ -28,6 +28,7 @@ async function main() {
         id: true,
       },
     });
+
 
     const allCourseIds = [
       ...new Set([

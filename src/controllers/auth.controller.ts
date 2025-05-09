@@ -11,8 +11,24 @@ export class AuthController {
     if(!cookie) return
     try {
       const user = await prisma.user.findFirst({
-        where: {id: cookie.id}
-      })
+        where: { id: cookie.id },
+        select: {
+          firstName: true,
+          lastName: true,
+          email: true,
+          role: true,
+          organization: {
+            include: {
+              subscription: true,
+              profile: true,
+            },
+          },
+          seat: true,
+          orgCourse: true,
+          teams: true,
+          ownedOrganization: true,
+        },
+      });
       res.status(200).json({data: user})
     } catch (error) {
     res.status(500).json({error: `${error}`})

@@ -24,7 +24,7 @@ router.get(
   learnifierAccount,
   authController.oauthCallback
 );
-router.post("/logout", authCheck, authController.logout);
+router.get("/logout", authCheck, authController.logout);
 router.get("/current/log", authCheck, authController.getAuth);
 
 export default router;

@@ -2,6 +2,8 @@ import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { User } from "@prisma/client";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
+import { SerializeUser } from "../types/models";
+
 
 import { updateData } from "../utils/updateHelper";
 
@@ -20,9 +22,8 @@ export class OrganizationController {
   // *
   async create(req: Request, res: Response) {
     const { name } = req.body;
-    const ownerId = "b78b28b1-1c70-4cea-86d2-732b8106b33a"; // Temp
-    //TODO: GET OWNERID FROM JWT?
-
+    const { id } = req.user as SerializeUser;
+  
     try {
       if (!name) {
         res.status(400).json({ error: "Invalid arguments used" });
@@ -32,7 +33,7 @@ export class OrganizationController {
       const org = await prisma.organization.create({
         data: {
           name,
-          owner: { connect: { id: ownerId } },
+          owner: { connect: { id: id } },
           profile: {
             create: {
               logo: "",
