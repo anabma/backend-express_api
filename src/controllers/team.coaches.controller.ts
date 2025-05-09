@@ -1,5 +1,7 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
+import { addUserToProject } from "../utils/projectUtils";
+import { ITeam, IUser } from "../types/models";
 
 // Functions:
 // GET TEAM COACHES
@@ -50,8 +52,12 @@ export class TeamCoachesController {
             connect: { id: userId }
           }
         },
-        include: { coaches: true }
+        include: { coaches: {include:{teams:true}}, courses:true}
       });
+    
+      const updatedUser = updatedTeam.coaches.filter(coach => coach.id === userId)[0]
+
+      addUserToProject({user:updatedUser, team:updatedTeam})
 
       res.status(200).json({
         data: updatedTeam,

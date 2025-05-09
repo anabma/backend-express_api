@@ -6,13 +6,22 @@ const username = process.env.LEARNIFIER_PUBLIC_KEY
 const password = process.env.LEARNIFIER_SECRET_KEY
 let auth = btoa(`${username}:${password}`);
 
-export const addUserToProject = async (user: IUser, team: ITeam) => {
+interface props {
+    user: {
+        email: string;
+    }
+    team: {
+        courses:{learnifierId: string}[]
+    }
+}
+
+export const addUserToProject = async ({user, team}: props) => {
     console.log(user, team)
 
     if(user && team) {
         team.courses.map(async course => {
 
-            const request = await (await fetch(`${endpointURL}/orgunits/7757/projects/${course.learnifierId}/createParticipant`,{
+            await (await fetch(`${endpointURL}/orgunits/7757/projects/${course.learnifierId}/createParticipant`,{
                 method: 'POST',
                 headers: {
                     "Content-type" : "application/json",
@@ -23,8 +32,6 @@ export const addUserToProject = async (user: IUser, team: ITeam) => {
                         activate: true
                 })
             })).json()
-
-            console.log(request)
         })
     }
 
@@ -32,7 +39,7 @@ export const addUserToProject = async (user: IUser, team: ITeam) => {
 
 export const removeUserFromProject = async (participantId: number, projectId: number) => {
     if (participantId) {
-        const request = await fetch(`${endpointURL}/orgunits/7757/projects/${projectId}/participants/${participantId}`, {
+        await fetch(`${endpointURL}/orgunits/7757/projects/${projectId}/participants/${participantId}`, {
             method: 'DELETE',
             headers : {
                 "Content-type" : "application/json",

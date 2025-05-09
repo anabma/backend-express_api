@@ -26,6 +26,26 @@ export class TeamController {
         return;
       }
 
+      const extraCourseIds = [
+        'c6ba11d8-724d-427f-8e3c-cc947b706440',
+      ];
+
+      const matchingCourses = await prisma.course.findMany({
+        where: {
+          gameFormatId: gameFormat.id,
+        },
+        select: {
+          id: true,
+        },
+      });
+
+      const allCourseIds = [
+        ...new Set([
+          ...matchingCourses.map((c) => c.id),
+          ...extraCourseIds,
+        ]),
+      ];
+
       const newTeam = await prisma.team.create({
         data: {
           year,
@@ -34,9 +54,15 @@ export class TeamController {
             connect: coaches?.map((id: string) => ({ id })),
           },
           organizationId,
-          gameFormatId: gameFormat?.id
+          gameFormatId: gameFormat?.id,
+          courses: {
+            connect: allCourseIds.map((id) => ({ id })),
+          },
         },
       });
+
+
+
       
       res.status(201).json({ 
         data: {

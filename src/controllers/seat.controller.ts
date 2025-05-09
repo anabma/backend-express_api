@@ -93,7 +93,6 @@ export class SeatController {
         if(!seat) return
         const id = seat.user?.learnifierId
         const list = await participationList(id);
-        console.log(list)
         if(list === undefined) res.status(500).json({message: 'Internal servar error'})
         if(!list) return
         list.map((v) => {
@@ -114,7 +113,7 @@ export class SeatController {
     
       if(user && user.teams) {
         user.teams.map((team) => {
-          addUserToProject(user, team);
+          addUserToProject({user, team});
         })
       }
       
