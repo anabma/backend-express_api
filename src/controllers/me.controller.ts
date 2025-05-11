@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
-import { prisma } from "../index";
+import { prisma } from "../lib/prisma";
+import { addFullNameToUser } from "../utils/transformers";
 
 export const getMe = async (req: Request, res: Response) => {
   const { userId } = req.params; 
@@ -8,18 +9,20 @@ export const getMe = async (req: Request, res: Response) => {
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: {
+        id: true,
         firstName: true,
         lastName: true,
         email: true,
         role: true,
+        profileImage: true,
         organization: {
           include: {
             subscription: true,
             profile: true,
           },
         },
-        Seat: true,
-        OrgCourse: true,
+        seat: true,
+        orgCourse: true,
         teams: true,
         ownedOrganization: true,
       },
@@ -30,10 +33,10 @@ export const getMe = async (req: Request, res: Response) => {
       return;
     }
 
-    res.status(200).json({ data: user });
+    console.log(addFullNameToUser(user));
+    res.status(200).json({ data: addFullNameToUser(user) });
   } catch (error) {
     console.error(error);
-
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ error: "Failed to retrieve user" });
   }
 };

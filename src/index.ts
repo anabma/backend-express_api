@@ -1,31 +1,32 @@
-import { PrismaClient } from "@prisma/client";
 import express from "express";
 import passport from "passport";
 import cookieSession from "cookie-session";
+import cors from "cors";
+const setup = require("./utils/passport");
 import { swaggerDocument } from "./swagger/swagger";
 import swaggerUi from "swagger-ui-express";
 
-import organizationRouter from "./routes/organization.routes";
-import subscriptionRouter from "./routes/subscription.routes";
-import orgprofileRouter from "./routes/orgprofile.routes";
-import userRoutes from "./routes/user.routes";
 import authRoutes from "./routes/auth.routes";
-import courseRoutes from "./routes/course.routes";
+import userRoutes from "./routes/user.routes";
 
-const setup = require("./utils/passport");
-import orgcourseRoutes from "./routes/orgcourse.routes";
+import organizationRouter from "./routes/organization.routes";
+import orgprofileRouter from "./routes/organization.profile.routes";
+import orgcourseRoutes from "./routes/organization.course.routes";
+import subscriptionRouter from "./routes/subscription.routes";
+
+import courseRoutes from "./routes/course.routes";
 import teamRoutes from "./routes/team.routes";
 import gameformatRoutes from "./routes/gameformat.routes";
-import cors from "cors";
+import feedbackRoutes from "./routes/feedback.routes";
+import documentsRoutes from "./routes/documents.routes";
+
 import meRoutes from "./routes/me.routes";
 import testRoutes from "./routes/test.routes";
-import documentsRoutes from "./routes/documents.routes";
-import feedbackRoutes from "./routes/feedback.routes";
+import path from "path";
+import learnifierRoutes from "./routes/learnifier.routes";
 
 const app = express();
-export const prisma = new PrismaClient({
-  log: ["error", "warn"],
-});
+
 app.use(express.json());
 
 app.use(
@@ -72,6 +73,9 @@ app.use("/users", userRoutes);
 app.use("/courses", courseRoutes);
 app.use("/auth", authRoutes);
 app.use("/test", testRoutes);
+app.use("/learnifier", learnifierRoutes);
+
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 app.use("/orgcourses", orgcourseRoutes);
 app.use("/teams", teamRoutes);

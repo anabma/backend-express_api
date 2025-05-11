@@ -1,18 +1,13 @@
-import express from "express";
-import {
-  readFeedback,
-  readOneFeedback,
-  createFeedback,
-  resolveFeedback,
-  deleteFeedback,
-} from "../controllers/feedback.controller";
+import {Router } from "express";
+import { feedbackController } from "../controllers/feedback.controller";
 
-const router = express.Router();
+const router = Router();
 
-router.get("/", readFeedback);
-router.get("/:feedbackId", readOneFeedback);
-router.post("/", createFeedback);
-router.put("/:feedbackId", resolveFeedback);
-router.delete("/:feedbackId", deleteFeedback);
+// Feedback routes
+router.post("/", feedbackController.create);
+router.get("/", feedbackController.getAll);
+router.get("/:feedbackId", feedbackController.getById);
+router.put("/:feedbackId", feedbackController.resolve);
+router.delete("/:feedbackId", feedbackController.delete);
 
 export default router;

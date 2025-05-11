@@ -1,7 +1,16 @@
 import { Router } from "express";
-import * as controller from "../controllers/course.controller";
+import { courseController } from "../controllers/course.controller";
+
 const router = Router();
 
+// Course routes
+router.post("/", courseController.create);
+router.get("/", courseController.getAll);
+router.get("/:courseId", courseController.getById);
+router.put("/:courseId", courseController.update);
+router.delete("/:courseId", courseController.delete);
+
+export default router;
 
 export const getCoursesPath = {
   '/courses': {
@@ -101,10 +110,3 @@ export const getCoursesPath = {
     }
   }
 };
-router.get("/", controller.getCourses);
-router.post("/", controller.createCourse);
-router.get("/:courseId", controller.getCourse);
-router.put("/:courseId", controller.updateCourse);
-router.delete("/:courseId", controller.deleteCourse);
-
-export default router;

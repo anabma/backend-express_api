@@ -1,25 +1,18 @@
 import express from "express";
-import {
-  readManySubscriptions,
-  readOneSubscription,
-  updateSubscription,
-  activateSubscription,
-  // changeSubscription,
-  isSubscriptionActive,
-  updateSubscriptionSeatLimit,
-  deactivateSubscription,
-} from "../controllers/subscription.controller";
+import { subscriptionController } from "../controllers/subscription.controller";
 
 const router = express.Router();
 
-router.put("/:orgId", updateSubscription);
-router.get("/:orgId", readOneSubscription);
-router.get("/", readManySubscriptions);
+// Core subscription routes
+router.get("/", subscriptionController.getAll);
+router.get("/organization/:orgId", subscriptionController.getByOrganizationId);
+router.put("/organization/:orgId", subscriptionController.update);
 
-router.put("/:orgId/activate", activateSubscription);
-router.put("/:orgId/seat-limit", updateSubscriptionSeatLimit);
-// router.put("/:orgId/change", changeSubscription);
+// Seat management routes
+router.put("/organization/:orgId/seats", subscriptionController.updateSeatLimit);
 
-router.patch("/subscription/:orgId/deactivate", deactivateSubscription);
+// Status management routes
+router.post("/organization/:orgId/activate", subscriptionController.activate);
+router.post("/organization/:orgId/deactivate", subscriptionController.deactivate);
 
 export default router;
