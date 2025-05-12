@@ -6,11 +6,7 @@ services:
     restart: always
     networks:
       - traefik-public
-    #   - internal
-    # environment:
-    #   - NODE_ENV=production
-    #   - PORT=3000
-    #   - DATABASE_URL="postgresql://postgres:Kianoosh21?@db.xarvkcdwohhjzgaxntid.supabase.co:5432/postgres"
+
     deploy:
       mode: replicated
       replicas: 1 
@@ -28,29 +24,10 @@ services:
         -  traefik.http.routers.${NORMALIZED_STACK_NAME}.tls.domains[0].main=doe24-2.swarm.chasacademy.dev
         - traefik.http.routers.${NORMALIZED_STACK_NAME}.tls.domains[0].sans=*.doe24-2.swarm.chasacademy.dev
         - traefik.http.services.${NORMALIZED_STACK_NAME}.loadbalancer.server.port=3000
-    # postgres:
-    #   image: postgres:14
-    #   restart: always
-    #   networks:
-    #     - internal
-    #   volumes:
-    #     - postgres-data:/var/lib/postgresql/data
-    #   environment:
-    #     - POSTGRES_USER=kianoushparnan
-    #     - POSTGRES_PASSWORD=Kianoosh21? 
-    #     - POSTGRES_DB=kianoushparngroup7
-    #   deploy:
-    #     mode: replicated
-    #     replicas: 1 
+
 
 
 networks:
   traefik-public:
     external: true
-#   internal:
-#     external: true
 
-# volumes:
-#   postgres-data:
-#       external: false
-      
