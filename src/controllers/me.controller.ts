@@ -1,7 +1,6 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { addFullNameToUser } from "../utils/transformers";
-import { getUniqueLearnifierIdsByGenderYear, getUserCourses } from "../utils/getUserCourses";
 
 export const getMe = async (req: Request, res: Response) => {
   const { userId } = req.params; 

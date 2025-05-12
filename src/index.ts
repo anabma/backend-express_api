@@ -30,6 +30,7 @@ const app = express();
 
 app.use(express.json());
 
+// Cookies
 app.use(
   cookieSession({
     name: "academy",
@@ -37,6 +38,8 @@ app.use(
     maxAge: 24 * 60 * 60 * 1000,
   })
 );
+
+// Session
 app.use(function (request, response, next) {
   if (request.session && !request.session.regenerate) {
     request.session.regenerate = (cb: Function) => {
@@ -50,9 +53,12 @@ app.use(function (request, response, next) {
   }
   next();
 });
+
+// Passport
 app.use(passport.initialize());
 app.use(passport.session());
 
+// Swagger Docs
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 const corsOptions = {
   origin: "http://localhost:5173",
@@ -61,10 +67,12 @@ const corsOptions = {
   credentials: true,
 };
 
+// CORS
 console.log("CORS Options:", corsOptions);
-
 app.use(cors(corsOptions));
 
+
+// Routes
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 app.use("/organizations", organizationRouter);
