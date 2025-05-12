@@ -1,0 +1,59 @@
+{
+    "landingpage": {
+        "id": "Landing Page",
+        "url": "/",
+        "sections": [
+            {
+                "id": "hero",
+                "title": "The Players Academy",
+                "text": "Nulla aute tempor ea dolor esse duis non culpa aute deserunt. Ipsum ad eu occaecat minim mollit. Nisi fugiat dolor nostrud ullamco laboris laboris incididunt ipsum eiusmod veniam consequat. Reprehenderit Lorem officia officia aliqua eu aliquip commodo minim aliqua fugiat."
+            },
+            {
+                "id": "featureCard1",
+                "title": "Enkelt",
+                "text": "Sit veniam culpa officia nulla."
+            },
+            {
+                "id": "featureCard2",
+                "title": "Inspirerande",
+                "text": "Dolore aute occaecat aliquip aliquip mollit adipisicing sint ullamco dolor Lorem."
+            },
+            {
+                "id": "featureCard3",
+                "title": "Vetenskapligt",
+                "text": "Id sint ut nulla laborum duis Lorem laboris aliquip."
+            }
+        ]
+    },
+    "spelarutbildningsplan": {
+        "id": "Spelarutbildningsplan",
+        "url": "/spelarutbildningsplan",
+        "sections": [
+            {
+                "id": "main",
+                "title": "Vår Spelarutbildningsplan",
+                "text": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Iure quisquam cumque sint ut aspernatur vel eos qui, eveniet explicabo facilis magnam perspiciatis libero expedita, animi aliquid optio, cupiditate sequi quae."
+            }
+        ]
+    },
+    "accordion": {
+        "id": "Accordion",
+        "sections": [
+            {
+                "id": "Accordion1",
+                "title": "Lorem ipsum2",
+                "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+            },
+            {
+                "id": "Accordion2",
+                "title": "Dolor sit",
+                "text": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."
+            },
+            {
+                "id": "Accordion3",
+                "title": "Adipiscing elit",
+                "text": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur."
+            }
+        ]
+    }
+}
