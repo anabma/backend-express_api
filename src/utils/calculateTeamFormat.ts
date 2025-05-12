@@ -7,6 +7,5 @@ export const getGameFormatByBirthYear = async (year: number) => {
   const gameFormats = await prisma.gameFormat.findMany();
 
   const gameFormat = gameFormats.find(format => format.ages.includes(playerAge));
-  console.log(gameFormat);
   return gameFormat || null;
 }

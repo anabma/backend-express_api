@@ -189,7 +189,6 @@ export class OrganizationController {
 
     try {
       const response = await prisma.organization.delete({ where: { id } });
-      console.log(response);
       res.status(200).json({ message: "Organization successfully deleted" });
     } catch (error) {
       console.error(error);
