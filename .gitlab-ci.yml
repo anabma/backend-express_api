@@ -12,11 +12,12 @@ build-job:
 
   before_script: 
     - docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
-  script: 
-    - if [[ $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH ]]; then DOCKER_TAG=latest; else DOCKER_TAG=$CI_COMMIT_REF_NAME; fi
+  script:
+    - docker buildx build --cache-from=$CI_REGISTRY_IMAGE:latest -t $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME --push . 
+    - if [[ $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH ]]; docker buildx build --cache-from=$CI_REGISTRY_IMAGE:latest -t $CI_REGISTRY_IMAGE:$DOCKER_TAG --push . ; fi
     - echo "Building $CI_REGISTRY_IMAGE"
     - echo "DOCKER_TAG':' $DOCKER_TAG"
-    - docker buildx build --cache-from=$CI_REGISTRY_IMAGE:$DOCKER_TAG -t $CI_REGISTRY_IMAGE:$DOCKER_TAG --push .
+  
     - echo "Building $CI_REGISTRY_IMAGE:$DOCKER_TAG"
   rules:
     - if: $CI_MERGE_REQUEST_ID
