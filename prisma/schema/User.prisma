@@ -15,9 +15,3 @@ model User {
   feedback Feedback[] @relation("UserFeedback")
   profileImage      String?
 }
-
-enum Role {
-  USER
-  ADMIN
-  SUPERADMIN
-}
