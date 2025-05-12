@@ -82,7 +82,7 @@ deploy:
       export URL="https://portainer.cc25.chasacademy.dev/api"
       if [[ $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH ]]; then DOCKER_TAG=latest; else DOCKER_TAG=$CI_COMMIT_REF_NAME; fi
       export DOCKER_TAG
-      export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username": "kipa","password": "'$PASSWORD_KIA'"}' | jq -r '.jwt')
+      export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username": "'$USER_KIA'","password": "'$PASSWORD_KIA'"}' | jq -r '.jwt')
       
       export STACK_NAME=$CI_PROJECT_NAMESPACE-$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME
       export NORMALIZED_STACK_NAME=$(echo "$STACK_NAME"| tr '[:upper:]' '[:lower:]' | tr -cd '[:alnum:]-')
@@ -115,6 +115,8 @@ deploy:
         curl -X PUT "${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" --json "$PAYLOAD" | jq
       fi
 
+      
+
 stop_review:
   stage: teardown
   image: $CI_REGISTRY_IMAGE/utils:latest
@@ -129,7 +131,7 @@ stop_review:
       set -e
       export URL="https://portainer.cc25.chasacademy.dev/api"
 
-      export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username": "kipa","password": "'$PASSWORD_KIA'"}' | jq -r '.jwt')
+      export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username": "'$USER_KIA'","password": "'$PASSWORD_KIA'"}' | jq -r '.jwt')
       export STACK_NAME=$CI_PROJECT_NAMESPACE-$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME
       export NORMALIZED_STACK_NAME=$(echo "$STACK_NAME"| tr '[:upper:]' '[:lower:]' | tr -cd '[:alnum:]-')
       
