@@ -24,6 +24,7 @@ import meRoutes from "./routes/me.routes";
 import testRoutes from "./routes/test.routes";
 import path from "path";
 import learnifierRoutes from "./routes/learnifier.routes";
+import pagesRoutes from "./routes/page.routes"
 
 const app = express();
 
@@ -91,9 +92,7 @@ app.use("/gameformats", gameformatRoutes);
 app.use("/me", meRoutes);
 app.use("/documents", documentsRoutes);
 app.use("/feedback", feedbackRoutes);
-
-
-// Server
+app.use("/pages", pagesRoutes)
 app.listen(3000, () => {
   console.log("Server is running on port 3000");
 });
