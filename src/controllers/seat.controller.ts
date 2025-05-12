@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma";
 import { addUserToProject } from "../utils/projectUtils";
 import { IUser } from "../types/models";
 import { SeatResponse } from "../types/responses";
+import { participationList, removeUserFromProject } from "../utils/projectUtils";
 
 // Functions:
 // GET BY ORGANIZATION
@@ -83,6 +84,21 @@ export class SeatController {
         res.status(404).json({ error: "Seat not found for this organization" });
         return;
       }
+
+      if(userId.length == 0) {
+        const seat = await prisma.seat.findUnique({
+          where: {id: seatId},
+          include: {user : true}
+        })
+        if(!seat) return
+        const id = seat.user?.learnifierId
+        const list = await participationList(id);
+        if(list === undefined) res.status(500).json({message: 'Internal servar error'})
+        if(!list) return
+        list.map((v) => {
+          removeUserFromProject(v.id, v.projectId)
+        })
+      }
   
       const updatedSeat: SeatResponse = await prisma.seat.update({
         where: { id: seatId },
@@ -97,7 +113,7 @@ export class SeatController {
     
       if(user && user.teams) {
         user.teams.map((team) => {
-          addUserToProject(user, team);
+          addUserToProject({user, team});
         })
       }
       
