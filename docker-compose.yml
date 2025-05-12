@@ -18,13 +18,15 @@ services:
         - traefik.enable=true
         - traefik.docker.network=traefik-public
         - traefik.constraint-label=traefik-public
-        - traefik.http.routers.${NORMALIZED_STACK_NAME}-http.rule=Host(`${NORMALIZED_STACK_NAME}.cc25.chasacademy.dev`)
+        - traefik.http.routers.${NORMALIZED_STACK_NAME}-http.rule=Host(`${NORMALIZED_STACK_NAME}.doe24-2.swarm.chasacademy.dev`)
         - traefik.http.routers.${NORMALIZED_STACK_NAME}-http.entrypoints=http
         - traefik.http.routers.${NORMALIZED_STACK_NAME}-http.middlewares=https-redirect
-        - traefik.http.routers.${NORMALIZED_STACK_NAME}-https.rule=Host(`${NORMALIZED_STACK_NAME}.cc25.chasacademy.dev`)
+        - traefik.http.routers.${NORMALIZED_STACK_NAME}-https.rule=Host(`${NORMALIZED_STACK_NAME}.doe24-2.swarm.chasacademy.dev`)
         - traefik.http.routers.${NORMALIZED_STACK_NAME}-https.entrypoints=https
         - traefik.http.routers.${NORMALIZED_STACK_NAME}-https.tls=true
         - traefik.http.routers.${NORMALIZED_STACK_NAME}-https.tls.certresolver=le
+        -  traefik.http.routers.${NORMALIZED_STACK_NAME}.tls.domains[0].main=doe24-2.swarm.chasacademy.dev
+        - traefik.http.routers.${NORMALIZED_STACK_NAME}.tls.domains[0].sans=*.doe24-2.swarm.chasacademy.dev
         - traefik.http.services.${NORMALIZED_STACK_NAME}.loadbalancer.server.port=3000
     # postgres:
     #   image: postgres:14
