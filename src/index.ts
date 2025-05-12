@@ -3,8 +3,6 @@ import passport from "passport";
 import cookieSession from "cookie-session";
 import cors from "cors";
 const setup = require("./utils/passport");
-import { swaggerDocument } from "./swagger/swagger";
-import swaggerUi from "swagger-ui-express";
 
 import authRoutes from "./routes/auth.routes";
 import userRoutes from "./routes/user.routes";
@@ -58,8 +56,6 @@ app.use(function (request, response, next) {
 app.use(passport.initialize());
 app.use(passport.session());
 
-// Swagger Docs
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 const corsOptions = {
   origin: "http://localhost:5173",
   methods: ["GET", "POST", "PUT", "DELETE"],
@@ -73,7 +69,6 @@ app.use(cors(corsOptions));
 
 
 // Routes
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 app.use("/organizations", organizationRouter);
 app.use("/subscriptions", subscriptionRouter);
