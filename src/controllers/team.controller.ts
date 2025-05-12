@@ -61,9 +61,6 @@ export class TeamController {
         },
       });
 
-
-
-      
       res.status(201).json({ 
         data: {
           ...newTeam,

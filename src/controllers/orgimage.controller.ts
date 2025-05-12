@@ -16,7 +16,6 @@ export class OrgImageController {
   //*
   async upload(req: MulterRequest, res: Response) {
     const organizationId = String(req.params.orgId);
-    console.log(organizationId);
 
     if (!organizationId) {
       res.status(400).json({ error: "Invalid id" });
