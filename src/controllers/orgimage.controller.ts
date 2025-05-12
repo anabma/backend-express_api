@@ -73,7 +73,6 @@ export class OrgImageController {
       });
 
       res.status(200).json({ data: updatedProfile });
-      res.status(200).json({ data: updatedProfile });
     } catch (error) {
       console.error("Error in logo upload:", error);
         
