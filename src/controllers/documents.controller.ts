@@ -13,8 +13,7 @@ export class DocumentController {
   // * CREATE
   // *
   async create(req: Request, res: Response) {
-    const { title, fileURL, description } = req.body;
-    const { userId } = req.params;
+    const { title, fileURL, description, imgURL } = req.body;
 
     try {
       const document = await prisma.document.create({
@@ -22,7 +21,7 @@ export class DocumentController {
           title,
           description,
           fileURL,
-          uploaderId: userId,
+          imgURL,
         },
       });
 
@@ -31,7 +30,7 @@ export class DocumentController {
       console.error(error);
       res.status(500).json({ error: "Failed to upload document" });
     }
-  };
+  }
 
   // *
   // * GET ALL
@@ -41,34 +40,34 @@ export class DocumentController {
       const documents = await prisma.document.findMany();
       res.status(200).json({
         data: documents,
-        meta: { total: documents.length }
+        meta: { total: documents.length },
       });
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: "Failed to retrieve documents" });
     }
-  };
+  }
 
   // *
   // * UPDATE
   // *
   async update(req: Request, res: Response) {
-    const { title, fileURL, description } = req.body;
+    const { title, fileURL, description, imgURL } = req.body;
     const { docId } = req.params;
 
     try {
       const document = await prisma.document.findUnique({
-        where: { id: docId }
+        where: { id: docId },
       });
-      
+
       if (!document) {
         res.status(404).json({ error: "Document not found" });
         return;
       }
 
       const updatedDocument = await updateData(
-        docId, 
-        { title, fileURL, description }, 
+        docId,
+        { title, fileURL, description, imgURL },
         "document"
       );
 
@@ -77,7 +76,7 @@ export class DocumentController {
       console.error(error);
       res.status(500).json({ error: "Failed to update document" });
     }
-  };
+  }
 
   // *
   // * DELETE
@@ -86,25 +85,27 @@ export class DocumentController {
     const { docId } = req.params;
     try {
       const document = await prisma.document.findUnique({
-        where: { id: docId }
+        where: { id: docId },
       });
-      
+
       if (!document) {
         res.status(404).json({ error: "Document not found" });
         return;
       }
 
-      const deletedDocument = await prisma.document.delete({ where: { id: docId } });
-      
+      const deletedDocument = await prisma.document.delete({
+        where: { id: docId },
+      });
+
       res.status(200).json({
         data: deletedDocument,
-        message: "Document deleted successfully."
+        message: "Document deleted successfully.",
       });
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: "Failed to delete document" });
     }
-  };
+  }
 }
 
 export const documentController = new DocumentController();
