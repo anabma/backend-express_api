@@ -5,5 +5,4 @@ model OrgCourse {
   organizationId String?
   course         Course        @relation(fields: [courseId], references: [id])
   organization   Organization? @relation(fields: [organizationId], references: [id])
-  assignedUsers  User[]        @relation("OrgCourseToUser")
 }

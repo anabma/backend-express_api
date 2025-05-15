@@ -19,7 +19,7 @@ export const getUser = async (req: Request, res: Response) => {
           },
         },
         seat: true,
-        orgCourse: true,
+        assignedCourses: true,
         teams: true,
         ownedOrganization: true,
         organizationId: true
@@ -47,7 +47,7 @@ export const getAdmin = async (req: Request, res: Response) => {
           },
         },
         seat: true,
-        orgCourse: true,
+        assignedCourses: true,
         teams: true,
         ownedOrganization: true,
         organizationId: true
@@ -75,7 +75,7 @@ export const getSuperAdmin = async (req: Request, res: Response) => {
           },
         },
         seat: true,
-        orgCourse: true,
+        assignedCourses: true,
         teams: true,
         ownedOrganization: true,
       },});

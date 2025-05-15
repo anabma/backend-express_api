@@ -24,7 +24,7 @@ export class AuthController {
             },
           },
           seat: true,
-          orgCourse: true,
+          assignedCourses: true,
           teams: true,
           ownedOrganization: true,
         },

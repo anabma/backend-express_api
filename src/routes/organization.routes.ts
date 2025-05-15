@@ -18,8 +18,9 @@ router.delete("/:orgId", checkOrgOwner, organizationController.delete);
 router.get("/:orgId/users", checkOrgOwner, organizationUserController.getAll);
 
 // Invitation routes
-router.post("/:orgId/invites", checkOrgOwner, invitationController.create);
-router.get("/:orgId/invites", checkOrgOwner, invitationController.getByOrganization);
+router.post("/:orgId/invites", invitationController.create);
+router.get("/:orgId/invites", invitationController.getByOrganization);
+router.delete("/:orgId/invites/:inviteId", invitationController.delete);
 
 // Seat routes
 router.get("/:orgId/seats", checkOrgOwner, seatController.getByOrganization);
