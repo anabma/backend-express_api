@@ -10,4 +10,10 @@ router.get("/:courseId", courseController.getById);
 router.put("/:courseId", courseController.update);
 router.delete("/:courseId", courseController.delete);
 
+// User assignment routes
+router.get("/:courseId/users", courseController.getAssignedUsers);
+router.post("/:courseId/users", courseController.assignUser);
+router.delete("/:courseId/users/:userId", courseController.removeUser);
+
+
 export default router;

@@ -8,9 +8,6 @@ import { prisma } from "../lib/prisma";
 // GET BY ID
 // UPDATE
 // DELETE
-// ASSIGN USER TO COURSE
-// REMOVE USER FROM COURSE
-// GET USERS FOR COURSE
 
 export class OrganizationCourseController {
   // *
@@ -51,7 +48,6 @@ export class OrganizationCourseController {
         include: {
           course: true,
           organization: true,
-          assignedUsers: true,
         },
       });
       
@@ -77,7 +73,6 @@ export class OrganizationCourseController {
         include: {
           course: true,
           organization: true,
-          assignedUsers: true,
         },
       });
       
@@ -103,7 +98,6 @@ export class OrganizationCourseController {
         include: {
           course: true,
           organization: true,
-          assignedUsers: true,
         },
       });
       
@@ -142,9 +136,6 @@ export class OrganizationCourseController {
       const updatedOrgCourse = await prisma.orgCourse.update({
         where: { id },
         data: updateData,
-        include: {
-          assignedUsers: true,
-        },
       });
       
       res.status(200).json({ data: updatedOrgCourse });
@@ -169,150 +160,145 @@ export class OrganizationCourseController {
     }
   }
 
-  // *
-  // * ASSIGN USER TO COURSE
-  // *
-  async assignUser(req: Request, res: Response) {
-    const { id } = req.params;
-    const { user } = req.body;
+  // // *
+  // // * ASSIGN USER TO COURSE
+  // // *
+  // async assignUser(req: Request, res: Response) {
+  //   const { id } = req.params;
+  //   const { user } = req.body;
 
-    try {
-      const orgCourse = await prisma.orgCourse.findUnique({
-        where: { id },
-        include: {
-          assignedUsers: {
-            select: { id: true }
-          }
-        }
-      });
+  //   try {
+  //     const orgCourse = await prisma.orgCourse.findUnique({
+  //       where: { id },
+  //     });
 
-      if (!orgCourse) {
-        res.status(404).json({ error: "Organization course not found" });
-        return;
-      }
+  //     if (!orgCourse) {
+  //       res.status(404).json({ error: "Organization course not found" });
+  //       return;
+  //     }
 
-      // Check if user is already assigned
-      if (orgCourse.assignedUsers.some(currentUser => currentUser.id === user.id)) {
-        res.status(409).json({ 
-          message: `${user.firstName} already has access to this course` 
-        });
-        return;
-      }
+  //     // Check if user is already assigned
+  //     if (orgCourse.assignedUsers.some(currentUser => currentUser.id === user.id)) {
+  //       res.status(409).json({ 
+  //         message: `${user.firstName} already has access to this course` 
+  //       });
+  //       return;
+  //     }
 
-      // Prepare the updated list of users
-      const currentUsers = orgCourse.assignedUsers.map(u => ({ id: u.id }));
-      const updatedUsers = [...currentUsers, { id: user.id }];
+  //     // Prepare the updated list of users
+  //     const currentUsers = orgCourse.assignedUsers.map(u => ({ id: u.id }));
+  //     const updatedUsers = [...currentUsers, { id: user.id }];
 
-      // Update the orgCourse with the new user
-      const updatedOrgCourse = await prisma.orgCourse.update({
-        where: { id },
-        data: {
-          assignedUsers: {
-            set: updatedUsers
-          }
-        },
-        include: {
-          assignedUsers: true,
-          course: true
-        }
-      });
+  //     // Update the orgCourse with the new user
+  //     const updatedOrgCourse = await prisma.orgCourse.update({
+  //       where: { id },
+  //       data: {
+  //         assignedUsers: {
+  //           set: updatedUsers
+  //         }
+  //       },
+  //       include: {
+  //         assignedUsers: true,
+  //         course: true
+  //       }
+  //     });
 
-      res.status(200).json({ 
-        data: updatedOrgCourse,
-        message: `User ${user.firstName} was assigned to the course successfully`
-      });
-    } catch (error) {
-      console.error(error);
-      res.status(500).json({ error: "Failed to assign user to course" });
-    }
-  }
+  //     res.status(200).json({ 
+  //       data: updatedOrgCourse,
+  //       message: `User ${user.firstName} was assigned to the course successfully`
+  //     });
+  //   } catch (error) {
+  //     console.error(error);
+  //     res.status(500).json({ error: "Failed to assign user to course" });
+  //   }
+  // }
 
-  // *
-  // * REMOVE USER FROM COURSE
-  // *
-  async removeUser(req: Request, res: Response) {
-    const { id, userId } = req.params;
+  // // *
+  // // * REMOVE USER FROM COURSE
+  // // *
+  // async removeUser(req: Request, res: Response) {
+  //   const { id, userId } = req.params;
 
-    try {
-      const orgCourse = await prisma.orgCourse.findUnique({
-        where: { id },
-        include: {
-          assignedUsers: {
-            select: { id: true, firstName: true, lastName: true }
-          }
-        }
-      });
+  //   try {
+  //     const orgCourse = await prisma.orgCourse.findUnique({
+  //       where: { id },
+  //       include: {
+  //         assignedUsers: {
+  //           select: { id: true, firstName: true, lastName: true }
+  //         }
+  //       }
+  //     });
 
-      if (!orgCourse) {
-        res.status(404).json({ error: "Organization course not found" });
-        return;
-      }
+  //     if (!orgCourse) {
+  //       res.status(404).json({ error: "Organization course not found" });
+  //       return;
+  //     }
 
-      // Check if user is assigned to this course
-      const userToRemove = orgCourse.assignedUsers.find(u => u.id === userId);
-      if (!userToRemove) {
-        res.status(404).json({ 
-          error: "User is not assigned to this course" 
-        });
-        return;
-      }
+  //     // Check if user is assigned to this course
+  //     const userToRemove = orgCourse.assignedUsers.find(u => u.id === userId);
+  //     if (!userToRemove) {
+  //       res.status(404).json({ 
+  //         error: "User is not assigned to this course" 
+  //       });
+  //       return;
+  //     }
 
-      // Prepare the updated list of users (excluding the one to remove)
-      const updatedUsers = orgCourse.assignedUsers
-        .filter(u => u.id !== userId)
-        .map(u => ({ id: u.id }));
+  //     // Prepare the updated list of users (excluding the one to remove)
+  //     const updatedUsers = orgCourse.assignedUsers
+  //       .filter(u => u.id !== userId)
+  //       .map(u => ({ id: u.id }));
 
-      // Update the orgCourse without the user
-      const updatedOrgCourse = await prisma.orgCourse.update({
-        where: { id },
-        data: {
-          assignedUsers: {
-            set: updatedUsers
-          }
-        },
-        include: {
-          assignedUsers: true,
-          course: true
-        }
-      });
+  //     // Update the orgCourse without the user
+  //     const updatedOrgCourse = await prisma.orgCourse.update({
+  //       where: { id },
+  //       data: {
+  //         assignedUsers: {
+  //           set: updatedUsers
+  //         }
+  //       },
+  //       include: {
+  //         assignedUsers: true,
+  //         course: true
+  //       }
+  //     });
 
-      res.status(200).json({ 
-        data: updatedOrgCourse,
-        message: `User ${userToRemove.firstName} ${userToRemove.lastName} was removed from the course successfully`
-      });
-    } catch (error) {
-      res.status(500).json({ error: "Failed to remove user from course" });
-    }
-  }
+  //     res.status(200).json({ 
+  //       data: updatedOrgCourse,
+  //       message: `User ${userToRemove.firstName} ${userToRemove.lastName} was removed from the course successfully`
+  //     });
+  //   } catch (error) {
+  //     res.status(500).json({ error: "Failed to remove user from course" });
+  //   }
+  // }
 
-  // *
-  // * GET USERS FOR COURSE
-  // *
-  async getAssignedUsers(req: Request, res: Response) {
-    const { id } = req.params;
+  // // *
+  // // * GET USERS FOR COURSE
+  // // *
+  // async getAssignedUsers(req: Request, res: Response) {
+  //   const { id } = req.params;
 
-    try {
-      const orgCourse = await prisma.orgCourse.findUnique({
-        where: { id },
-        include: {
-          assignedUsers: true
-        }
-      });
+  //   try {
+  //     const orgCourse = await prisma.orgCourse.findUnique({
+  //       where: { id },
+  //       include: {
+  //         assignedUsers: true
+  //       }
+  //     });
 
-      if (!orgCourse) {
-        res.status(404).json({ error: "Organization course not found" });
-        return;
-      }
+  //     if (!orgCourse) {
+  //       res.status(404).json({ error: "Organization course not found" });
+  //       return;
+  //     }
 
-      res.status(200).json({ 
-        data: orgCourse.assignedUsers,
-        meta: { total: orgCourse.assignedUsers.length }
-      });
-    } catch (error) {
-      console.error(error);
-      res.status(500).json({ error: "Faield to retrieve course users" });
-    }
-  }
+  //     res.status(200).json({ 
+  //       data: orgCourse.assignedUsers,
+  //       meta: { total: orgCourse.assignedUsers.length }
+  //     });
+  //   } catch (error) {
+  //     console.error(error);
+  //     res.status(500).json({ error: "Faield to retrieve course users" });
+  //   }
+  // }
 }
 
 export const organizationCourseController = new OrganizationCourseController();

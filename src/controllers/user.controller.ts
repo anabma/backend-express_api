@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
+import { Team } from "@prisma/client";
 
 import { updateData } from "../utils/updateHelper";
 import { addFullNameToUser } from "../utils/transformers";
@@ -84,11 +85,22 @@ export class UserController {
 
       const users = await prisma.user.findMany({
         where: filter,
-        include: { teams: true },
+      include: { 
+        teams: { include: { courses: true } },
+        assignedCourses: true,
+      }
       });
 
       res.status(200).json({
-        data: users.map((user) => addFullNameToUser(user)),
+        data: users.map((user) => {
+        const teamCourses = user.teams.flatMap(team => team.courses || []);
+        const allCourses = [...user.assignedCourses, ...teamCourses];
+        const uniqueCourses = Array.from(
+          new Map(allCourses.map(course => [course.id, course])).values()
+        );
+        
+          return {...addFullNameToUser(user), courses: uniqueCourses}
+        }),
         meta: {
           total: users.length,
           filters: { role, organizationId },
@@ -108,7 +120,10 @@ export class UserController {
     try {
       const user = await prisma.user.findUnique({
         where: { id: userId },
-        include: { teams: true },
+      include: { 
+        teams: { include: { courses: true } },
+        assignedCourses: true,
+      }
       });
 
       if (!user) {
@@ -116,7 +131,16 @@ export class UserController {
         return;
       }
 
-      res.status(200).json({ data: addFullNameToUser(user) });
+    const teamCourses = user.teams.flatMap(team => team.courses || []);
+    const allCourses = [...user.assignedCourses, ...teamCourses];
+    const uniqueCourses = Array.from(
+      new Map(allCourses.map(course => [course.id, course])).values()
+    );
+
+      res.status(200).json({ data: {
+        ...addFullNameToUser(user),
+        courses: uniqueCourses,
+      } });
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: "Failed to retrieve user" });
