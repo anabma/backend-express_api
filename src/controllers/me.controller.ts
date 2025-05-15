@@ -24,7 +24,7 @@ export const getMe = async (req: Request, res: Response) => {
           },
         },
         seat: true,
-        orgCourse: true,
+        assignedCourses: true,
         teams: true,
         ownedOrganization: true,
       },
