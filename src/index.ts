@@ -22,6 +22,7 @@ import feedbackRoutes from "./routes/feedback.routes";
 import documentsRoutes from "./routes/documents.routes";
 import pagesRoutes from "./routes/page.routes"
 import testRoutes from "./routes/test.routes";
+import priceRoutes from "./routes/price.routes"
 
 // Middleware
 import noCacheMiddleware from "./middleware/noCache";
@@ -104,6 +105,7 @@ app.use("/documents", documentsRoutes);
 app.use("/pages", pagesRoutes);
 app.use("/uploads", noCacheMiddleware, express.static(path.join(process.cwd(), "uploads")));
 app.use("/test", testRoutes);
+app.use("/prices", priceRoutes);
 
 // Server
 app.listen(3000, () => {
