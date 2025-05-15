@@ -12,10 +12,11 @@ interface Section {
 export const getConfig = async (req: Request, res: Response) => {
     const filePath = path.join(__dirname, "../config/pageContent.json")
 
-    readFile(filePath, "utf-8", (error, file) => {
-        if (error) {
-            console.error(error);
-            return res.status(500).json({ data: 'Error reading content file' });
+    readFile(filePath, "utf-8", (readError, file) => {
+        if (readError) {
+            console.error(readError);
+            res.status(500).json({ data: 'Error reading content file' });
+            return;
         }
         try {
             const data = JSON.parse(file);
@@ -30,10 +31,11 @@ export const getConfig = async (req: Request, res: Response) => {
 export const getPages = async (req: Request, res: Response) => {
     const filePath = path.join(__dirname, "../config/pageContent.json")
 
-    readFile(filePath, "utf-8", (error, file) => {
-        if (error) {
-            console.error(error);
-            return res.status(500).json({ data: 'Error reading content file' });
+    readFile(filePath, "utf-8", (readError, file) => {
+        if (readError) {
+            console.error(readError);
+            res.status(500).json({ data: 'Error reading content file' });
+            return;
         }
         try {
             const data = JSON.parse(file);
@@ -47,21 +49,27 @@ export const getPages = async (req: Request, res: Response) => {
 }
 //Read One (get the content that is currently in a specific section of a page)
 export const getPageContent = async (req: Request, res: Response) => {
-    //titleOrContent kommer skicka med antingen title eller content för att välja om man vill få titeln eller "main" content.
+    //content bestämmer vilken content man vill uppdatera (just nu "title" eller "text").
     //id är vilken ID av sectionen på sidan
-    const { titleOrText, id } = req.body;
+    const { content, id } = req.query;
     const { page } = req.params;
     const filePath = path.join(__dirname, "../config/pageContent.json")
 
-    readFile(filePath, "utf-8", (error, file) => {
-        if (error) {
-            console.error(error);
-            return res.status(500).json({ data: 'Error reading content file' });
+    if (typeof content !== "string" || typeof id !== "string") {
+        res.status(400).json({ data: "Missing or invalid query parameters" });
+        return;
+    }
+
+    readFile(filePath, "utf-8", (readError, file) => {
+        if (readError) {
+            console.error(readError);
+            res.status(500).json({ data: 'Error reading content file' });
+            return;
         }
         try {
             const data = JSON.parse(file);
-            const pageData = data[page.toLowerCase()].sections.filter((section: Section) => section.id.toLowerCase() === id.toLowerCase());
-            res.status(200).json({ data: pageData[0][titleOrText] })
+            const pageData = data[page.toLowerCase()].sections.find((section: Section) => section.id.toLowerCase() === id.toLowerCase());
+            res.status(200).json({ data: pageData[content] })
         } catch (parseError) {
             console.error(parseError)
             res.status(500).json({ data: "Invalid JSON format in content file" })
@@ -70,29 +78,31 @@ export const getPageContent = async (req: Request, res: Response) => {
 }
 //Update page section
 export const updatePageSection = async (req: Request, res: Response) => {
-    const { titleOrText, updatedData } = req.body;
+    const { content, updatedData } = req.body;
     const { page, sectionId } = req.params;
     const filePath = path.join(__dirname, "../config/pageContent.json")
 
-    readFile(filePath, "utf-8", (error, file) => {
-        if (error) {
-            console.error(error);
-            return res.status(500).json({ data: 'Error reading content file' });
+    readFile(filePath, "utf-8", (readError, file) => {
+        if (readError) {
+            console.error(readError);
+            res.status(500).json({ data: 'Error reading content file' });
+            return;
         }
         try {
             const data = JSON.parse(file);
             const currentSections = data[page.toLowerCase()].sections;
             const updatedSections = [...currentSections].map((section: Section) => {
                 if (section.id === sectionId) {
-                    return {...section, [titleOrText]: updatedData}
+                    return { ...section, [content]: updatedData }
                 }
                 return section;
             });
             data[page.toLowerCase()].sections = updatedSections;
-            writeFile(filePath, JSON.stringify(data), (error) => {
-                if (error) {
-                    console.error(error);
-                    return res.status(500).json({ data: 'Error writing content file' });
+            writeFile(filePath, JSON.stringify(data), (writeError) => {
+                if (writeError) {
+                    console.error(writeError);
+                    res.status(500).json({ data: 'Error writing content file' });
+                    return;
                 }
             })
             res.status(200).json({ data: data })

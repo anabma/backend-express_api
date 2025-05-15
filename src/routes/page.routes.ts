@@ -5,7 +5,7 @@ const router = express.Router();
 
 router.get("/config", getConfig);
 router.get("/", getPages);
-router.post("/:page", getPageContent);
+router.get("/:page", getPageContent);
 router.put("/:page/:sectionId", updatePageSection);
 
 export default router;
