@@ -102,7 +102,7 @@ export class OrganizationController {
   // * GET BY ID
   // *
   async getById(req: Request, res: Response) {
-    const { id } = req.params;
+    const { orgId } = req.params;
     const { includeUsers, includeTeams, includeSeats } = req.query;
 
     try {
@@ -142,7 +142,7 @@ export class OrganizationController {
       }
 
       const organization = await prisma.organization.findUnique({
-        where: { id },
+        where: { id:orgId },
         include: includeObj,
       });
 
@@ -162,14 +162,12 @@ export class OrganizationController {
   // * UPDATE
   // *
   async update(req: Request, res: Response) {
-    const { id } = req.params;
+    const { orgId } = req.params;
     const { name, ownerId } = req.body;
-
-    //TODO: MIDDLEWARE TO CHECK AUTHENTICATION OF PERSON UPDATING
 
     try {
       const updatedOrg = await updateData(
-        id,
+        orgId,
         { name, ownerId },
         "organization"
       );
@@ -183,12 +181,10 @@ export class OrganizationController {
   // * DELETE
   // *
   async delete(req: Request, res: Response) {
-    const { id } = req.params;
-
-    //TODO: MIDDLEWARE TO CHECK AUTHENTICATION OF PERSON UPDATING
+    const { orgId } = req.params;
 
     try {
-      const response = await prisma.organization.delete({ where: { id } });
+      const response = await prisma.organization.delete({ where: { id:orgId } });
       res.status(200).json({ message: "Organization successfully deleted" });
     } catch (error) {
       console.error(error);

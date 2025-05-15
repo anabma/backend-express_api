@@ -14,7 +14,8 @@ export interface SerializeUser extends Express.User  {
   email?: string,
   firstName?: string,
   lastName?: string,
-  status?: boolean
+  status?: boolean;
+  role?: string;
 }
 
 export interface Course {

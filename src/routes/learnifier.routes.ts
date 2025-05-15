@@ -12,9 +12,6 @@ router.post('/user/participation', learnifyController.getUserParticipations)
 router.get('/user/awards', learnifyController.getAwards)
 router.get('/userawards/:externalId', learnifyController.getAwardsByExtId)
 
-router.get('/participation', learnifyController.getParticipaiton)
-router.post('/participation', learnifyController.createParticipaiton)
-
 router.get('/projects', learnifyController.projectList)
 router.get('/awards', learnifyController.getAwards)
 

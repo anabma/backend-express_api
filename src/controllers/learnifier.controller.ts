@@ -183,57 +183,7 @@ export class LearnifyController {
       console.error("Errro:", error);
     }
   }
-
-  // GET /learnifier/participation
-
-  async getParticipaiton(req: Request, res: Response) {
-    const user = req.user as SerializeUser;
-
-    try {
-      const request = await fetch(
-        `${endpointURL}/orgunits/7757/projects/44431/participants`,
-        {
-          method: "GET",
-          headers: {
-            "Content-type": "application/json",
-            Authorization: `Basic ${auth}`,
-          },
-        }
-      );
-      const response = await request.json();
-      if (!response) res.status(500);
-      res.status(200).json({ data: response });
-    } catch (error) {
-      console.error("Errro:", error);
-    }
-  }
-  // POST /learnifier/participation
-
-  async createParticipaiton(req: Request, res: Response) {
-    const user = req.user as SerializeUser;
-    try {
-      const request = await fetch(
-        `${endpointURL}/orgunits/7757/projects/44431/createParticipant`,
-        {
-          method: "POST",
-          headers: {
-            "Content-type": "application/json",
-            Authorization: `Basic ${auth}`,
-          },
-          body: JSON.stringify({
-            extid: "1234",
-            email: "money@bigmoney.com",
-            activate: true,
-          }),
-        }
-      );
-      const response = await request.json();
-      if (!response) res.status(500);
-      res.status(200).json({ data: response });
-    } catch (error) {
-      console.error("Errro:", error);
-    }
-  }
+  
   // GET /learnifier/awards
 
   async getAwards(req: Request, res: Response) {
