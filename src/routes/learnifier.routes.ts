@@ -8,7 +8,7 @@ router.patch('/user', learnifyController.updateUser)
 router.get('/user', learnifyController.getUser)
 router.get('/user/:externalId', learnifyController.getUserByExtId)
 router.get('/learnuser/:learnifierId', learnifyController.getUserByLearnifierId)
-router.post('/user/participation', learnifyController.getUserParticipations)
+router.get('/user/:userId/participation', learnifyController.getUserParticipations)
 router.get('/user/awards', learnifyController.getAwards)
 router.get('/userawards/:externalId', learnifyController.getAwardsByExtId)
 

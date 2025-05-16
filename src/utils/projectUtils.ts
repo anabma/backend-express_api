@@ -1,7 +1,8 @@
-import { ITeam, IUser } from "../types/models";
+import { ITeam, IUser, LearnifierProject, Project } from "../types/models";
 import { participationResponse } from "../types/responses";
 
 const endpointURL = process.env.LEARNIFIER;
+const organizationId = process.env.ORGANIZATION_ID;
 const username = process.env.LEARNIFIER_PUBLIC_KEY;
 const password = process.env.LEARNIFIER_SECRET_KEY;
 let auth = btoa(`${username}:${password}`);
@@ -92,3 +93,45 @@ export const participationList = async (
       })
     : undefined;
 };
+
+export const getCourseData = async (learnifierId: string) => {
+
+        const request = await fetch(
+        `${endpointURL}/users/${learnifierId}/projectParticipations`,
+        {
+          method: "GET",
+          headers: {
+            "Content-type": "application/json",
+            Authorization: `Basic ${auth}`,
+          },
+        }
+      );
+      const response = await request.json()
+      const projectData: LearnifierProject[] = await Promise.all(
+        response.map(async (project: Project) => {
+          const loginLink = await getLoginLink(project.id, project.projectId);
+          return {
+            projectName: project.projectName,
+            loginLink: loginLink,
+          };
+        })
+      );
+    
+      return projectData;
+}
+
+export const getLoginLink = async (participationId: string, projectId: string) => {
+
+  const request = await fetch(
+    `${endpointURL}/orgunits/${organizationId}/projects/${projectId}/participants/${participationId}/loginlink`,
+    {
+      method: "GET",
+      headers: {
+        "Content-type": "application/json",
+        Authorization: `Basic ${auth}`,
+      },
+    }
+  );
+  const response = await request.json()
+  return response.link;
+}

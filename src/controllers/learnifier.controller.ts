@@ -71,13 +71,26 @@ export class LearnifyController {
     }
   }
 
-  // POST /learnifier/user/participation
+  // GET /learnifier/user/participation
 
   async getUserParticipations(req: Request, res: Response) {
     const user = req.user as SerializeUser;
+    const {userId} = req.params;
+
+    
     try {
+      // const request = await fetch(
+      //   `${endpointURL}/users/${userId}/projectParticipations`,
+      //   {
+      //     method: "GET",
+      //     headers: {
+      //       "Content-type": "application/json",
+      //       Authorization: `Basic ${auth}`,
+      //     },
+      //   }
+      // );
       const request = await fetch(
-        `${endpointURL}/users/${user.id}/projectParticipations`,
+        `${endpointURL}/orgunits/7757/projects/44567/participants/1970036/loginlink`,
         {
           method: "GET",
           headers: {
@@ -86,17 +99,20 @@ export class LearnifyController {
           },
         }
       );
+     
       const response = await request.json();
+      console.log(response)
       if (!response) res.status(500);
-      res.status(200).json({
-        data: response.map((v: participationResponse) => {
-          return {
-            projectName: v.projectName,
-            accessLink: v.accessLink,
-            id: v.id,
-          };
-        }),
-      });
+      res.status(200).json({message:response})
+      // res.status(200).json({
+      //   data: response.map((v: participationResponse) => {
+      //     return {
+      //       projectName: v.projectName,
+      //       accessLink: v.accessLink,
+      //       id: v.id,
+      //     };
+      //   }),
+      // });
     } catch (error) {
       console.error("Error:", error);
     }

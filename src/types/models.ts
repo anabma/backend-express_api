@@ -121,3 +121,15 @@ export interface OrgProfile {
   organizationId: string;
   organization: Organization;
 }
+
+export interface LearnifierProject
+{
+  projectName: string;
+  loginlink: string;
+}
+export interface Project
+{
+  projectName: string;
+  id: string;
+  projectId: string;
+}
