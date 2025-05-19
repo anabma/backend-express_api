@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { getGameFormatByBirthYear } from "../utils/calculateTeamFormat";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
+import { extraCourses } from "../config/constants";
 
 // Functions:
 // CREATE
@@ -30,7 +31,7 @@ export class TeamController {
         return;
       }
 
-      const extraCourseIds = ["c6ba11d8-724d-427f-8e3c-cc947b706440"];
+      const extraCourseIds = extraCourses;
 
       const matchingCourses = await prisma.course.findMany({
         where: {

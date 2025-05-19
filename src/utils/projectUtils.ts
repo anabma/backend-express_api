@@ -5,6 +5,7 @@ const endpointURL = process.env.LEARNIFIER;
 const organizationId = process.env.ORGANIZATION_ID;
 const username = process.env.LEARNIFIER_PUBLIC_KEY;
 const password = process.env.LEARNIFIER_SECRET_KEY;
+const ORGANIZATION_ID = process.env.ORGANIZATION_ID;
 let auth = btoa(`${username}:${password}`);
 
 interface props {
@@ -22,7 +23,7 @@ export const addUserToProject = async ({ user, team }: props) => {
       team.courses.map(async (course) => {
         await (
           await fetch(
-            `${endpointURL}/orgunits/7757/projects/${course.learnifierId}/createParticipant`,
+            `${endpointURL}/orgunits/${ORGANIZATION_ID}/projects/${course.learnifierId}/createParticipant`,
             {
               method: "POST",
               headers: {
@@ -51,7 +52,7 @@ export const removeUserFromProject = async (
   try {
     if (participantId) {
       await fetch(
-        `${endpointURL}/orgunits/7757/projects/${projectId}/participants/${participantId}`,
+        `${endpointURL}/orgunits/${ORGANIZATION_ID}/projects/${projectId}/participants/${participantId}`,
         {
           method: "DELETE",
           headers: {

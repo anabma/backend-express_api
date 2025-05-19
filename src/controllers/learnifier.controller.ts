@@ -7,6 +7,7 @@ const username = process.env.LEARNIFIER_PUBLIC_KEY;
 const password = process.env.LEARNIFIER_SECRET_KEY;
 let auth = btoa(`${username}:${password}`);
 const endpointURL = process.env.LEARNIFIER;
+const ORGANIZATION_ID = process.env.ORGANIZATION_ID
 
 interface projectResponse {
   name: string;
@@ -20,7 +21,7 @@ export class LearnifyController {
 
   async projectList(req: Request, res: Response) {
     try {
-      const request = await fetch(`${endpointURL}/orgunits/7757/projects/`, {
+      const request = await fetch(`${endpointURL}/orgunits/${ORGANIZATION_ID}/projects/`, {
         method: "GET",
         headers: {
           "Content-type": "application/json",
@@ -90,7 +91,7 @@ export class LearnifyController {
       //   }
       // );
       const request = await fetch(
-        `${endpointURL}/orgunits/7757/projects/44567/participants/1970036/loginlink`,
+        `${endpointURL}/orgunits/${ORGANIZATION_ID}/projects/44567/participants/1970036/loginlink`,
         {
           method: "GET",
           headers: {
