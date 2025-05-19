@@ -4,8 +4,10 @@ import { addFullNameToUser } from "../utils/transformers";
 
 export const getMe = async (req: Request, res: Response) => {
   const { userId } = req.params; 
+  //TODO: Change to req.user instead of params
 
   try {
+
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: {
@@ -22,7 +24,7 @@ export const getMe = async (req: Request, res: Response) => {
           },
         },
         seat: true,
-        orgCourse: true,
+        assignedCourses: true,
         teams: true,
         ownedOrganization: true,
       },
@@ -33,7 +35,6 @@ export const getMe = async (req: Request, res: Response) => {
       return;
     }
 
-    console.log(addFullNameToUser(user));
     res.status(200).json({ data: addFullNameToUser(user) });
   } catch (error) {
     console.error(error);

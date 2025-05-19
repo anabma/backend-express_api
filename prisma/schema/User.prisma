@@ -8,10 +8,9 @@ model User {
   organizationId    String?
   organization      Organization? @relation("Org", fields: [organizationId], references: [id])
   seat              Seat?
-  orgCourse         OrgCourse[]   @relation("OrgCourseToUser")
+  assignedCourses   Course[]      @relation("CourseToUser")
   teams             Team[]        @relation("TeamCoach")
   ownedOrganization Organization? @relation("Owner")
-  documents         Document[]
   feedback Feedback[] @relation("UserFeedback")
   profileImage      String?
 }

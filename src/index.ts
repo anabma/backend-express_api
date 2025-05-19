@@ -3,32 +3,51 @@ import passport from "passport";
 import cookieSession from "cookie-session";
 import cors from "cors";
 const setup = require("./utils/passport");
-import { swaggerDocument } from "./swagger/swagger";
-import swaggerUi from "swagger-ui-express";
+import fs from "fs";
+import path from "path";
 
+// Route imports
 import authRoutes from "./routes/auth.routes";
+import learnifierRoutes from "./routes/learnifier.routes";
+import meRoutes from "./routes/me.routes";
 import userRoutes from "./routes/user.routes";
-
 import organizationRouter from "./routes/organization.routes";
 import orgprofileRouter from "./routes/organization.profile.routes";
 import orgcourseRoutes from "./routes/organization.course.routes";
 import subscriptionRouter from "./routes/subscription.routes";
-
 import courseRoutes from "./routes/course.routes";
 import teamRoutes from "./routes/team.routes";
 import gameformatRoutes from "./routes/gameformat.routes";
 import feedbackRoutes from "./routes/feedback.routes";
 import documentsRoutes from "./routes/documents.routes";
-
-import meRoutes from "./routes/me.routes";
+import pagesRoutes from "./routes/page.routes"
 import testRoutes from "./routes/test.routes";
-import path from "path";
-import learnifierRoutes from "./routes/learnifier.routes";
+import priceRoutes from "./routes/price.routes"
 
+// Middleware
+import noCacheMiddleware from "./middleware/noCache";
+
+// Ensure upload directories exist
+const uploadDirs = [
+  'uploads',
+  'uploads/temp',
+  'uploads/logos',
+  'uploads/documents'
+];
+
+uploadDirs.forEach(dir => {
+  const dirPath = path.join(process.cwd(), dir);
+  if (!fs.existsSync(dirPath)) {
+    fs.mkdirSync(dirPath, { recursive: true });
+    console.log(`Created directory: ${dirPath}`);
+  }
+});
+
+// Express
 const app = express();
-
 app.use(express.json());
 
+// Cookies
 app.use(
   cookieSession({
     name: "academy",
@@ -36,6 +55,8 @@ app.use(
     maxAge: 24 * 60 * 60 * 1000,
   })
 );
+
+// Session
 app.use(function (request, response, next) {
   if (request.session && !request.session.regenerate) {
     request.session.regenerate = (cb: Function) => {
@@ -49,10 +70,13 @@ app.use(function (request, response, next) {
   }
   next();
 });
+
+// Passport
 app.use(passport.initialize());
 app.use(passport.session());
 
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+
+// CORS
 const corsOptions = {
   origin: "http://localhost:5173",
   methods: ["GET", "POST", "PUT", "DELETE"],
@@ -61,29 +85,29 @@ const corsOptions = {
 };
 
 console.log("CORS Options:", corsOptions);
-
 app.use(cors(corsOptions));
 
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
+// Routes
+app.use("/auth", authRoutes);
+app.use("/learnifier", learnifierRoutes);
+app.use("/me", meRoutes);
+app.use("/users", userRoutes);
 app.use("/organizations", organizationRouter);
 app.use("/subscriptions", subscriptionRouter);
 app.use("/orgprofiles", orgprofileRouter);
-app.use("/users", userRoutes);
 app.use("/courses", courseRoutes);
-app.use("/auth", authRoutes);
-app.use("/test", testRoutes);
-app.use("/learnifier", learnifierRoutes);
-
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
-
 app.use("/orgcourses", orgcourseRoutes);
 app.use("/teams", teamRoutes);
 app.use("/gameformats", gameformatRoutes);
-app.use("/me", meRoutes);
-app.use("/documents", documentsRoutes);
 app.use("/feedback", feedbackRoutes);
+app.use("/documents", documentsRoutes);
+app.use("/pages", pagesRoutes);
+app.use("/uploads", noCacheMiddleware, express.static(path.join(process.cwd(), "uploads")));
+app.use("/test", testRoutes);
+app.use("/prices", priceRoutes);
 
+// Server
 app.listen(3000, () => {
   console.log("Server is running on port 3000");
 });

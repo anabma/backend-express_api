@@ -22,13 +22,13 @@ export class TeamController {
       const gameFormat = await getGameFormatByBirthYear(year);
 
       if (!gameFormat) {
-        res.status(400).json({ error: "No game format found for the given birth year" });
+        res
+          .status(400)
+          .json({ error: "No game format found for the given birth year" });
         return;
       }
 
-      const extraCourseIds = [
-        'c6ba11d8-724d-427f-8e3c-cc947b706440',
-      ];
+      const extraCourseIds = ["c6ba11d8-724d-427f-8e3c-cc947b706440"];
 
       const matchingCourses = await prisma.course.findMany({
         where: {
@@ -40,11 +40,22 @@ export class TeamController {
       });
 
       const allCourseIds = [
-        ...new Set([
-          ...matchingCourses.map((c) => c.id),
-          ...extraCourseIds,
-        ]),
+        ...new Set([...matchingCourses.map((c) => c.id), ...extraCourseIds]),
       ];
+
+      // Verify that all courses exist before trying to connect
+      const existingCourses = await prisma.course.findMany({
+        where: {
+          id: {
+            in: allCourseIds,
+          },
+        },
+        select: {
+          id: true,
+        },
+      });
+
+      const verifiedCourseIds = existingCourses.map((c) => c.id);
 
       const newTeam = await prisma.team.create({
         data: {
@@ -55,20 +66,20 @@ export class TeamController {
           },
           organizationId,
           gameFormatId: gameFormat?.id,
-          courses: {
-            connect: allCourseIds.map((id) => ({ id })),
-          },
+          courses:
+            verifiedCourseIds.length > 0
+              ? {
+                  connect: verifiedCourseIds.map((id) => ({ id })),
+                }
+              : undefined,
         },
       });
 
-
-
-      
-      res.status(201).json({ 
+      res.status(201).json({
         data: {
           ...newTeam,
-          format: await getGameFormatByBirthYear(year)
-        } 
+          format: await getGameFormatByBirthYear(year),
+        },
       });
     } catch (error) {
       console.error(error);
@@ -83,22 +94,22 @@ export class TeamController {
     try {
       const { org } = req.query;
       const where = org ? { organizationId: org as string } : {};
-      
+
       const teams = await prisma.team.findMany({
         where,
         include: { coaches: true },
       });
 
       const teamsWithFormat = await Promise.all(
-        teams.map(async team => ({
+        teams.map(async (team) => ({
           ...team,
-          format: await getGameFormatByBirthYear(team.year)
+          format: await getGameFormatByBirthYear(team.year),
         }))
       );
 
-      res.status(200).json({ 
+      res.status(200).json({
         data: teamsWithFormat,
-        meta: { total: teamsWithFormat.length }
+        meta: { total: teamsWithFormat.length },
       });
     } catch (error) {
       console.error(error);
@@ -116,10 +127,10 @@ export class TeamController {
     try {
       const team = await prisma.team.findUnique({
         where: { id },
-        include: { 
+        include: {
           gameFormat: { select: { name: true } },
           coaches: true,
-          courses: includeCourses
+          courses: includeCourses,
         },
       });
 
@@ -127,7 +138,7 @@ export class TeamController {
         res.status(404).json({ error: "Team not found" });
         return;
       }
-      
+
       res.status(200).json({ data: team });
     } catch (error) {
       console.error(error);
@@ -148,15 +159,15 @@ export class TeamController {
       });
 
       const teamsWithFormat = await Promise.all(
-        teams.map(async team => ({
+        teams.map(async (team) => ({
           ...team,
-          format: await getGameFormatByBirthYear(team.year)
+          format: await getGameFormatByBirthYear(team.year),
         }))
       );
 
-      res.status(200).json({ 
+      res.status(200).json({
         data: teamsWithFormat,
-        meta: { total: teamsWithFormat.length }
+        meta: { total: teamsWithFormat.length },
       });
     } catch (error) {
       console.error(error);
@@ -177,7 +188,9 @@ export class TeamController {
       if (year) {
         const gameFormat = await getGameFormatByBirthYear(year);
         if (!gameFormat) {
-          res.status(400).json({ error: "No game format found for the given birth year" });
+          res
+            .status(400)
+            .json({ error: "No game format found for the given birth year" });
           return;
         }
         gameFormatId = gameFormat.id;
@@ -190,7 +203,7 @@ export class TeamController {
       if (gameFormatId) updateData.gameFormatId = gameFormatId;
       if (coaches) {
         updateData.coaches = {
-          set: coaches.map((id: string) => ({ id }))
+          set: coaches.map((id: string) => ({ id })),
         };
       }
 
@@ -199,10 +212,10 @@ export class TeamController {
         data: updateData,
         include: {
           coaches: true,
-          gameFormat: true
-        }
+          gameFormat: true,
+        },
       });
-      
+
       res.status(200).json({ data: team });
     } catch (error) {
       console.error(error);
@@ -230,31 +243,31 @@ export class TeamController {
   // *
   async getTeamCourses(req: Request, res: Response) {
     const { id } = req.params;
-    
+
     try {
       const team = await prisma.team.findUnique({
         where: { id },
-        select: { id: true }
+        select: { id: true },
       });
-  
+
       if (!team) {
         res.status(404).json({ error: "Team not found" });
         return;
       }
-      
+
       const teamWithCourses = await prisma.team.findUnique({
         where: { id },
         select: { courses: true },
       });
-      
+
       const courses = teamWithCourses?.courses || [];
-      
-      res.status(200).json({ 
+
+      res.status(200).json({
         data: courses,
-        meta: { 
+        meta: {
           total: courses.length,
-          teamId: id
-        }
+          teamId: id,
+        },
       });
     } catch (error) {
       console.error(error);

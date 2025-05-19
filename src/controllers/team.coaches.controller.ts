@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
-import { addUserToProject } from "../utils/projectUtils";
-import { ITeam, IUser } from "../types/models";
+import { addUserToProject, participationList, removeUserFromProject } from "../utils/projectUtils";
+import { getUniqueLearnifierIdsByGenderYear, getUserCourses } from "../utils/getUserCourses";
 
 // Functions:
 // GET TEAM COACHES
@@ -76,6 +76,9 @@ export class TeamCoachesController {
     const { teamId, userId } = req.params;
 
     try {
+
+      const userData = await getUserCourses(userId);
+
       const updatedTeam = await prisma.team.update({
         where: { id: teamId },
         data: {
@@ -83,8 +86,15 @@ export class TeamCoachesController {
             disconnect: { id: userId }
           }
         },
-        include: { coaches: true }
+        include: { coaches: true, courses:true }
       });
+
+      const learnifierIdsToRemove = getUniqueLearnifierIdsByGenderYear(userData!.teams, updatedTeam.gender, updatedTeam.year)
+      const plist = await participationList(userData?.learnifierId);
+      plist?.forEach(project => {
+        if(learnifierIdsToRemove.includes(project.projectId.toString())) {
+          removeUserFromProject(project.id, project.projectId)}
+      })
 
       res.status(200).json({
         data: updatedTeam,

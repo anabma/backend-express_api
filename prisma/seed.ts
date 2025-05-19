@@ -15,7 +15,7 @@ const prisma = new PrismaClient();
 ADJUSTABLE PARAMETERS
 */
 // Adjust this to desired amount of organizations to generate
-const ORGS_AMOUNT = 10;
+const ORGS_AMOUNT = 5;
 // Change this to the [min, max] amount of users that should be generated per organization
 const USER_AMOUNT_RANGE = [5, 100];
 // Available subscription models
@@ -31,8 +31,8 @@ const genData = {
   firstNames: loadFromTxt("firstNames.txt", DATA_LOCATION),
   lastNames: loadFromTxt("lastNames.txt", DATA_LOCATION),
   passwords: loadFromTxt("passwords.txt", DATA_LOCATION),
-  colors: loadFromTxt("colors.txt", DATA_LOCATION)
-}
+  colors: loadFromTxt("colors.txt", DATA_LOCATION),
+};
 
 // Load courses from JSON
 type CourseCreate = Prisma.CourseCreateInput;
@@ -40,7 +40,10 @@ const courses = loadFromJson<CourseCreate[]>("courses.json", DATA_LOCATION);
 
 // Load game formats from JSON
 type GameFormatCreate = Prisma.GameFormatCreateInput;
-const gameFormats = loadFromJson<GameFormatCreate[]>("gameFormats.json", DATA_LOCATION);
+const gameFormats = loadFromJson<GameFormatCreate[]>(
+  "gameFormats.json",
+  DATA_LOCATION
+);
 
 // Generate user data with random values
 function generateUserData() {
@@ -52,15 +55,15 @@ function generateUserData() {
     firstName,
     lastName,
     password,
-    email: `${firstName}.${lastName}@email.com`.toLowerCase()
+    email: `${firstName}.${lastName}@email.com`.toLowerCase(),
     // todo: remove åäö etc. from email?
-  }
+  };
 }
 
 /**
  * Main function for database seeding.
  * Creates courses, organizations, and users with random data.
- * 
+ *
  * @returns {Promise<void>}
  */
 async function main(): Promise<void> {
@@ -70,15 +73,15 @@ async function main(): Promise<void> {
   // Create game formats
   for (const format of gameFormats) {
     const existingFormat = await prisma.gameFormat.findFirst({
-      where: { name: format.name }
+      where: { name: format.name },
     });
 
     if (!existingFormat) {
       const newFormat = await prisma.gameFormat.create({
         data: {
           name: format.name,
-          ages: format.ages
-        }
+          ages: format.ages,
+        },
       });
     }
   }
@@ -86,16 +89,16 @@ async function main(): Promise<void> {
   // Create a superadmin
   const superadminUserData = generateUserData();
   const superadminUser = await prisma.user.upsert({
-    where: { 
-      email: superadminUserData.email
+    where: {
+      email: superadminUserData.email,
     },
     update: {},
     create: {
       email: superadminUserData.email,
       firstName: superadminUserData.firstName,
       lastName: superadminUserData.lastName,
-      role: "SUPERADMIN"
-    }
+      role: "SUPERADMIN",
+    },
   });
 
   // Create courses
@@ -104,7 +107,7 @@ async function main(): Promise<void> {
 
   for (const course of courses) {
     const existingCourse = await prisma.course.findFirst({
-      where: { name: course.name }
+      where: { name: course.name },
     });
 
     if (!existingCourse) {
@@ -114,9 +117,9 @@ async function main(): Promise<void> {
         // Handle case where format might be from JSON with different structure
         return (course.format as any).name || "";
       })();
-      
+
       const existingFormat = await prisma.gameFormat.findFirst({
-        where: { name: formatName }
+        where: { name: formatName },
       });
 
       const newCourse = await prisma.course.create({
@@ -125,10 +128,8 @@ async function main(): Promise<void> {
           description: course.description,
           learnifierId: course.learnifierId || "default-id",
           // Instead of directly using "format", use proper connection syntax
-          ...(existingFormat 
-            ? { gameFormatId: existingFormat.id } 
-            : {})
-        }
+          ...(existingFormat ? { gameFormatId: existingFormat.id } : {}),
+        },
       });
 
       savedCourses.push(newCourse);
@@ -138,17 +139,20 @@ async function main(): Promise<void> {
   // Loop through the list of organizations to create
   for (const org of organizations) {
     // Generate a random int amount of users based on values in USER_AMOUNT_RANGE
-    const randomUserAmount = Math.floor(Math.random() * (USER_AMOUNT_RANGE[1] - USER_AMOUNT_RANGE[0] + 1) +  USER_AMOUNT_RANGE[0]);
+    const randomUserAmount = Math.floor(
+      Math.random() * (USER_AMOUNT_RANGE[1] - USER_AMOUNT_RANGE[0] + 1) +
+        USER_AMOUNT_RANGE[0]
+    );
 
     // Check if organization exists first
     const existingOrganization = await prisma.organization.findUnique({
       where: { name: org },
       include: {
         profile: true,
-        subscription: true
-      }
+        subscription: true,
+      },
     });
-    
+
     // If the organization doesn't exist, create a new one:
     if (!existingOrganization) {
       // Pick a random subscription model
@@ -158,16 +162,16 @@ async function main(): Promise<void> {
 
       // Create an admin for the organization
       const adminUser = await prisma.user.upsert({
-        where: { 
-          email: adminUserData.email
+        where: {
+          email: adminUserData.email,
         },
         update: {},
         create: {
           email: adminUserData.email,
           firstName: adminUserData.firstName,
           lastName: adminUserData.lastName,
-          role: "ADMIN"
-        }
+          role: "ADMIN",
+        },
       });
 
       // Create the organization
@@ -179,25 +183,25 @@ async function main(): Promise<void> {
             create: {
               logo: "logo.png",
               colors: JSON.stringify(getRandomArrayItems(genData.colors, 2)),
-              introText: "Välkommen till vår förening!"
-            }
+              introText: "Välkommen till vår förening!",
+            },
           },
           subscription: {
             create: {
               seatLimit,
               status: "ACTIVE",
-              paymentInfo: "stripe_info"
-            }
-          }
-        }
+              paymentInfo: "stripe_info",
+            },
+          },
+        },
       });
-    
+
       // Assign organization to admin user
       await prisma.user.update({
         where: { id: adminUser.id },
-        data: { organizationId: organization.id }
+        data: { organizationId: organization.id },
       });
-      
+
       let occupiedSeats = 0; // Keep track of how many seats are occupied
 
       // Create invite codes for an organization
@@ -211,18 +215,18 @@ async function main(): Promise<void> {
           randomUserData = generateUserData();
           // Check if an invitation with email already exists
           existingInvitation = await prisma.invitationCode.findUnique({
-            where: { email: randomUserData.email }
+            where: { email: randomUserData.email },
           });
         } while (existingInvitation);
 
         // Generate unique code
         let inviteCode = "";
-        
+
         while (!inviteCode) {
           const tempCode = generateCode(10);
           const existingCode = await prisma.invitationCode.findUnique({
-            where: { code: tempCode }
-          })
+            where: { code: tempCode },
+          });
           if (!existingCode) inviteCode = tempCode;
         }
 
@@ -230,19 +234,20 @@ async function main(): Promise<void> {
           data: {
             organizationId: organization.id,
             email: randomUserData.email,
-            code: inviteCode
-          }
+            code: inviteCode,
+          },
         });
       }
-      
+
       // Create orgCourses from all available courses
       for (const course of savedCourses) {
         const orgCourse = await prisma.orgCourse.create({
           data: {
             courseId: course.id,
             organizationId: organization.id,
-            introText: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
-          }
+            introText:
+              "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+          },
         });
       }
 
@@ -252,8 +257,8 @@ async function main(): Promise<void> {
         const regularUserData = generateUserData();
 
         const regularUser = await prisma.user.upsert({
-          where: { 
-            email: regularUserData.email
+          where: {
+            email: regularUserData.email,
           },
           update: {},
           create: {
@@ -261,21 +266,21 @@ async function main(): Promise<void> {
             firstName: regularUserData.firstName,
             lastName: regularUserData.lastName,
             role: "USER",
-            organizationId: organization.id
-          }
+            organizationId: organization.id,
+          },
         });
 
         // Assign user to a seat if there are seats available
         const existingSeat = await prisma.seat.findUnique({
-          where: { userId: regularUser.id }
+          where: { userId: regularUser.id },
         });
-        
+
         if (!existingSeat && occupiedSeats < seatLimit) {
           await prisma.seat.create({
             data: {
               organizationId: organization.id,
               userId: regularUser.id,
-            }
+            },
           });
           occupiedSeats++;
         }
@@ -288,16 +293,16 @@ async function main(): Promise<void> {
 
       // Get all coaches for the organization
       const availableCoaches = await prisma.user.findMany({
-        where: { 
+        where: {
           organizationId: organization.id,
-          role: "USER"
-        }
+          role: "USER",
+        },
       });
 
       let remainingCoaches = [...availableCoaches];
 
       // Create all possible team combinations
-      const possibleTeams = [];
+      const possibleTeams: { gender: string; year: number }[] = [];
       for (const gender of genders) {
         for (const year of yearsRange) {
           possibleTeams.push({ gender, year });
@@ -305,8 +310,7 @@ async function main(): Promise<void> {
       }
 
       // Shuffle the possible teams to randomize creation order
-      const shuffledTeams = [...possibleTeams]
-      .sort(() => Math.random() - 0.5);
+      const shuffledTeams = [...possibleTeams].sort(() => Math.random() - 0.5);
 
       // Track created teams to prevent duplicates
       const createdTeamKeys = new Set();
@@ -315,12 +319,14 @@ async function main(): Promise<void> {
       for (const teamInfo of shuffledTeams) {
         // Generate a unique key for this team
         const teamKey = `${teamInfo.gender}-${teamInfo.year}`;
-        
+
         // Skip if this team already exists
         if (createdTeamKeys.has(teamKey)) continue;
 
         // Generate random number of coaches needed
-        const coachesNeeded = Math.floor(Math.random() * (coachRange[1] - coachRange[0] + 1)) + coachRange[0];
+        const coachesNeeded =
+          Math.floor(Math.random() * (coachRange[1] - coachRange[0] + 1)) +
+          coachRange[0];
 
         // Check if there are enough coaches left
         if (remainingCoaches.length < coachesNeeded) break;
@@ -328,7 +334,9 @@ async function main(): Promise<void> {
         // Select random coaches from remaining pool
         const selectedCoaches: User[] = [];
         for (let i = 0; i < coachesNeeded; i++) {
-          const randomIndex = Math.floor(Math.random() * remainingCoaches.length);
+          const randomIndex = Math.floor(
+            Math.random() * remainingCoaches.length
+          );
           selectedCoaches.push(remainingCoaches[randomIndex]);
           // Remove the selected coach from available pool
           remainingCoaches.splice(randomIndex, 1);
@@ -336,35 +344,63 @@ async function main(): Promise<void> {
 
         try {
           const team = await prisma.$transaction(async (tx) => {
+            const gameFormat = await getGameFormatByBirthYear(teamInfo.year);
 
-          const gameFormat = await getGameFormatByBirthYear(teamInfo.year)
             // Create the team
             const newTeam = await tx.team.create({
               data: {
                 organizationId: organization.id,
                 year: teamInfo.year,
                 gender: teamInfo.gender,
-                gameFormatId: gameFormat?.id
-              }
+                gameFormatId: gameFormat?.id,
+              },
             });
-            
+
             // Mark this team as created
             createdTeamKeys.add(teamKey);
-            
-            // Then add coaches to the team
-            if (selectedCoaches.length > 0) {
-              return await tx.team.update({
-                where: { id: newTeam.id },
-                data: {
-                  coaches: {
-                    connect: selectedCoaches.map(coach => ({ id: coach.id }))
-                  }
+
+            // Find courses that match the game format
+            let matchingCourses: Course[] = [];
+            if (gameFormat) {
+              matchingCourses = await tx.course.findMany({
+                where: {
+                  gameFormatId: gameFormat.id,
                 },
-                include: { coaches: true }
               });
             }
-            
-            return newTeam;
+
+            // Now update the team with both coaches and courses
+            return await tx.team.update({
+              where: { id: newTeam.id },
+              data: {
+                // Connect coaches if there are any
+                ...(selectedCoaches.length > 0
+                  ? {
+                      coaches: {
+                        connect: selectedCoaches.map((coach) => ({
+                          id: coach.id,
+                        })),
+                      },
+                    }
+                  : {}),
+
+                // Connect matching courses if there are any
+                ...(matchingCourses.length > 0
+                  ? {
+                      courses: {
+                        connect: matchingCourses.map((course) => ({
+                          id: course.id,
+                        })),
+                      },
+                    }
+                  : {}),
+              },
+              include: {
+                coaches: true,
+                courses: true,
+                gameFormat: true,
+              },
+            });
           });
         } catch (error) {
           // Put the coaches back in the pool if team creation fails

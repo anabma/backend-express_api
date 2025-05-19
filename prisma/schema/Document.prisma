@@ -3,6 +3,5 @@ model Document {
   title       String
   description String
   fileURL     String
-  uploaderId  String
-  uploader    User   @relation(fields: [uploaderId], references: [id])
+  imgURL      String?
 }
