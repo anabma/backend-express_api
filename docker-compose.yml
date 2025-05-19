@@ -24,10 +24,27 @@ services:
         - traefik.http.routers.${NORMALIZED_STACK_NAME}.tls.domains[0].main=doe24-2.swarm.chasacademy.dev
         - traefik.http.routers.${NORMALIZED_STACK_NAME}.tls.domains[0].sans=*.doe24-2.swarm.chasacademy.dev
         - traefik.http.services.${NORMALIZED_STACK_NAME}.loadbalancer.server.port=3000
-
+  database:
+    image: postgres:latest
+    container_name: group7
+    restart: unless-stopped
+    ports:
+      - 5432:5432
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB}
+    volumes:
+      - /svc/docker/volumes:/database7
+    
 
 
 networks:
   traefik-public:
     external: true
+  traefik:
+    external: true
+
+
 
