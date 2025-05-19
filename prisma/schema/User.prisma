@@ -15,8 +15,3 @@ model User {
   profileImage      String?
 }
 
-enum RoleB {
-  USER
-  ADMIN
-  SUPERADMIN
-}
