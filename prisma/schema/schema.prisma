@@ -8,7 +8,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Roled {
+enum Role {
   USER
   ADMIN
   SUPERADMIN
