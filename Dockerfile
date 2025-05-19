@@ -3,9 +3,11 @@ FROM node:23-alpine
 WORKDIR /app
 COPY . .
 RUN npm install
-RUN npx prisma generate
+# RUN npx prisma generate
+# RUN npx prisma migrate deploy
 RUN npm run build
-
-CMD ["npm", "start"]
+COPY entrypoint.sh .
+ENTRYPOINT ["./entrypoint.sh"]
+# CMD ["npm", "start"]
 
 # CMD ["node", "dist//index.js"]
