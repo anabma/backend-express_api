@@ -116,22 +116,39 @@ export class UserController {
   // *
   async getById(req: Request, res: Response) {
     const { userId } = req.params;
+    const includeParam = req.query.include as string || "";
+    const includes = includeParam.split(",").filter(Boolean);
+
+    const includeOrganization = includes.includes("organization");
+    const includeSubscription = includes.includes("subscription");
+    const includeOrgProfile = includes.includes("orgprofile");
 
     try {
-      const user = await prisma.user.findUnique({
-        where: { id: userId },
-      include: { 
+      const includeObject: any = {
         teams: { include: { courses: true } },
         assignedCourses: true,
-      }
-      });
+      };
 
-      if (!user) {
-        res.status(404).json({ error: "User not found" });
-        return;
+      if (includeOrganization) {
+        includeObject.organization = {
+          include: {
+            ...(includeSubscription && { subscription: true }),
+            ...(includeOrgProfile && { profile: true }),
+          }
+        };
       }
 
-    const teamCourses = user.teams.flatMap(team => team.courses || []);
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      include: includeObject
+    });
+
+    if (!user) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    }
+
+    const teamCourses = user.teams.flatMap(team => (team as any).courses || []);
     const allCourses = [...user.assignedCourses, ...teamCourses];
     const uniqueCourses = Array.from(
       new Map(allCourses.map(course => [course.id, course])).values()
