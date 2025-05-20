@@ -17,11 +17,11 @@ ADJUSTABLE PARAMETERS
 // Adjust this to desired amount of organizations to generate
 const ORGS_AMOUNT = 5;
 // Change this to the [min, max] amount of users that should be generated per organization
-const USER_AMOUNT_RANGE = [5, 100];
+const USER_AMOUNT_RANGE = [30, 75];
 // Available subscription models
-const SEAT_LIMIT_OPTIONS = [10, 25, 50, 70, 100];
+const SEAT_LIMIT_OPTIONS = [25, 50, 75, 100, 125, 150];
 // Invite code amount options
-const INVITE_CODE_OPTIONS = [0, 5, 0, 15, 0, 0, 0, 50, 0, 75];
+const INVITE_CODE_OPTIONS = [0, 1, 5, 10, 15, 25, 30, 45, 50, 75];
 // Where the seed data to pull from is stored
 const DATA_LOCATION = "prisma/seed_data";
 

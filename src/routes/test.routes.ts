@@ -1,10 +1,10 @@
 import { Router } from "express";
-import * as controller from "../controllers/test.controller";
+import { testController } from "../controllers/test.controller";
 const router = Router();
 
-router.get("/user", controller.getUser);
-router.get("/admin", controller.getAdmin);
-router.get("/superadmin", controller.getSuperAdmin);
-
+router.get("/user", testController.getUser);
+router.get("/admin", testController.getAdmin);
+router.get("/superadmin", testController.getSuperAdmin);
+router.get("/role/:role", testController.getByRole);
 
 export default router;
