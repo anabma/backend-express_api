@@ -20,22 +20,23 @@ import teamRoutes from "./routes/team.routes";
 import gameformatRoutes from "./routes/gameformat.routes";
 import feedbackRoutes from "./routes/feedback.routes";
 import documentsRoutes from "./routes/documents.routes";
-import pagesRoutes from "./routes/page.routes"
+import pagesRoutes from "./routes/page.routes";
 import testRoutes from "./routes/test.routes";
-import priceRoutes from "./routes/price.routes"
+import priceRoutes from "./routes/price.routes";
+import registerRoutes from "./routes/register.routes";
 
 // Middleware
 import noCacheMiddleware from "./middleware/noCache";
 
 // Ensure upload directories exist
 const uploadDirs = [
-  'uploads',
-  'uploads/temp',
-  'uploads/logos',
-  'uploads/documents'
+  "uploads",
+  "uploads/temp",
+  "uploads/logos",
+  "uploads/documents",
 ];
 
-uploadDirs.forEach(dir => {
+uploadDirs.forEach((dir) => {
   const dirPath = path.join(process.cwd(), dir);
   if (!fs.existsSync(dirPath)) {
     fs.mkdirSync(dirPath, { recursive: true });
@@ -75,18 +76,16 @@ app.use(function (request, response, next) {
 app.use(passport.initialize());
 app.use(passport.session());
 
-
 // CORS
 const corsOptions = {
-  origin: "http://localhost:5173",
-  methods: ["GET", "POST", "PUT", "DELETE"],
-  allowedHeaders: ["Content-Type"],
+  origin: process.env.FRONTEND_URL || "http://localhost:5173",
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true,
 };
 
 console.log("CORS Options:", corsOptions);
 app.use(cors(corsOptions));
-
 
 // Routes
 app.use("/auth", authRoutes);
@@ -103,11 +102,18 @@ app.use("/gameformats", gameformatRoutes);
 app.use("/feedback", feedbackRoutes);
 app.use("/documents", documentsRoutes);
 app.use("/pages", pagesRoutes);
-app.use("/uploads", noCacheMiddleware, express.static(path.join(process.cwd(), "uploads")));
+app.use(
+  "/uploads",
+  noCacheMiddleware,
+  express.static(path.join(process.cwd(), "uploads"))
+);
 app.use("/test", testRoutes);
 app.use("/prices", priceRoutes);
+app.use("/register", registerRoutes);
 
 // Server
-app.listen(3000, () => {
-  console.log("Server is running on port 3000");
+const port = process.env.PORT || 3000;
+
+app.listen(port, () => {
+  console.log(`Server is running on port ${port}`);
 });

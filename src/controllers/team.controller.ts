@@ -155,12 +155,45 @@ export class TeamController {
   // *
   async getByOrganization(req: Request, res: Response) {
     const { orgId } = req.params;
+    const { gender, courseId } = req.query;
 
     try {
+      const whereClause: any = { organizationId: orgId };
+
+      if (gender) {
+        whereClause.gender = gender as string;
+      }
+
+      if (courseId) {
+        whereClause.courses = {
+          some: {
+            id: courseId as string
+          }
+        }
+      }
+
       const teams = await prisma.team.findMany({
-        where: { organizationId: orgId },
-        include: { coaches: true },
+        where: whereClause,
+        include: {
+          coaches: true,
+          courses: courseId ? {
+            where: {
+              id: courseId as string
+            }
+          } : undefined
+        },
       });
+
+      // Calculate gender statistics if no gender filter is applied
+      const genderStats = { boys: 0, girls: 0, mixed: 0 };
+      
+      if (!gender) {
+        // Count teams by gender
+        teams.forEach(team => {
+          if (team.gender === "Pojkar") genderStats.boys++;
+          else if (team.gender === "Flickor") genderStats.girls++;
+        });
+      }
 
       const teamsWithFormat = await Promise.all(
         teams.map(async (team) => ({
@@ -176,7 +209,15 @@ export class TeamController {
 
       res.status(200).json({ 
         data: teamsWithFormat,
-        meta: { total: teamsWithFormat.length },
+        meta: {
+          total: teamsWithFormat.length,
+          filters: {
+            organizationId: orgId,
+            gender: gender || null,
+            courseId: courseId || null
+          },
+          genderStats: !gender ? genderStats : undefined
+        },
       });
     } catch (error) {
       console.error(error);

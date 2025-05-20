@@ -2,6 +2,7 @@
     "landingpage": {
         "id": "Landing Page",
         "url": "/",
+        "isIterable": false,
         "sections": [
             {
                 "id": "hero",
@@ -28,6 +29,7 @@
     "spelarutbildningsplan": {
         "id": "Spelarutbildningsplan",
         "url": "/spelarutbildningsplan",
+        "isIterable": false,
         "sections": [
             {
                 "id": "main",
@@ -36,23 +38,29 @@
             }
         ]
     },
-    "accordion": {
-        "id": "Accordion",
+    "faq": {
+        "id": "FAQ",
+        "isIterable": true,
         "sections": [
             {
-                "id": "Accordion1",
-                "title": "Lorem ipsum2",
-                "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+                "id": "FAQ1",
+                "title": "Vad är syftet med spelarutbildningsplanen?",
+                "text": "Syftet är att ge tränare och föreningar ett gemensamt stöd för att utveckla spelare på ett långsiktigt, roligt och åldersanpassat sätt."
             },
             {
-                "id": "Accordion2",
-                "title": "Dolor sit",
-                "text": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."
+                "id": "FAQ2",
+                "title": "Måste vi följa planen exakt som den är?",
+                "text": "Nej ni kan göra den tailormade för er förening!"
             },
             {
-                "id": "Accordion3",
-                "title": "Adipiscing elit",
-                "text": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur."
+                "id": "FAQ3",
+                "title": "Vilka åldrar täcker utbildningsplanen?",
+                "text": "5 år till 20+"
+            },
+            {
+                "id": "FAQ4",
+                "title": "Kan vi använda kurserna i vår egen föreningsutbildning",
+                "text": "Absolut!"
             }
         ]
     }

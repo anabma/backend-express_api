@@ -4,7 +4,6 @@ import { User } from "@prisma/client";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 import { SerializeUser } from "../types/models";
 
-
 import { updateData } from "../utils/updateHelper";
 
 import { addFullNameToUser } from "../utils/transformers";
@@ -23,7 +22,7 @@ export class OrganizationController {
   async create(req: Request, res: Response) {
     const { name } = req.body;
     const { id } = req.user as SerializeUser;
-  
+
     try {
       if (!name) {
         res.status(400).json({ error: "Invalid arguments used" });
