@@ -10,6 +10,9 @@ router.get("/:courseId", courseController.getById);
 router.put("/:courseId", courseController.update);
 router.delete("/:courseId", courseController.delete);
 
+// Stats route
+router.get("/stats/:organizationId", courseController.getCourseStats);
+
 // User assignment routes
 router.get("/:courseId/users", courseController.getAssignedUsers);
 router.post("/:courseId/users", courseController.assignUser);
