@@ -1,9 +1,8 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
-import { Team } from "@prisma/client";
 
 import { updateData } from "../utils/updateHelper";
-import { addFullNameToUser } from "../utils/transformers";
+import { enrichUserWithCourses, enrichUsersWithCourses } from "../utils/userHelpers";
 import { InvitationCode } from "../types/models";
 
 // Functions:
@@ -92,15 +91,7 @@ export class UserController {
       });
 
       res.status(200).json({
-        data: users.map((user) => {
-        const teamCourses = user.teams.flatMap(team => team.courses || []);
-        const allCourses = [...user.assignedCourses, ...teamCourses];
-        const uniqueCourses = Array.from(
-          new Map(allCourses.map(course => [course.id, course])).values()
-        );
-        
-          return {...addFullNameToUser(user), courses: uniqueCourses}
-        }),
+        data: enrichUsersWithCourses(users),
         meta: {
           total: users.length,
           filters: { role, organizationId },
@@ -155,7 +146,7 @@ export class UserController {
     );
 
       res.status(200).json({ data: {
-        ...addFullNameToUser(user),
+        ...enrichUserWithCourses(user),
         courses: uniqueCourses,
       } });
     } catch (error) {
