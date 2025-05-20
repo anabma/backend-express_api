@@ -24,11 +24,12 @@ export class UserController {
       email,
       // TODO: role
       // TODO: organization
+      organizationId,
     } = req.body;
 
     try {
       const user = await prisma.user.create({
-        data: { firstName, lastName, email },
+        data: { firstName, lastName, email, organizationId },
       });
       res.status(201).json({ data: user });
     } catch (error) {
