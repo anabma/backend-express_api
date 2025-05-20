@@ -245,8 +245,8 @@ async function main(): Promise<void> {
           data: {
             courseId: course.id,
             organizationId: organization.id,
-            introText:
-              "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+            introText: course.description,
+            allAccess: course.name === "Spelarutbildningsplan"
           },
         });
       }
@@ -270,12 +270,18 @@ async function main(): Promise<void> {
           },
         });
 
+        // Randomize whether this user gets a seat
+        // Higher probability (70%) of getting a seat if there are plenty available
+        // Lower probability (30%) if we're getting close to the limit
+        const seatFillRatio = occupiedSeats / seatLimit;
+        const seatProbability = seatFillRatio < 0.7 ? 0.7 : 0.3;
+
         // Assign user to a seat if there are seats available
         const existingSeat = await prisma.seat.findUnique({
           where: { userId: regularUser.id },
         });
 
-        if (!existingSeat && occupiedSeats < seatLimit) {
+        if (!existingSeat && occupiedSeats < seatLimit && Math.random() < seatProbability) {
           await prisma.seat.create({
             data: {
               organizationId: organization.id,

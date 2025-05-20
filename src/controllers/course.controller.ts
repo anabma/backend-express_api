@@ -6,6 +6,7 @@ import { updateData } from "../utils/updateHelper";
 // CREATE
 // GET ALL
 // GET BY ID
+// GET COURSE STATS
 // UPDATE
 // DELETE
 // ASSIGN USER TO COURSE
@@ -80,6 +81,54 @@ export class CourseController {
   }
 
   // *
+  // * GET COURSE STATS
+  // *
+  async getCourseStats(req: Request, res: Response) {
+    const { organizationId } = req.params;
+    
+    try {
+      const courses = await prisma.orgCourse.findMany({
+        where: { organizationId },
+        include: { course: true }
+      });
+      
+      const courseStats = await Promise.all(
+        courses.map(async (course) => {
+          const teamCount = await prisma.team.count({
+            where: {
+              organizationId,
+              courses: { some: { id: course.courseId } }
+            }
+          });
+          
+          const coachCount = await prisma.user.count({
+            where: {
+              organizationId,
+              OR: [
+                { assignedCourses: { some: { id: course.courseId } } },
+                { teams: { some: { courses: { some: { id: course.courseId } } } } }
+              ]
+            }
+          });
+          
+          return {
+            courseId: course.courseId,
+            teamCount,
+            coachCount
+          };
+        })
+      );
+      
+      res.status(200).json({
+        data: courseStats
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Failed to retrieve course statistics" });
+    }
+  }
+
+  // *
   // * UPDATE
   // *
   async update(req: Request, res: Response) {
@@ -138,14 +187,12 @@ export class CourseController {
   // *
   async assignUser(req: Request, res: Response) {
     const { courseId } = req.params;
-    const { user } = req.body;
+    const { userId } = req.body;
 
     try {
       const course = await prisma.course.findUnique({
         where: { id: courseId },
-        include: {
-          assignedUsers: true
-        }
+        include: { assignedUsers: true }
       });
 
       if (!course) {
@@ -153,24 +200,30 @@ export class CourseController {
         return;
       }
 
+      const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { id: true, firstName: true, lastName: true }
+      });
+
+      if (!user) {
+        res.status(404).json({ error: "User not found" });
+        return;
+      }
+
       // Check if user is already assigned
-      if (course.assignedUsers.some(currentUser => currentUser.id === user.id)) {
+      if (course.assignedUsers.some(u => u.id === userId)) {
         res.status(409).json({ 
-          message: `${user.firstName} already has access to this course` 
+          message: `User already has access to this course` 
         });
         return;
       }
 
-      // Prepare the updated list of users
-      const currentUsers = course.assignedUsers.map(u => ({ id: u.id }));
-      const updatedUsers = [...currentUsers, { id: user.id }];
-
-      // Update the orgCourse with the new user
+      // Add the user to the course
       const updatedCourse = await prisma.course.update({
         where: { id: courseId },
         data: {
           assignedUsers: {
-            set: updatedUsers
+            connect: { id: userId }
           }
         },
         include: {
@@ -180,7 +233,7 @@ export class CourseController {
 
       res.status(200).json({ 
         data: updatedCourse,
-        message: `User ${user.firstName} was assigned to the course successfully`
+        message: `User was assigned to the course successfully`
       });
     } catch (error) {
       console.error(error);

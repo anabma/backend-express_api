@@ -1,31 +1,136 @@
-import { User, Course, Team } from "@prisma/client";
+import { prisma } from "../lib/prisma";
 import { addFullNameToUser } from "./transformers";
+import { User, Course, Team } from "@prisma/client";
 
-interface UserWithCourses extends User {
-  teams: Array<Team & { courses?: Course[] }>;
-  assignedCourses: Course[];
+// Define a more comprehensive type for the enriched user
+interface EnrichmentOptions {
+  includeCourses?: boolean;
+  includeSeatStats?: boolean;
+  includeFullName?: boolean;
 }
 
-export const enrichUserWithCourses = (user: UserWithCourses) => {
-  // Extract courses from teams
-  const teamCourses = user.teams.flatMap(team => team.courses || []);
+/**
+ * Enriches a user object with additional data based on specified options
+ * 
+ * @returns The enriched user object
+ */
+export async function enrichUser(user: any, options: EnrichmentOptions = {}) {
+  if (!user) return null;
   
-  // Combine with directly assigned courses
-  const allCourses = [...user.assignedCourses, ...teamCourses];
+  const { includeCourses = true, includeSeatStats = false, includeFullName = true } = options;
   
-  // Create a unique set of courses based on course ID
-  const uniqueCourses = Array.from(
-    new Map(allCourses.map(course => [course.id, course])).values()
-  );
+  // Create a copy to avoid mutating the original
+  let enrichedUser = { ...user };
   
-  // Return the enhanced user object
-  return {
-    ...addFullNameToUser(user),
-    teamCourses,
-    courses: uniqueCourses,
-  };
-};
+  // Add full name transformation
+  if (includeFullName) {
+    enrichedUser = addFullNameToUser(enrichedUser);
+  }
+  
+  // Enrich with courses data if requested
+  if (includeCourses) {
+    enrichedUser = enrichUserWithCourses(enrichedUser);
+  }
+  
+  // Add seat statistics if requested
+  if (includeSeatStats && enrichedUser.organizationId) {
+    try {
+      // Efficient parallel queries for seat counts
+      const [totalSeats, usedSeats] = await Promise.all([
+        prisma.seat.count({
+          where: { organizationId: enrichedUser.organizationId }
+        }),
+        prisma.seat.count({
+          where: { 
+            organizationId: enrichedUser.organizationId,
+            userId: { not: null }
+          }
+        })
+      ]);
+      
+      const availableSeats = totalSeats - usedSeats;
+      
+      // Add the stats to the organization object if it exists
+      if (enrichedUser.organization) {
+        enrichedUser.organization = {
+          ...enrichedUser.organization,
+          seatStats: {
+            total: totalSeats,
+            used: usedSeats,
+            available: availableSeats,
+            availabilityPercentage: totalSeats > 0 
+              ? Math.round((availableSeats / totalSeats) * 100) 
+              : 0
+          }
+        };
+      }
+    } catch (error) {
+      console.error("Error adding seat stats:", error);
+      // Continue without seat stats if there's an error
+    }
+  }
+  
+  return enrichedUser;
+}
 
-export const enrichUsersWithCourses = (users: UserWithCourses[]) => {
-  return users.map(user => enrichUserWithCourses(user));
-};
+/**
+ * Enriches multiple user objects with additional data
+ */
+export async function enrichUsers(users: any[], options: EnrichmentOptions = {}) {
+  // Ensure users is an array before processing
+  if (!Array.isArray(users)) {
+    console.error("enrichUsers expected an array but received:", typeof users);
+    return []; // Return empty array instead of failing
+  }
+  
+  try {
+    // Process each user (in parallel for better performance)
+    return await Promise.all(users.map(user => enrichUser(user, options)));
+  } catch (error) {
+    console.error("Error in enrichUsers:", error);
+    // Return the original users array if enrichment fails
+    return users;
+  }
+}
+
+/**
+ * Helper function specifically for course enrichment
+ * Kept separate for backward compatibility and specific course logic
+ */
+export function enrichUserWithCourses(user: any) {
+  if (!user) return user;
+
+  // Create a clone of the user to avoid mutating the original
+  const enrichedUser = { ...user };
+  const allCourses: Set<string> = new Set();
+  const courses: any[] = [];
+
+  // Add courses from teams
+  if (user.teams && Array.isArray(user.teams)) {
+    for (const team of user.teams) {
+      if (team.courses && Array.isArray(team.courses)) {
+        for (const course of team.courses) {
+          if (!allCourses.has(course.id)) {
+            allCourses.add(course.id);
+            courses.push(course);
+          }
+        }
+      }
+    }
+  }
+
+  // Add directly assigned courses
+  if (user.assignedCourses && Array.isArray(user.assignedCourses)) {
+    for (const course of user.assignedCourses) {
+      if (!allCourses.has(course.id)) {
+        allCourses.add(course.id);
+        courses.push(course);
+      }
+    }
+  }
+
+  // Add the courses array to the enriched user
+  enrichedUser.courses = courses;
+
+  return enrichedUser;
+}
