@@ -78,15 +78,15 @@ app.use(passport.session());
 
 // CORS
 const corsOptions = {
-  origin: "http://localhost:5173",
-  methods: ["GET", "POST", "PUT", "DELETE"],
-  allowedHeaders: ["Content-Type"],
+  origin: process.env.FRONTEND_URL || "http://localhost:5173",
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true,
 };
 
 console.log("CORS Options:", corsOptions);
 app.use(cors(corsOptions));
-
+app.options('*', cors(corsOptions));
 
 // Routes
 app.use("/auth", authRoutes);
