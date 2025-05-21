@@ -11,5 +11,7 @@ export interface participationResponse {
     projectName: string;
     id: number;
     accessLink: string;
-    projectId: number
+    projectId: number;
+    firstAccess: string | null;
+    firstCompleted: string | null;
 }

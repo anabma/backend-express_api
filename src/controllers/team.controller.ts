@@ -1,6 +1,8 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { getGameFormatByBirthYear } from "../utils/calculateTeamFormat";
+import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
+import { extraCourses } from "../config/constants";
 
 // Functions:
 // CREATE
@@ -14,6 +16,7 @@ import { getGameFormatByBirthYear } from "../utils/calculateTeamFormat";
 export class TeamController {
   // *
   // * CREATE
+  // * CREATE /teams/
   // *
   async create(req: Request, res: Response) {
     const { year, gender, coaches, organizationId } = req.body;
@@ -28,7 +31,7 @@ export class TeamController {
         return;
       }
 
-      const extraCourseIds = ["c6ba11d8-724d-427f-8e3c-cc947b706440"];
+      const extraCourseIds = extraCourses;
 
       const matchingCourses = await prisma.course.findMany({
         where: {
@@ -119,7 +122,7 @@ export class TeamController {
 
   // *
   // * GET BY ID
-  // *
+  // * 
   async getById(req: Request, res: Response) {
     const { id } = req.params;
     const includeCourses = req.query.includeCourses === "true";
@@ -148,6 +151,7 @@ export class TeamController {
 
   // *
   // * GET BY ORGANIZATION
+  // * GET /teams/organization/:orgId
   // *
   async getByOrganization(req: Request, res: Response) {
     const { orgId } = req.params;
@@ -198,7 +202,12 @@ export class TeamController {
         }))
       );
 
-      res.status(200).json({
+      if(teamsWithFormat.length === 0) {
+        res.status(404).json({error: `No teams found for organization ${orgId}`})
+        return
+      }
+
+      res.status(200).json({ 
         data: teamsWithFormat,
         meta: {
           total: teamsWithFormat.length,
@@ -218,6 +227,7 @@ export class TeamController {
 
   // *
   // * UPDATE
+  // * PUT /teams/:id
   // *
   async update(req: Request, res: Response) {
     const { id } = req.params;
@@ -266,6 +276,7 @@ export class TeamController {
 
   // *
   // * DELETE
+  // * DELETE /teams/:id
   // *
   async delete(req: Request, res: Response) {
     const { id } = req.params;
@@ -274,8 +285,15 @@ export class TeamController {
       await prisma.team.delete({ where: { id } });
       res.status(200).json({ message: "Team deleted successfully" });
     } catch (error) {
-      console.error(error);
-      res.status(500).json({ error: "Failed to delete team" });
+      if (error instanceof PrismaClientKnownRequestError) {
+        if (error.code === "P2025") {
+          res
+            .status(404)
+            .json({ error: `Failed to find a team with id: ${id} ` });
+        } else {
+          res.status(500).json({ error: "Failed to delete team" });
+        }
+      }
     }
   }
 
