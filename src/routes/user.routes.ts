@@ -7,10 +7,10 @@ const router = Router();
 router.post("/", userController.create);
 router.get("/", userController.getAll);
 router.get("/:userId", userController.getById);
-router.put("/:userId", userController.update);
+router.put("/", userController.update);
 router.delete("/:userId", userController.delete);
 
 // Invite routes
-router.post("/invite/:inviteCode", userController.createWithInviteCode);
+router.put("/invite/:inviteCode", userController.updateWithInviteCode);
 
 export default router;

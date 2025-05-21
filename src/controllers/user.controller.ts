@@ -40,11 +40,11 @@ export class UserController {
   }
 
   //*
-  //* CREATE WITH INVITE CODE
+  //* UPDATE USER WITH INVITE CODE AND LINK TO ORGINIZATION
   //*
-  async createWithInviteCode(req: Request, res: Response) {
+  async updateWithInviteCode(req: Request, res: Response) {
     const { inviteCode } = req.params;
-    const { firstName, lastName } = req.body;
+    const { email} = req.user as SerializeUser;
     try {
       const userData: InvitationCode | null =
         await prisma.invitationCode.findFirst({ where: { code: inviteCode } });
@@ -53,11 +53,10 @@ export class UserController {
         res.status(404).json({ error: "Invite code not found" });
         return;
       }
-      const user = await prisma.user.create({
+      if (email !== userData.email) res.status(500).json({errro: 'email does not match'})
+      const user = await prisma.user.update({
+        where: {email: userData.email},
         data: {
-          firstName,
-          lastName,
-          email: userData.email,
           organizationId: userData.organizationId,
         },
       });
@@ -318,17 +317,19 @@ export class UserController {
   // * UPDATE
   // *
   async update(req: Request, res: Response) {
-    const { userId } = req.params;
-    const { firstName, lastName, password, profileImage } = req.body;
+    const user = req.user as SerializeUser;
+    const { firstName, lastName, password, profileImage, role } = req.body;
 
     try {
+      if (!user.id) return
       const updatedUser = await updateData(
-        userId,
+        user.id,
         {
           ...(firstName && { firstName }),
           ...(lastName && { lastName }),
           ...(password && { password }),
           ...(profileImage && { profileImage }),
+          ...(role && { role }),
         },
         "user"
       );
