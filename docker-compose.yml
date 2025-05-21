@@ -43,8 +43,7 @@ services:
 networks:
   traefik-public:
     external: true
-  traefik:
-    external: true
+ 
 
 
 
