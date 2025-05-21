@@ -8,7 +8,7 @@ services:
       - traefik-public
       - group7-db
     environment:
-      - DATABASE_URL= postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB}
+      - DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB}
     depends_on:
       - database
 
