@@ -15,16 +15,51 @@ export class SeatController {
   // * GET BY ORGANIZATION
   // *
   async getByOrganization(req: Request, res: Response) {
-    // Get organization ID from parameters
     const { orgId } = req.params;
+    const { available } = req.query;
   
     try {
-      const response = await prisma.organization.findMany({
+      const seatWhere: any = {};
+
+      if (available === "true") {
+        seatWhere.userId = null;
+      }
+
+      const response = await prisma.organization.findUnique({
         where: { id: orgId },
-        include: { seats: true },
+        include: { 
+          seats: {
+            where: seatWhere,
+            include: { user: true }
+          }
+        },
+      });
+
+      if (!response) {
+        res.status(404).json({ error: "Organization not found" });
+        return;
+      }
+
+      const allSeats = await prisma.seat.count({
+        where: { organizationId: orgId }
+      });
+    
+      const availableSeats = await prisma.seat.count({
+        where: { 
+          organizationId: orgId,
+          userId: null
+        }
       });
   
-      res.status(200).json({ data: response });
+      res.status(200).json({
+        data: response.seats,
+        meta: { 
+          total: response.seats.length,
+          allSeats,
+          availableSeats,
+          availabilityPercentage: allSeats > 0 ? Math.round((availableSeats / allSeats) * 100) : 0
+        }
+      });
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: "Failed to retrieve organization seats" });
@@ -74,6 +109,7 @@ export class SeatController {
         include: {
           seats: {
             where: { id: seatId },
+            include: { user: true }
           },
         },
       });
@@ -85,21 +121,40 @@ export class SeatController {
         return;
       }
 
-      if(userId.length == 0) {
-        const seat = await prisma.seat.findUnique({
-          where: {id: seatId},
-          include: {user : true}
-        })
-        if(!seat) return
-        const id = seat.user?.learnifierId
-        const list = await participationList(id);
-        if(list === undefined) res.status(500).json({message: 'Internal servar error'})
-        if(!list) return
-        list.map((v) => {
-          removeUserFromProject(v.id, v.projectId)
-        })
+      // If removing a user from a seat
+      if (userId === "") {
+        try {
+          // Try to remove user from Learnifier projects if they exist
+          if (seat.user) {
+            const learnifierId = seat.user.learnifierId;
+            
+            // Only attempt Learnifier API operations if the user has a learnifierId
+            if (learnifierId) {
+              try {
+                const list = await participationList(learnifierId);
+                if (list && Array.isArray(list)) {
+                  // Process each project participation
+                  await Promise.all(list.map(async (v) => {
+                    try {
+                      await removeUserFromProject(v.id, v.projectId);
+                    } catch (projectError) {
+                      console.warn(`Failed to remove user from project ${v.projectId}, but continuing: `, projectError);
+                    }
+                  }));
+                }
+              } catch (apiError) {
+                // Log Learnifier API error but continue with seat removal
+                console.error("Error with Learnifier API, continuing with seat removal:", apiError);
+              }
+            }
+          }
+        } catch (LearnifierError) {
+          // Log any errors but continue with updating the seat
+          console.error("Error during Learnifier operations, continuing with seat removal:", LearnifierError);
+        }
       }
-  
+
+      // Always proceed with updating the seat regardless of Learnifier API success
       const updatedSeat: SeatResponse = await prisma.seat.update({
         where: { id: seatId },
         data: {
@@ -109,12 +164,23 @@ export class SeatController {
         include: { user: { include: { teams: {include: {courses: true}} }} },
       });
 
-      const user = updatedSeat.user as IUser;
-    
-      if(user && user.teams) {
-        user.teams.map((team) => {
-          addUserToProject({user, team});
-        })
+      // If adding a user to a seat, try to add them to their team projects
+      if (userId !== "" && updatedSeat.user) {
+        const user = updatedSeat.user as IUser;
+        
+        if (user && user.teams && user.teams.length > 0) {
+          try {
+            await Promise.all(user.teams.map(async (team) => {
+              try {
+                await addUserToProject({user, team});
+              } catch (projectError) {
+                console.warn(`Failed to add user to project for team ${team.id}, but continuing: `, projectError);
+              }
+            }));
+          } catch (addError) {
+            console.error("Error adding user to projects, but seat assignment succeeded:", addError);
+          }
+        }
       }
       
       res.status(200).json({ data: updatedSeat });

@@ -4,4 +4,5 @@ model Document {
   description String
   fileURL     String
   imgURL      String?
+  createdAt   DateTime @default(now())
 }

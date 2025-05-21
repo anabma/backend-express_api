@@ -58,7 +58,7 @@ export class SubscriptionController {
   // * UPDATE
   // *
   async update(req: Request, res: Response) {
-    const { paymentInfo, seatLimit } = req.body;
+    const { paymentInfo, seatLimit, pricePlan } = req.body;
     const { orgId } = req.params;
 
     try {
@@ -71,10 +71,21 @@ export class SubscriptionController {
         res.status(404).json({ error: "Subscription not found" });
         return;
       }
+      
+      const updatePayload = {
+        ...(paymentInfo !== undefined && { paymentInfo }),
+        ...(seatLimit !== undefined && { seatLimit }),
+        ...(pricePlan !== undefined && { pricePlan }),
+      };
+
+      if (Object.keys(updatePayload).length === 0) {
+        res.status(400).json({ error: "No fields provided for update" });
+        return;
+      }
 
       const updatedSubscription = await updateData(
         subscription.id,
-        { paymentInfo, seatLimit },
+        updatePayload,
         "subscription"
       );
 

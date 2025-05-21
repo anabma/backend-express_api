@@ -1,6 +1,8 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { getGameFormatByBirthYear } from "../utils/calculateTeamFormat";
+import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
+import { extraCourses } from "../config/constants";
 
 // Functions:
 // CREATE
@@ -14,6 +16,7 @@ import { getGameFormatByBirthYear } from "../utils/calculateTeamFormat";
 export class TeamController {
   // *
   // * CREATE
+  // * CREATE /teams/
   // *
   async create(req: Request, res: Response) {
     const { year, gender, coaches, organizationId } = req.body;
@@ -28,7 +31,7 @@ export class TeamController {
         return;
       }
 
-      const extraCourseIds = ["c6ba11d8-724d-427f-8e3c-cc947b706440"];
+      const extraCourseIds = extraCourses;
 
       const matchingCourses = await prisma.course.findMany({
         where: {
@@ -119,7 +122,7 @@ export class TeamController {
 
   // *
   // * GET BY ID
-  // *
+  // * 
   async getById(req: Request, res: Response) {
     const { id } = req.params;
     const includeCourses = req.query.includeCourses === "true";
@@ -148,15 +151,49 @@ export class TeamController {
 
   // *
   // * GET BY ORGANIZATION
+  // * GET /teams/organization/:orgId
   // *
   async getByOrganization(req: Request, res: Response) {
     const { orgId } = req.params;
+    const { gender, courseId } = req.query;
 
     try {
+      const whereClause: any = { organizationId: orgId };
+
+      if (gender) {
+        whereClause.gender = gender as string;
+      }
+
+      if (courseId) {
+        whereClause.courses = {
+          some: {
+            id: courseId as string
+          }
+        }
+      }
+
       const teams = await prisma.team.findMany({
-        where: { organizationId: orgId },
-        include: { coaches: true },
+        where: whereClause,
+        include: {
+          coaches: true,
+          courses: courseId ? {
+            where: {
+              id: courseId as string
+            }
+          } : undefined
+        },
       });
+
+      // Calculate gender statistics if no gender filter is applied
+      const genderStats = { boys: 0, girls: 0, mixed: 0 };
+      
+      if (!gender) {
+        // Count teams by gender
+        teams.forEach(team => {
+          if (team.gender === "Pojkar") genderStats.boys++;
+          else if (team.gender === "Flickor") genderStats.girls++;
+        });
+      }
 
       const teamsWithFormat = await Promise.all(
         teams.map(async (team) => ({
@@ -165,9 +202,22 @@ export class TeamController {
         }))
       );
 
-      res.status(200).json({
+      if(teamsWithFormat.length === 0) {
+        res.status(404).json({error: `No teams found for organization ${orgId}`})
+        return
+      }
+
+      res.status(200).json({ 
         data: teamsWithFormat,
-        meta: { total: teamsWithFormat.length },
+        meta: {
+          total: teamsWithFormat.length,
+          filters: {
+            organizationId: orgId,
+            gender: gender || null,
+            courseId: courseId || null
+          },
+          genderStats: !gender ? genderStats : undefined
+        },
       });
     } catch (error) {
       console.error(error);
@@ -177,6 +227,7 @@ export class TeamController {
 
   // *
   // * UPDATE
+  // * PUT /teams/:id
   // *
   async update(req: Request, res: Response) {
     const { id } = req.params;
@@ -225,6 +276,7 @@ export class TeamController {
 
   // *
   // * DELETE
+  // * DELETE /teams/:id
   // *
   async delete(req: Request, res: Response) {
     const { id } = req.params;
@@ -233,8 +285,15 @@ export class TeamController {
       await prisma.team.delete({ where: { id } });
       res.status(200).json({ message: "Team deleted successfully" });
     } catch (error) {
-      console.error(error);
-      res.status(500).json({ error: "Failed to delete team" });
+      if (error instanceof PrismaClientKnownRequestError) {
+        if (error.code === "P2025") {
+          res
+            .status(404)
+            .json({ error: `Failed to find a team with id: ${id} ` });
+        } else {
+          res.status(500).json({ error: "Failed to delete team" });
+        }
+      }
     }
   }
 

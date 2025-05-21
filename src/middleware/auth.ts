@@ -17,9 +17,12 @@ export function authCheck(req: Request, res: Response, next: NextFunction) {
 }
 
 export async function learnifierAccount (req: Request, res: Response, next: NextFunction){
-    const user: SerializeUser = req.user ? req.user : {};
+    const user = req.user as SerializeUser | undefined;
+    
+    if (!user) {
+        return next();
+      }
 
-    if (user.status === true) {
         try {
             const request = await fetch(`${endpointURL}/users`, {
                 method: 'POST',
@@ -47,9 +50,40 @@ export async function learnifierAccount (req: Request, res: Response, next: Next
             }
             next()
         } catch (error) {
-            console.error('Error:', error)
-            res.status(500)
-        }
-    }
-    else next()
+            console.error('Error:', error);
+            res.status(500).json({ error: "Internal server error" });
+          }
 }
+
+
+export const checkOrgOwner = async (req: Request, res: Response, next: NextFunction) => {
+    const user = req.user as SerializeUser;
+    const orgId = req.params.orgId;
+  
+    if (!user) {
+       res.status(401).json({ error: "Unauthorized" });
+       return
+    }
+  
+    try {
+      const organization = await prisma.organization.findUnique({
+        where: { id: orgId },
+        select: { ownerId: true },
+      });
+  
+      if (!organization) {
+         res.status(404).json({ error: "Organization not found" });
+         return
+      }
+  
+      if (user.role === "SUPERADMIN" || organization.ownerId === user.id) {
+        next();
+        return
+      }
+  
+      next();
+    } catch (error) {
+      console.error(error);
+       res.status(500).json({ error: "Internal server error" });
+    }
+  };

@@ -17,11 +17,11 @@ ADJUSTABLE PARAMETERS
 // Adjust this to desired amount of organizations to generate
 const ORGS_AMOUNT = 5;
 // Change this to the [min, max] amount of users that should be generated per organization
-const USER_AMOUNT_RANGE = [5, 100];
+const USER_AMOUNT_RANGE = [30, 75];
 // Available subscription models
-const SEAT_LIMIT_OPTIONS = [10, 25, 50, 70, 100];
+const SEAT_LIMIT_OPTIONS = [25, 50, 75, 100, 125, 150];
 // Invite code amount options
-const INVITE_CODE_OPTIONS = [0, 5, 0, 15, 0, 0, 0, 50, 0, 75];
+const INVITE_CODE_OPTIONS = [0, 1, 5, 10, 15, 25, 30, 45, 50, 75];
 // Where the seed data to pull from is stored
 const DATA_LOCATION = "prisma/seed_data";
 
@@ -245,8 +245,8 @@ async function main(): Promise<void> {
           data: {
             courseId: course.id,
             organizationId: organization.id,
-            introText:
-              "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+            introText: course.description,
+            allAccess: course.name === "Spelarutbildningsplan"
           },
         });
       }
@@ -270,12 +270,18 @@ async function main(): Promise<void> {
           },
         });
 
+        // Randomize whether this user gets a seat
+        // Higher probability (70%) of getting a seat if there are plenty available
+        // Lower probability (30%) if we're getting close to the limit
+        const seatFillRatio = occupiedSeats / seatLimit;
+        const seatProbability = seatFillRatio < 0.7 ? 0.7 : 0.3;
+
         // Assign user to a seat if there are seats available
         const existingSeat = await prisma.seat.findUnique({
           where: { userId: regularUser.id },
         });
 
-        if (!existingSeat && occupiedSeats < seatLimit) {
+        if (!existingSeat && occupiedSeats < seatLimit && Math.random() < seatProbability) {
           await prisma.seat.create({
             data: {
               organizationId: organization.id,
