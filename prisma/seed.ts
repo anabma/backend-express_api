@@ -292,6 +292,24 @@ async function main(): Promise<void> {
         }
       }
 
+      // Create remaining empty seats up to the seat limit
+      const totalSeats = await prisma.seat.count({
+        where: { organizationId: organization.id }
+      });
+
+      // Create empty seats up to the limit
+      const remainingSeats = seatLimit - totalSeats;
+      if (remainingSeats > 0) {
+        for (let i = 0; i < remainingSeats; i++) {
+          await prisma.seat.create({
+            data: {
+              organizationId: organization.id,
+              // userId is not set, so this will be an empty seat
+            }
+          });
+        }
+      }
+
       // Create teams
       const genders = ["Pojkar", "Flickor"];
       const yearsRange = generateRange(2006, 2019);

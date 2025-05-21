@@ -56,8 +56,7 @@ export class SeatController {
         meta: { 
           total: response.seats.length,
           allSeats,
-          availableSeats,
-          availabilityPercentage: allSeats > 0 ? Math.round((availableSeats / allSeats) * 100) : 0
+          availableSeats
         }
       });
     } catch (error) {
