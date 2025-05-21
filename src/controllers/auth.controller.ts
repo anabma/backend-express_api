@@ -52,7 +52,7 @@ export class AuthController {
   async oauthCallback (req: Request, res: Response, next: NextFunction) {
     if (!req.user) res.status(500).json({ message: "No session found" });
     const user: SerializeUser = req.user ? req.user : {};
-    res.redirect(`http://localhost:5173/register/`);
+    res.redirect(`http://http://localhost:5173/my-account/settings`);
     res.status(200);
   };
 }
