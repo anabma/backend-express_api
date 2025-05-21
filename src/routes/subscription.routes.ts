@@ -1,18 +1,19 @@
 import express from "express";
 import { subscriptionController } from "../controllers/subscription.controller";
+import { checkOrgOwner } from "../middleware/auth";
 
 const router = express.Router();
 
 // Core subscription routes
 router.get("/", subscriptionController.getAll);
-router.get("/organization/:orgId", subscriptionController.getByOrganizationId);
-router.put("/organization/:orgId", subscriptionController.update);
+router.get("/organization/:orgId", checkOrgOwner, subscriptionController.getByOrganizationId);
+router.put("/organization/:orgId", checkOrgOwner, subscriptionController.update);
 
 // Seat management routes
-router.put("/organization/:orgId/seats", subscriptionController.updateSeatLimit);
+router.put("/organization/:orgId/seats", checkOrgOwner, subscriptionController.updateSeatLimit);
 
 // Status management routes
-router.post("/organization/:orgId/activate", subscriptionController.activate);
-router.post("/organization/:orgId/deactivate", subscriptionController.deactivate);
+router.post("/organization/:orgId/activate", checkOrgOwner, subscriptionController.activate);
+router.post("/organization/:orgId/deactivate", checkOrgOwner, subscriptionController.deactivate);
 
 export default router;

@@ -14,7 +14,8 @@ export interface SerializeUser extends Express.User  {
   email?: string,
   firstName?: string,
   lastName?: string,
-  status?: boolean
+  status?: boolean;
+  role?: string;
 }
 
 export interface Course {
@@ -119,4 +120,16 @@ export interface OrgProfile {
   introText: string;
   organizationId: string;
   organization: Organization;
+}
+
+export interface LearnifierProject
+{
+  projectName: string;
+  loginlink: string;
+}
+export interface Project
+{
+  projectName: string;
+  id: string;
+  projectId: string;
 }
