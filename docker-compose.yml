@@ -3,7 +3,7 @@
 services:
   api:
     image: registry.chasacademy.dev/chas-challenge-2025/group-7/backend/express_api:${DOCKER_TAG}
-    restart: "no"
+    restart: unless-stopped
     networks:
       - traefik-public
       - group7-db
@@ -32,7 +32,7 @@ services:
   database:
     image: postgres:latest
     
-    restart: "no"
+    restart: unless-stopped
     ports:
       - 5432:5432
     environment:
