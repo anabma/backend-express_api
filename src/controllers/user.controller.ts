@@ -251,12 +251,28 @@ export class UserController {
     const user = req.user as SerializeUser;
 
     try {
+
       const userData = await prisma.user.findUnique({
-        where: { id: user.id },
-      include: { 
-        teams: { include: { courses: true } },
-        assignedCourses: true,
-      }
+        where: { id: user.id},
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          role: true,
+          profileImage: true,
+          organization: {
+            include: {
+              subscription: true,
+              profile: true,
+            },
+          },
+          seat: true,
+          assignedCourses: true,
+          teams: { include: { courses: true } },
+          ownedOrganization: true,
+          learnifierId: true
+        },
       });
 
       if (!userData) {

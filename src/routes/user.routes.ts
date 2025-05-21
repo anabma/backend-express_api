@@ -7,7 +7,6 @@ const router = Router();
 router.post("/", userController.create);
 router.get("/", userController.getAll);
 router.get("/:userId", userController.getById);
-router.get("/me", userController.getUserData);
 router.put("/:userId", userController.update);
 router.delete("/:userId", userController.delete);
 
