@@ -8,9 +8,9 @@ services:
       - traefik-public
       - group7-db
     environment:
-      - DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB}
+      - DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@group7:5432/${POSTGRES_DB}
     depends_on:
-      - database
+      - group7
 
     deploy:
       mode: replicated
@@ -30,8 +30,7 @@ services:
         - traefik.http.routers.${NORMALIZED_STACK_NAME}.tls.domains[0].sans=*.cc25.chasacademy.dev
         - traefik.http.services.${NORMALIZED_STACK_NAME}.loadbalancer.server.port=3000
   database:
-    image: postgres:latest
-    
+    image: postgres:16-alpine    
     restart: unless-stopped
     ports:
       - 5432:5432
