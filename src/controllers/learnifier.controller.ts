@@ -37,7 +37,7 @@ export class LearnifyController {
             description: project.userDescription,
             name: project.name,
             id: project.uuid,
-            learnifiedId: project.id,
+            learnifierId: project.id,
           };
         }),
       });
@@ -72,26 +72,15 @@ export class LearnifyController {
     }
   }
 
-  // GET /learnifier/user/participation
+  // GET /learnifier/user/:userId/participation
 
   async getUserParticipations(req: Request, res: Response) {
     const user = req.user as SerializeUser;
     const {userId} = req.params;
 
-    
     try {
-      // const request = await fetch(
-      //   `${endpointURL}/users/${userId}/projectParticipations`,
-      //   {
-      //     method: "GET",
-      //     headers: {
-      //       "Content-type": "application/json",
-      //       Authorization: `Basic ${auth}`,
-      //     },
-      //   }
-      // );
       const request = await fetch(
-        `${endpointURL}/orgunits/${ORGANIZATION_ID}/projects/44567/participants/1970036/loginlink`,
+        `${endpointURL}/users/${userId}/projectParticipations`,
         {
           method: "GET",
           headers: {
@@ -100,6 +89,16 @@ export class LearnifyController {
           },
         }
       );
+      // const request = await fetch(
+      //   `${endpointURL}/orgunits/${ORGANIZATION_ID}/projects/44567/participants/1970036/loginlink`,
+      //   {
+      //     method: "GET",
+      //     headers: {
+      //       "Content-type": "application/json",
+      //       Authorization: `Basic ${auth}`,
+      //     },
+      //   }
+      // );
      
       const response = await request.json();
       console.log(response)

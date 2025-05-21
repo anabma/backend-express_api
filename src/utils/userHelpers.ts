@@ -1,4 +1,5 @@
 import { prisma } from "../lib/prisma";
+import { addCourseActivityData } from "./projectUtils";
 import { addFullNameToUser } from "./transformers";
 import { User, Course, Team } from "@prisma/client";
 
@@ -29,7 +30,7 @@ export async function enrichUser(user: any, options: EnrichmentOptions = {}) {
   
   // Enrich with courses data if requested
   if (includeCourses) {
-    enrichedUser = enrichUserWithCourses(enrichedUser);
+    enrichedUser = await enrichUserWithCourses(enrichedUser);
   }
   
   // Add seat statistics if requested
@@ -97,7 +98,7 @@ export async function enrichUsers(users: any[], options: EnrichmentOptions = {})
  * Helper function specifically for course enrichment
  * Kept separate for backward compatibility and specific course logic
  */
-export function enrichUserWithCourses(user: any) {
+export async function enrichUserWithCourses(user: any) {
   if (!user) return user;
 
   // Create a clone of the user to avoid mutating the original
@@ -128,9 +129,7 @@ export function enrichUserWithCourses(user: any) {
       }
     }
   }
-
   // Add the courses array to the enriched user
-  enrichedUser.courses = courses;
-
+  enrichedUser.courses = await addCourseActivityData(user.learnifierId, courses)
   return enrichedUser;
 }

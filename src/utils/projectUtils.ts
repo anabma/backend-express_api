@@ -1,4 +1,4 @@
-import { ITeam, IUser, LearnifierProject, Project } from "../types/models";
+import { Course, ITeam, IUser, LearnifierProject, Project } from "../types/models";
 import { participationResponse } from "../types/responses";
 
 const endpointURL = process.env.LEARNIFIER;
@@ -90,10 +90,32 @@ export const participationList = async (
           accessLink: v.accessLink,
           id: v.id,
           projectId: v.projectId,
+          firstAccess: v.firstAccess,
+          firstCompleted: v.firstCompleted
         };
       })
     : undefined;
 };
+
+export const addCourseActivityData = async (learnifierId: string, courses: Course[]) => {
+
+  let updatedCourses =  [...courses]
+
+  if(!learnifierId) return updatedCourses;
+
+  const particiationList = await participationList(learnifierId);
+  if(!particiationList) return updatedCourses;
+
+  const lookup = new Map(particiationList.map(project => [project.projectId, {firstAccess: project.firstAccess, firstCompleted:project.firstCompleted}]));
+
+  updatedCourses = updatedCourses.map(course => {
+    const match = lookup.get(Number(course.learnifierId));
+    return match ? { ...course, ...match } : course;
+  });
+
+  return updatedCourses
+
+}
 
 export const getCourseData = async (learnifierId: string) => {
 

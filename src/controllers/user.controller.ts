@@ -173,6 +173,8 @@ export class UserController {
         )
       : enrichedUsers;
 
+      
+
       res.status(200).json({
         data: finalUsers,
         meta: {
