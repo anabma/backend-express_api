@@ -34,6 +34,8 @@ const uploadDirs = [
   "uploads/temp",
   "uploads/logos",
   "uploads/documents",
+  "uploads/document-previews",
+  "uploads/images",
 ];
 
 uploadDirs.forEach((dir) => {
