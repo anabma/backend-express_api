@@ -1,9 +1,9 @@
 #!/bin/sh
-
+sleep infinity
 set -e
 echo "database is running..."
 RETRIES=0
-MAX_RETRIES=10
+MAX_RETRIES=20
 for i in $(seq 1 $MAX_RETRIES); do
     until nc -z -v -w5 group7 5432; do
     echo "Waiting for database to be ready..."
