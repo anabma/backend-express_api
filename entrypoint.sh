@@ -1,5 +1,5 @@
 #!/bin/sh
-sleep infinity
+
 set -e
 echo "database is running..."
 RETRIES=0
