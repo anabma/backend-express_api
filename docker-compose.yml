@@ -29,7 +29,7 @@ services:
         - traefik.http.routers.${NORMALIZED_STACK_NAME}.tls.domains[0].main=cc25.chasacademy.dev
         - traefik.http.routers.${NORMALIZED_STACK_NAME}.tls.domains[0].sans=*.cc25.chasacademy.dev
         - traefik.http.services.${NORMALIZED_STACK_NAME}.loadbalancer.server.port=3000
-  database:
+  group7:
     image: postgres:16-alpine    
     restart: unless-stopped
     ports:
