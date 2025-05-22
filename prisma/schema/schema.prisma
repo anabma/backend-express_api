@@ -5,7 +5,7 @@ generator client {
 
 datasource db {
   provider = "postgres"
-  url      = "postgres://spiderman:420isthebest@group7:5432/group7"
+  url      = env("DATABASE_URL")
 }
 
 enum Role {
