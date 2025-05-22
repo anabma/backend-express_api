@@ -13,6 +13,7 @@ export class AuthController {
       const user = await prisma.user.findFirst({
         where: { id: cookie.id },
         select: {
+          id: true,
           firstName: true,
           lastName: true,
           email: true,
