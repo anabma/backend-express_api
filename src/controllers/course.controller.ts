@@ -84,11 +84,11 @@ export class CourseController {
   // * GET COURSE STATS
   // *
   async getCourseStats(req: Request, res: Response) {
-    const { organizationId } = req.params;
+    const { orgId } = req.params;
     
     try {
       const courses = await prisma.orgCourse.findMany({
-        where: { organizationId },
+        where: { organizationId:orgId },
         include: { course: true }
       });
       
@@ -96,14 +96,14 @@ export class CourseController {
         courses.map(async (course) => {
           const teamCount = await prisma.team.count({
             where: {
-              organizationId,
+              organizationId: orgId,
               courses: { some: { id: course.courseId } }
             }
           });
           
           const coachCount = await prisma.user.count({
             where: {
-              organizationId,
+              organizationId: orgId,
               OR: [
                 { assignedCourses: { some: { id: course.courseId } } },
                 { teams: { some: { courses: { some: { id: course.courseId } } } } }
