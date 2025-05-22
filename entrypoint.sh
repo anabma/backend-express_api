@@ -4,16 +4,17 @@ set -e
 echo "database is running..."
 RETRIES=0
 MAX_RETRIES=20
-for i in $(seq 1 $MAX_RETRIES); do
-    until nc -z -v -w5 group7 5432; do
+while [ "$RETRIES" -lt "$MAX_RETRIES" ]; do
+    if nc -z -v -w5 group7 5432; then
+        break
+    fi
     echo "Waiting for database to be ready..."
     sleep 2
     RETRIES=$((RETRIES + 1))
     if [ "$RETRIES" -ge "$MAX_RETRIES" ]; then
-        echo "Database is not ready after several attempts. Exiting."
-
+        echo "Database is not ready after $RETRIES attempts. Exiting."
+        exit 1
     fi
-    done
 done
 
 echo "Database is ready."
@@ -23,4 +24,4 @@ npx prisma migrate deploy
 
 echo "Starting app..."
 
-npm start
+exec npm start
