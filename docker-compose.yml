@@ -40,7 +40,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       
     volumes:
-      - /srv/docker/volumes/group7:/var/lib/postgresql/data
+      - /srv/docker/volumes/group7:/
     networks:
       - group7-db
     
@@ -50,7 +50,7 @@ networks:
   traefik-public:
     external: true
   group7-db:
-    
+
 
  
 
