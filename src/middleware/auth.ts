@@ -93,6 +93,7 @@ export const checkOrgOwner = async (req: Request, res: Response, next: NextFunct
   
     if (!user || user.role !== "SUPERADMIN") {
       res.status(403).json({ error: "Forbidden" });
+      return
     }
   
     return next();
