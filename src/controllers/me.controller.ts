@@ -3,69 +3,80 @@ import { prisma } from "../lib/prisma";
 import { addFullNameToUser } from "../utils/transformers";
 import { getCourseData } from "../utils/projectUtils";
 import { SerializeUser } from "../types/models";
+import { enrichUser } from "../utils/userHelpers";
 
 export const getMe = async (req: Request, res: Response) => {
- const user = req.user as SerializeUser;
+  const { id } = req.user as SerializeUser;
 
-    try {
+  try {
+    const includeParam = (req.query.include as string) || "";
+    const includes = includeParam.split(",").filter(Boolean);
 
-      const userData = await prisma.user.findUnique({
-        where: { id: user.id},
-        select: {
-          id: true,
-          firstName: true,
-          lastName: true,
-          email: true,
-          role: true,
-          profileImage: true,
-          organization: {
-            include: {
-              subscription: true,
-              profile: true,
-            },
-          },
-          seat: true,
-          assignedCourses: true,
-          teams: { include: { courses: true } },
-          ownedOrganization: true,
-          learnifierId: true
+    const includeOrganization = includes.includes("organization");
+    const includeSubscription = includes.includes("subscription");
+    const includeOrgProfile = includes.includes("orgprofile");
+    const includeSeatStats = includes.includes("seatstats");
+
+    const includeObject: any = {
+      teams: { include: { courses: true } },
+      assignedCourses: true,
+      seat: true,
+    };
+
+    if (includeOrganization) {
+      includeObject.organization = {
+        include: {
+          ...(includeSubscription && { subscription: true }),
+          ...(includeOrgProfile && { profile: true }),
         },
-      });
+      };
+    }
 
-      if (!userData) {
-        res.status(404).json({ error: "User not found" });
-        return;
-      }
-      if(!userData?.learnifierId) {
-        res.status(500).json({error: "Can't find learnifier ID"})
-        return;
-      }
-        
-    const courseLoginLinks = await getCourseData(userData.learnifierId)
+    const user = await prisma.user.findUnique({
+      where: { id },
+      include: includeObject,
+    });
 
-    const teamCourses = userData.teams.flatMap(team => team.courses || []);
-    const allCourses = [...userData.assignedCourses, ...teamCourses];
+    if (includeOrganization) {
+      includeObject.organization = {
+        include: {
+          ...(includeSubscription && { subscription: true }),
+          ...(includeOrgProfile && { profile: true }),
+        },
+      };
+    }
+
+    // Use the consolidated enrichment function
+    const enrichedUser = await enrichUser(user, {
+      includeCourses: true,
+      includeSeatStats: includeSeatStats,
+    });
+
+    const courseLoginLinks = await getCourseData(enrichedUser.learnifierId);
+
+    const teamCourses = enrichedUser.teams.flatMap(
+      (team: any) => team.courses || []
+    );
+    const allCourses = [...enrichedUser.assignedCourses, ...teamCourses];
     const uniqueCourses = Array.from(
-      new Map(allCourses.map(course => [course.id, course])).values()
+      new Map(allCourses.map((course) => [course.learnifierId, course])).values()
     );
 
-    const loginLinkMap = new Map(courseLoginLinks.map(({ projectName, ...rest }) => [projectName, rest]));
+    const loginLinkMap = new Map(
+      courseLoginLinks.map(({ learnifierId, ...rest }) => [String(learnifierId), rest])
+    );
 
-    const coursesWithLinks = uniqueCourses.map(course => {
-      const match = loginLinkMap.get(course.name);
+    const coursesWithLinks = uniqueCourses.map((course) => {
+      const match = loginLinkMap.get(String(course.learnifierId));
       return {
         ...course,
-        ...(match || {})
+        ...(match || {}),
       };
     });
 
-      res.status(200).json({ data: {
-        ...addFullNameToUser(userData),
-        courses: coursesWithLinks,
-      } });
-
-    } catch (error) {
-      console.error(error);
-      res.status(500).json({ error: "Failed to retrieve user" });
-    }
+    res.status(200).json({ data: { ...enrichedUser, courses:coursesWithLinks } });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Failed to retrieve user" });
   }
+};
