@@ -20,7 +20,7 @@ export interface IOrganization {
 
 export const generateUsersForOrg = async (organization: IOrganization) => {
   let occupiedSeats = 0;
-  const randomUserAmount = 10;
+  const randomUserAmount = 30;
 
   const courses = await prisma.course.findMany({});
 
