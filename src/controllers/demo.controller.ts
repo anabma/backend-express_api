@@ -4,6 +4,12 @@ import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 import { SerializeUser } from "../types/models";
+import {generateUserData} from "../../prisma/seed";
+
+
+const generateUsersForOrg = (organizationId: string) => {
+  const users = Array.from({ length: 10 }, (_, i) => {return generateUserData()}
+}
 
 export class DemoController {
 
@@ -37,7 +43,7 @@ export class DemoController {
                 },
               });
 
-              //generateUsersForOrg(org.id)
+              generateUsersForOrg(org.id)
               res.status(201).json({ data: org });
             } catch (error) {
               if (error instanceof PrismaClientKnownRequestError) {

@@ -2,6 +2,7 @@ import express from "express";
 import passport from "passport";
 import cookieSession from "cookie-session";
 import cors from "cors";
+import nodemailer from 'nodemailer';
 const setup = require("./utils/passport");
 import fs from "fs";
 import path from "path";
@@ -11,16 +12,18 @@ import authRoutes from "./routes/auth.routes";
 import learnifierRoutes from "./routes/learnifier.routes";
 import meRoutes from "./routes/me.routes";
 import userRoutes from "./routes/user.routes";
+import pagesRoutes from './routes/page.routes'
+
 import organizationRouter from "./routes/organization.routes";
 import orgprofileRouter from "./routes/organization.profile.routes";
 import orgcourseRoutes from "./routes/organization.course.routes";
 import subscriptionRouter from "./routes/subscription.routes";
+
 import courseRoutes from "./routes/course.routes";
 import teamRoutes from "./routes/team.routes";
 import gameformatRoutes from "./routes/gameformat.routes";
 import feedbackRoutes from "./routes/feedback.routes";
 import documentsRoutes from "./routes/documents.routes";
-import pagesRoutes from "./routes/page.routes";
 import testRoutes from "./routes/test.routes";
 import priceRoutes from "./routes/price.routes";
 import registerRoutes from "./routes/register.routes";
@@ -34,6 +37,8 @@ const uploadDirs = [
   "uploads/temp",
   "uploads/logos",
   "uploads/documents",
+  "uploads/document-previews",
+  "uploads/images",
 ];
 
 uploadDirs.forEach((dir) => {
@@ -57,6 +62,15 @@ app.use(
   })
 );
 
+// Email transport
+
+export const transport = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: process.env.PLAYER_GMAIL_EMAIL ? process.env.PLAYER_GMAIL_EMAIL : '' ,
+    pass: process.env.PLAYER_GMAIL_PASSWORD ? process.env.PLAYER_GMAIL_PASSWORD : '' 
+  }
+})
 // Session
 app.use(function (request, response, next) {
   if (request.session && !request.session.regenerate) {
@@ -84,18 +98,21 @@ const corsOptions = {
   credentials: true,
 };
 
+// CORS
 console.log("CORS Options:", corsOptions);
 app.use(cors(corsOptions));
 
 // Routes
-app.use("/auth", authRoutes);
-app.use("/learnifier", learnifierRoutes);
 app.use("/me", meRoutes);
-app.use("/users", userRoutes);
 app.use("/organizations", organizationRouter);
 app.use("/subscriptions", subscriptionRouter);
 app.use("/orgprofiles", orgprofileRouter);
+app.use("/users", userRoutes);
 app.use("/courses", courseRoutes);
+app.use("/auth", authRoutes);
+app.use("/learnifier", learnifierRoutes);
+
+
 app.use("/orgcourses", orgcourseRoutes);
 app.use("/teams", teamRoutes);
 app.use("/gameformats", gameformatRoutes);

@@ -20,6 +20,7 @@ router.get("/:orgId/users", checkOrgOwner, organizationUserController.getAll);
 // Invitation routes
 router.post("/:orgId/invites", checkOrgOwner, invitationController.create);
 router.get("/:orgId/invites", checkOrgOwner, invitationController.getByOrganization);
+router.get("/invites/org/:inviteCode", checkOrgOwner, invitationController.getOrgInfoFromInvitation);
 router.delete("/:orgId/invites/:inviteId", checkOrgOwner, invitationController.delete);
 
 // Seat routes

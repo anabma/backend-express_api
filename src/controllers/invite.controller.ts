@@ -1,6 +1,8 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { generateCode } from "../utils/generateInvCode";
+import { transport } from "../index";
+import { SerializeUser } from "../types/models";
 
 // Functions:
 // CREATE
@@ -59,6 +61,23 @@ export class InvitationController {
         });
         if (!findResponse) inviteCode = tempCode;
       }
+      const newInvite = await prisma.invitationCode.create({
+        data: {
+          email,
+          code: inviteCode,
+          organizationId: orgId,
+        },
+      });
+      const info = await transport.sendMail({
+        from: '"Players Academy"',
+        to: `${email}`,
+        subject: `Inbjudan från ${organization.name}`,
+        text: "Use the code on our website to link to your fotball association",
+        html: `<h2>Du have blivit inbjuden som tränare till ${organization.name}</h2></br></br>
+              <h3><a href=http://localhost:5173/my-account/${newInvite.code}>Acceptera inbjudan</a></h3>`
+      })
+      
+      res.status(200).json({ data: newInvite });
 
       try {
         const newInvite = await prisma.invitationCode.create({
@@ -81,6 +100,29 @@ export class InvitationController {
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: "Failed to create invite" });
+    }
+  };
+  // *
+  // * GET
+  // *
+  async getOrgInfoFromInvitation(req: Request, res: Response) {
+    const { inviteCode } = req.params;
+    try {
+      const invites = await prisma.invitationCode.findFirst({
+        where: { code: inviteCode },
+      });
+      if(!invites) {res.status(500).json({error: 'No invitation found'})} 
+      else 
+      {
+        const org = await prisma.organization.findFirst({
+        where: {id: invites.organizationId}
+        })
+        res.status(200).json({data: org});
+      }
+
+    } catch (error) {
+      res.status(500).json({ error: "Failed to retrieve invites" });
+
     }
   }
 
