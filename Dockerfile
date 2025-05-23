@@ -5,7 +5,7 @@ COPY . .
 RUN npm install
 RUN npx prisma generate
 RUN npm run build
-
+COPY package.json .
 COPY entrypoint.sh .
 RUN chmod +x entrypoint.sh
 EXPOSE 3000
