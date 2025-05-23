@@ -87,3 +87,14 @@ export const checkOrgOwner = async (req: Request, res: Response, next: NextFunct
        res.status(500).json({ error: "Internal server error" });
     }
   };
+
+  export const checkSuperAdmin = (req: Request, res: Response, next: NextFunction) => {
+    const user = req.user as SerializeUser | undefined;
+  
+    if (!user || user.role !== "SUPERADMIN") {
+      res.status(403).json({ error: "Forbidden" });
+      return
+    }
+  
+    return next();
+  };

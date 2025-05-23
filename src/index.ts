@@ -18,6 +18,7 @@ import organizationRouter from "./routes/organization.routes";
 import orgprofileRouter from "./routes/organization.profile.routes";
 import orgcourseRoutes from "./routes/organization.course.routes";
 import subscriptionRouter from "./routes/subscription.routes";
+import demoRouter from "./routes/demo.routes";
 
 import courseRoutes from "./routes/course.routes";
 import teamRoutes from "./routes/team.routes";
@@ -112,7 +113,7 @@ app.use("/courses", courseRoutes);
 app.use("/auth", authRoutes);
 app.use("/learnifier", learnifierRoutes);
 
-
+app.use("/demo", demoRouter);
 app.use("/orgcourses", orgcourseRoutes);
 app.use("/teams", teamRoutes);
 app.use("/gameformats", gameformatRoutes);
