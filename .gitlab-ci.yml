@@ -65,6 +65,7 @@ deploy:
   stage: deploy
   needs:
     - build-utils
+    - build-job
   image: $CI_REGISTRY_IMAGE/utils:latest
   rules:
     - if: $CI_MERGE_REQUEST_ID

@@ -40,7 +40,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       
     volumes:
-      - /srv/docker/volumes/group7:/
+      - /srv/docker/volumes/group7:/var/lib/postgresql/data
     networks:
       - group7-db
     
