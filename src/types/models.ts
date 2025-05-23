@@ -45,7 +45,7 @@ export interface Organization {
   seats: Seat[];
   profile?: OrgProfile;
   subscription?: Subscription;
-  InvitationCode: InvitationCode[];
+  invitationCode: InvitationCode[];
 }
 
 export interface IUser {
