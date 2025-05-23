@@ -50,6 +50,7 @@ networks:
   traefik-public:
     external: true
   group7-db:
+  
 
 
  
