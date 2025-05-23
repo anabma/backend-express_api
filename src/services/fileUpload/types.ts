@@ -1,7 +1,7 @@
 /**
  * File categories supported by the system
  */
-export type FileCategory = "image" | "document" | "logo" | "avatar";
+export type FileCategory = "image" | "document" | "document-preview" | "logo";
 
 /**
  * Configuration for file handling

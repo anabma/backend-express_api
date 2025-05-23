@@ -13,18 +13,25 @@ const fileConfigs: Record<FileCategory, FileConfig> = {
       "application/pdf",
       "application/msword",
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.ms-excel",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "application/vnd.ms-powerpoint",
+      "application/powerpoint",
+      "application/x-mspowerpoint",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "application/vnd.openxmlformats-officedocument.presentationml", 
     ],
-    maxSize: 10 * 1024 * 1024, // 10MB
+    maxSize: 20 * 1024 * 1024, // 20MB for documents
+  },
+  "document-preview": {
+    directory: "uploads/document-previews",
+    allowedTypes: ["image/jpeg", "image/png", "image/gif"],
+    maxSize: 2 * 1024 * 1024, // 2MB
   },
   logo: {
     directory: "uploads/logos",
     allowedTypes: ["image/jpeg", "image/png", "image/svg+xml"],
     maxSize: 2 * 1024 * 1024, // 2MB
-  },
-  avatar: {
-    directory: "uploads/avatars",
-    allowedTypes: ["image/jpeg", "image/png"],
-    maxSize: 1 * 1024 * 1024, // 1MB
   },
 };
 

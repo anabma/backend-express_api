@@ -1,6 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
-import { FileConfig, StoredFile, FileCategory } from "./types";
+import { StoredFile, FileCategory } from "./types";
 import { getFileConfig } from "./config";
 
 /**
