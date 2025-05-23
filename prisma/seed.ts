@@ -46,7 +46,7 @@ const gameFormats = loadFromJson<GameFormatCreate[]>(
 );
 
 // Generate user data with random values
-function generateUserData() {
+export function generateUserData() {
   const firstName = getRandomArrayItems(genData.firstNames, 0) as string;
   const lastName = getRandomArrayItems(genData.lastNames, 0) as string;
   const password = getRandomArrayItems(genData.passwords, 0) as string;

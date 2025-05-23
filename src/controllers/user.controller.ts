@@ -85,6 +85,11 @@ export class UserController {
 
       if (role) filter.role = role as string;
       if (organizationId) filter.organizationId = organizationId as string;
+      if (!organizationId) {
+        res.status(404).json({ error: "No organization id provided" });
+        return
+      }
+
 
       let usersWithCourse: any[] = [];
       if (courseId) {
