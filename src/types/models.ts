@@ -126,6 +126,7 @@ export interface LearnifierProject
 {
   projectName: string;
   loginlink: string;
+  learnifierId: string;
 }
 export interface Project
 {

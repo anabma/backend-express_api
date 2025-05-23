@@ -136,6 +136,7 @@ export const getCourseData = async (learnifierId: string) => {
           return {
             projectName: project.projectName,
             loginLink: loginLink,
+            learnifierId: project.projectId
           };
         })
       );
