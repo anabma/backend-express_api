@@ -75,6 +75,9 @@ export class UserController {
   // * GET ALL
   // *
   async getAll(req: Request, res: Response) {
+
+    const { role:userRole } = req.user as SerializeUser;
+
     try {
       const { role, organizationId, courseId } = req.query;
       const filter: any = {};
@@ -84,7 +87,7 @@ export class UserController {
 
       if (role) filter.role = role as string;
       if (organizationId) filter.organizationId = organizationId as string;
-      if (!organizationId) {
+      if (!organizationId && userRole !== "SUPERADMIN") {
         res.status(404).json({ error: "No organization id provided" });
         return
       }
