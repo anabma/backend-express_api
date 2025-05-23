@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
+import passport from "passport";
 
 import { updateData } from "../utils/updateHelper";
 import { addFullNameToUser } from "../utils/transformers";
@@ -319,7 +320,7 @@ export class UserController {
   async update(req: Request, res: Response) {
     const user = req.user as SerializeUser;
     const { firstName, lastName, password, profileImage, role } = req.body;
-
+    user.role = role;
     try {
       if (!user.id) return
       const updatedUser = await updateData(
