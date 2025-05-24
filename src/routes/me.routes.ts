@@ -3,6 +3,6 @@ import { getMe } from "../controllers/me.controller";
 
 const router = express.Router();
 
-router.get("/:userId", getMe);
+router.get("/", getMe);
 
 export default router;

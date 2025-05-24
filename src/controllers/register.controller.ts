@@ -1,47 +1,43 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
+import { SerializeUser } from "../types/models";
+
 
 export class RegisterController {
   register = async (req: Request, res: Response) => {
-    const { firstName, lastName, email, phone, association, seats } = req.body;
+    const { association, seats} = req.body;
+    const { firstName, lastName, email, id } = req.user as SerializeUser;
 
-    if (!firstName || !lastName || !email || !phone || !association || !seats) {
+    if (!firstName || !lastName || !email || !association || !seats) {
       res.status(400).json({ error: "Missing required fields" });
       return;
     }
 
     try {
       const result = await prisma.$transaction(async (tx) => {
-        //Skapa user
-        const user = await tx.user.create({
-          data: {
-            firstName,
-            lastName,
-            email,
-            role: "ADMIN",
-          },
-        });
+
 
         //Skapa organization
         const organization = await tx.organization.create({
           data: {
             name: association,
-            ownerId: user.id,
+            ownerId: id,
           },
         });
 
         //Koppla user till organization
         await tx.user.update({
-          where: { id: user.id },
+          where: { id: id },
           data: {
             organizationId: organization.id,
           },
         });
+        // Skapa Subscription // Enbart för testmiljö
 
         //Skapa orgprofile
         await tx.orgProfile.create({
           data: {
-            phone: parseInt(phone),
+            // phone: parseInt(phone),
             logo: "",
             colors: "",
             introText: "Välkommen till vår förening",
@@ -60,7 +56,7 @@ export class RegisterController {
           )
         );
 
-        return { user, organization, seats: createdSeats.length };
+        return { organization, seats: createdSeats.length };
       });
 
       res.status(201).json({

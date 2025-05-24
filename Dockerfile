@@ -1,13 +1,15 @@
 FROM node:23-alpine
-# RUN apt-get update -y && apt-get install -y openssl
+
 WORKDIR /app
+COPY package*.json ./
 COPY . .
 RUN npm install
-# RUN npx prisma generate
-# RUN npx prisma migrate deploy
+RUN npx prisma generate
 RUN npm run build
-COPY entrypoint.sh .
-ENTRYPOINT ["./entrypoint.sh"]
-# CMD ["npm", "start"]
 
-# CMD ["node", "dist//index.js"]
+COPY entrypoint.sh .
+RUN chmod +x entrypoint.sh
+EXPOSE 3000
+ENV PORT=3000
+ENTRYPOINT ["./entrypoint.sh"]
+

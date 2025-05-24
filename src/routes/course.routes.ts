@@ -1,17 +1,18 @@
 import { Router } from "express";
 import { courseController } from "../controllers/course.controller";
+import { checkSuperAdmin, checkOrgOwner } from "../middleware/auth";
 
 const router = Router();
 
 // Course routes
-router.post("/", courseController.create);
-router.get("/", courseController.getAll);
-router.get("/:courseId", courseController.getById);
-router.put("/:courseId", courseController.update);
-router.delete("/:courseId", courseController.delete);
+router.post("/", checkSuperAdmin, courseController.create);
+router.get("/", checkSuperAdmin, courseController.getAll);
+router.get("/:courseId", checkSuperAdmin,courseController.getById);
+router.put("/:courseId", checkSuperAdmin,courseController.update);
+router.delete("/:courseId", checkSuperAdmin,courseController.delete);
 
 // Stats route
-router.get("/stats/:organizationId", courseController.getCourseStats);
+router.get("/stats/:orgId", checkOrgOwner ,courseController.getCourseStats);
 
 // User assignment routes
 router.get("/:courseId/users", courseController.getAssignedUsers);

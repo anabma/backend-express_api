@@ -65,6 +65,7 @@ deploy:
   stage: deploy
   needs:
     - build-utils
+    - build-job
   image: $CI_REGISTRY_IMAGE/utils:latest
   rules:
     - if: $CI_MERGE_REQUEST_ID
@@ -72,7 +73,7 @@ deploy:
     - when: always
   environment:
     name: review/$CI_COMMIT_REF_NAME
-    url: https://review-$CI_COMMIT_REF_NAME.doe24-2.swarm.chasacademy.dev
+    url: https://review-$CI_COMMIT_REF_NAME.cc25.chasacademy.dev
     on_stop: stop_review
 
   script:
@@ -81,12 +82,12 @@ deploy:
       
       
 
-      export URL="https://portainer.doe24-2.swarm.chasacademy.dev/api"
+      export URL="https://portainer.cc25.chasacademy.dev/api"
       if [[ $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH ]]; then DOCKER_TAG=latest; else DOCKER_TAG=$CI_COMMIT_REF_NAME; fi
       export DOCKER_TAG
-      export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username": "AnMo","password": "'$PASSWORD_KIA'"}' | jq -r '.jwt')
-      
-      export STACK_NAME=$CI_PROJECT_NAMESPACE-$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME
+      export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username": "'$USER_KIA'","password": "'$PASSWORD_KIA'"}' | jq -r '.jwt')
+      export PREFIXNAME="THE-PLAYERS-ACADEMY-group-7"
+      export STACK_NAME=${PREFIXNAME}-$CI_COMMIT_REF_NAME
       export NORMALIZED_STACK_NAME=$(echo "$STACK_NAME"| tr '[:upper:]' '[:lower:]' | tr -cd '[:alnum:]-')
 
       if [ ${#NORMALIZED_STACK_NAME} -gt 63 ]; then
@@ -132,10 +133,11 @@ stop_review:
   script:
     - |
       set -e
-      export URL="https://portainer.doe24-2.swarm.chasacademy.dev/api"
+      export URL="https://portainer.cc25.chasacademy.dev/api"
 
       export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username": "'$USER_KIA'","password": "'$PASSWORD_KIA'"}' | jq -r '.jwt')
-      export STACK_NAME=$CI_PROJECT_NAMESPACE-$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME
+      export PREFIXNAME="THE-PLAYERS-ACADEMY-group-7"
+      export STACK_NAME=${PREFIXNAME}-$CI_COMMIT_REF_NAME
       export NORMALIZED_STACK_NAME=$(echo "$STACK_NAME"| tr '[:upper:]' '[:lower:]' | tr -cd '[:alnum:]-')
       
      

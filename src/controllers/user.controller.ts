@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
+import passport from "passport";
 
 import { updateData } from "../utils/updateHelper";
 import { addFullNameToUser } from "../utils/transformers";
@@ -75,6 +76,9 @@ export class UserController {
   // * GET ALL
   // *
   async getAll(req: Request, res: Response) {
+
+    const { role:userRole } = req.user as SerializeUser;
+
     try {
       const { role, organizationId, courseId } = req.query;
       const filter: any = {};
@@ -84,6 +88,11 @@ export class UserController {
 
       if (role) filter.role = role as string;
       if (organizationId) filter.organizationId = organizationId as string;
+      if (!organizationId && userRole !== "SUPERADMIN") {
+        res.status(404).json({ error: "No organization id provided" });
+        return
+      }
+
 
       let usersWithCourse: any[] = [];
       if (courseId) {
@@ -319,7 +328,7 @@ export class UserController {
   async update(req: Request, res: Response) {
     const user = req.user as SerializeUser;
     const { firstName, lastName, password, profileImage, role } = req.body;
-
+    user.role = role;
     try {
       if (!user.id) return
       const updatedUser = await updateData(

@@ -45,7 +45,7 @@ export interface Organization {
   seats: Seat[];
   profile?: OrgProfile;
   subscription?: Subscription;
-  InvitationCode: InvitationCode[];
+  invitationCode: InvitationCode[];
 }
 
 export interface IUser {
@@ -126,6 +126,7 @@ export interface LearnifierProject
 {
   projectName: string;
   loginlink: string;
+  learnifierId: string;
 }
 export interface Project
 {

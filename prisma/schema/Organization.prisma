@@ -1,8 +1,8 @@
 model Organization {
   id             String           @id @default(uuid())
   name           String           @unique
-  ownerId        String           @unique
-  owner          User             @relation("Owner", fields: [ownerId], references: [id])
+  ownerId        String?           @unique
+  owner          User?             @relation("Owner", fields: [ownerId], references: [id])
   invitationCode InvitationCode[]
   courses        OrgCourse[]
   profile        OrgProfile?
