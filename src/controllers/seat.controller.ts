@@ -1,9 +1,8 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
-import { addUserToProject } from "../utils/projectUtils";
+import { addUserToProject, removeUserFromProjects } from "../utils/projectUtils";
 import { IUser } from "../types/models";
 import { SeatResponse } from "../types/responses";
-import { participationList, removeUserFromProject } from "../utils/projectUtils";
 
 // Functions:
 // GET BY ORGANIZATION
@@ -129,22 +128,7 @@ export class SeatController {
             
             // Only attempt Learnifier API operations if the user has a learnifierId
             if (learnifierId) {
-              try {
-                const list = await participationList(learnifierId);
-                if (list && Array.isArray(list)) {
-                  // Process each project participation
-                  await Promise.all(list.map(async (v) => {
-                    try {
-                      await removeUserFromProject(v.id, v.projectId);
-                    } catch (projectError) {
-                      console.warn(`Failed to remove user from project ${v.projectId}, but continuing: `, projectError);
-                    }
-                  }));
-                }
-              } catch (apiError) {
-                // Log Learnifier API error but continue with seat removal
-                console.error("Error with Learnifier API, continuing with seat removal:", apiError);
-              }
+              removeUserFromProjects(learnifierId)
             }
           }
         } catch (LearnifierError) {

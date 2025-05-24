@@ -68,6 +68,33 @@ export const removeUserFromProject = async (
   return;
 };
 
+export const removeUserFromProjects = async (learnifierId: string) => {
+  try {
+    const list = await participationList(learnifierId);
+    if (list && Array.isArray(list)) {
+      // Process each project participation
+      await Promise.all(
+        list.map(async (v) => {
+          try {
+            await removeUserFromProject(v.id, v.projectId);
+          } catch (projectError) {
+            console.warn(
+              `Failed to remove user from project ${v.projectId}, but continuing: `,
+              projectError
+            );
+          }
+        })
+      );
+    }
+  } catch (apiError) {
+    // Log Learnifier API error but continue with seat removal
+    console.error(
+      "Error with Learnifier API, continuing with seat removal:",
+      apiError
+    );
+  }
+};
+
 export const participationList = async (
   learnifierId: string | undefined | null
 ): Promise<participationResponse[] | undefined> => {
