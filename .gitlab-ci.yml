@@ -1,0 +1,164 @@
+stages:
+
+  - build
+  - deploy
+  - teardown
+
+build-job:
+  image: docker:20
+  stage: build
+  # services:
+  #   - docker:dind
+
+  before_script: 
+    - docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
+  script: 
+    - if [[ $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH ]]; then DOCKER_TAG=latest; else DOCKER_TAG=$CI_COMMIT_REF_NAME; fi
+    - echo "Building $CI_REGISTRY_IMAGE"
+    - echo "DOCKER_TAG':' $DOCKER_TAG"
+    - docker buildx build --cache-from=$CI_REGISTRY_IMAGE:$DOCKER_TAG -t $CI_REGISTRY_IMAGE:$DOCKER_TAG --push .
+    - echo "Building $CI_REGISTRY_IMAGE:$DOCKER_TAG"
+  rules:
+    - if: $CI_MERGE_REQUEST_ID
+      changes:
+        - Dockerfile
+        - package.json
+        - package-lock.json
+        - tsconfig.json
+        - src/**/*.ts
+        - docker-compose.yml
+        - .gitlab-ci.yml
+        - ./api/index.ts
+
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+      changes:
+        - Dockerfile
+        - package.json
+        - package-lock.json
+        - tsconfig.json
+        - src/**/*.ts
+        - docker-compose.yml
+        - .gitlab-ci.yml
+        - ./api/index.ts
+    - when: always
+
+
+
+build-utils:
+  stage: build
+  image: docker:20
+  before_script: 
+    - docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
+  script:
+    - echo "building utils..."
+    - docker buildx build --cache-from=$CI_REGISTRY_IMAGE/utils:latest -t $CI_REGISTRY_IMAGE/utils:latest --push -f Dockerfile-utills .
+  rules:
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+      changes:
+        - Dockerfile-utills
+    - when: always
+  
+
+  
+
+deploy:
+  stage: deploy
+  needs:
+    - build-utils
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  rules:
+    - if: $CI_MERGE_REQUEST_ID
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+    - when: always
+  environment:
+    name: review/$CI_COMMIT_REF_NAME
+    url: https://review-$CI_COMMIT_REF_NAME.doe24-2.swarm.chasacademy.dev
+    on_stop: stop_review
+
+  script:
+    - |
+      set -e
+      
+      
+
+      export URL="https://portainer.doe24-2.swarm.chasacademy.dev/api"
+      if [[ $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH ]]; then DOCKER_TAG=latest; else DOCKER_TAG=$CI_COMMIT_REF_NAME; fi
+      export DOCKER_TAG
+      export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username": "AnMo","password": "'$PASSWORD_KIA'"}' | jq -r '.jwt')
+      
+      export STACK_NAME=$CI_PROJECT_NAMESPACE-$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME
+      export NORMALIZED_STACK_NAME=$(echo "$STACK_NAME"| tr '[:upper:]' '[:lower:]' | tr -cd '[:alnum:]-')
+
+      if [ ${#NORMALIZED_STACK_NAME} -gt 63 ]; then
+        echo "Error: Stack name '$NORMALIZED_STACK_NAME' exceeds 63 characters."
+        exit 1
+      fi
+
+      
+      envsubst < docker-compose.yml > deploy-compose.yml 
+      cat deploy-compose.yml
+      export ENTRYPOINT_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Id' )
+      echo "$ENTRYPOINT_ID"
+      export SWARM_ID=$(curl "${URL}/endpoints" -H "Authorization: Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.Info.Swarm.Cluster.ID' -r)
+      echo "SwarmID: $SWARM_ID"
+      if [[ -z "$SWARM_ID" ]]; then 
+        echo "$SWARM_ID not found!!" && exit 1; 
+      fi
+      STACK_ID=$(curl "${URL}/stacks" -H "Authorization:Bearer $TOKEN_API" | jq --arg name "$NORMALIZED_STACK_NAME" '.[] | select(.Name == $name) | .Id')
+      echo "Din stack id: $STACK_ID"
+      if [[ -z "$STACK_ID" ]]; then 
+        echo "create $NORMALIZED_STACK_NAME"; 
+        curl -X POST "${URL}/stacks/create/swarm/file?endpointId=$ENTRYPOINT_ID" -H "Authorization: Bearer $TOKEN_API" -F Name="$NORMALIZED_STACK_NAME" -F SwarmID="$SWARM_ID" -F file=@deploy-compose.yml | jq;
+         
+      else 
+        echo "Updating..." 
+        export CONTENT=$(cat deploy-compose.yml)
+        export PAYLOAD=$(jq --null-input --arg compose "$CONTENT" '{"prune":true,"pullImage":true,"stackFileContent":$compose}')
+        echo "$PAYLOAD"
+        curl -X PUT "${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" --json "$PAYLOAD" | jq
+      fi
+
+      
+
+stop_review:
+  stage: teardown
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  environment:
+    name: review/$CI_COMMIT_REF_NAME
+    action: stop
+  rules: 
+    - if: $CI_MERGE_REQUEST_ID
+    - when: manual 
+  script:
+    - |
+      set -e
+      export URL="https://portainer.doe24-2.swarm.chasacademy.dev/api"
+
+      export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username": "'$USER_KIA'","password": "'$PASSWORD_KIA'"}' | jq -r '.jwt')
+      export STACK_NAME=$CI_PROJECT_NAMESPACE-$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME
+      export NORMALIZED_STACK_NAME=$(echo "$STACK_NAME"| tr '[:upper:]' '[:lower:]' | tr -cd '[:alnum:]-')
+      
+     
+      export ENTRYPOINT_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Id')
+      echo "$ENTRYPOINT_ID enpoit baby"
+      export SWARM_ID=$(curl "${URL}/endpoints" -H "Authorization: Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.Info.Swarm.Cluster.ID' -r)
+      if [[ -z "$SWARM_ID" ]]; then 
+        echo "$SWARM_ID not found!!" && exit 1; 
+      fi
+      echo "Stack name: $NORMALIZED_STACK_NAME "
+    
+      STACK_ID=$(curl "${URL}/stacks" -H "Authorization: Bearer $TOKEN_API" | jq --arg name "$NORMALIZED_STACK_NAME" '.[] | select(.Name == $name) | .Id')
+      
+      if [[ "$STACK_ID" = "" ]]; then 
+        echo "Stack not found." 
+        exit 1 
+      else 
+        echo "Deleting $NORMALIZED_STACK_NAME stack at ${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID..."; 
+        curl -X DELETE "${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" 
+      fi
+
+    
+  
+
+    
+
