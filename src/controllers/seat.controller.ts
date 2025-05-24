@@ -16,13 +16,23 @@ export class SeatController {
   // *
   async getByOrganization(req: Request, res: Response) {
     const { orgId } = req.params;
-    const { available } = req.query;
+    const { hasUser, userId, available } = req.query;
   
     try {
       const seatWhere: any = {};
 
       if (available === "true") {
         seatWhere.userId = null;
+      }
+
+      if (hasUser === "true") {
+        seatWhere.userId = { not: null };
+      } else if (hasUser === "false") {
+        seatWhere.userId = null;
+      }
+
+      if (userId) {
+        seatWhere.userId = userId;
       }
 
       const response = await prisma.organization.findUnique({
@@ -50,13 +60,21 @@ export class SeatController {
           userId: null
         }
       });
+
+      const assignedSeats = await prisma.seat.count({
+        where: {
+          organizationId: orgId,
+          userId: { not: null }
+        }
+      });
   
       res.status(200).json({
         data: response.seats,
         meta: { 
           total: response.seats.length,
           allSeats,
-          availableSeats
+          availableSeats,
+          assignedSeats
         }
       });
     } catch (error) {
