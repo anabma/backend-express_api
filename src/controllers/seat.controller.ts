@@ -1,8 +1,9 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
-import { addUserToProject } from "../utils/projectUtils";
+import { addUserToProject, removeUserFromProjects } from "../utils/projectUtils";
 import { IUser } from "../types/models";
 import { SeatResponse } from "../types/responses";
+import { Prisma } from "@prisma/client";
 import {
   participationList,
   removeUserFromProject,
@@ -87,7 +88,13 @@ export class SeatController {
         data: enrichedSeats,
         meta: {
           total: enrichedSeats.length,
+        data: enrichedSeats,
+        meta: {
+          total: enrichedSeats.length,
           allSeats,
+          availableSeats: availableSeatsCount,
+          assignedSeats: usedSeats,
+        },
           availableSeats: availableSeatsCount,
           assignedSeats: usedSeats,
         },
@@ -186,6 +193,7 @@ export class SeatController {
                   apiError
                 );
               }
+              removeUserFromProjects(learnifierId)
             }
           }
         } catch (LearnifierError) {

@@ -14,9 +14,9 @@
  * // Get 3 random last names
  * const lastNames = getRandom(lastNames, 3) as string[];
  */
-export function getRandomArrayItems(array: any[], amount: number = 1): any | any[] {
+export function getRandomArrayItems(array: string[], amount: number = 1): string|string[] {
   if (amount === 0) amount = 1;
-  let returnData: string[] = [];
+  const returnData: string[] = [];
 
   for (let i = 0; i < amount; i++) {
     const randomArrayItem = array[Math.floor(Math.random() * array.length)];

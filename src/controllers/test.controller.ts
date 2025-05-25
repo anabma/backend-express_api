@@ -1,7 +1,6 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { enrichUser } from "../utils/userHelpers";
-import { enrichUserWithCourses } from "../utils/userHelpers";
 
 type UserRole = "USER" | "ADMIN" | "SUPERADMIN";
 

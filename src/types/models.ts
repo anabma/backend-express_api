@@ -46,6 +46,7 @@ export interface Organization {
   profile?: OrgProfile;
   subscription?: Subscription;
   invitationCode: InvitationCode[];
+  seatStats?: object;
 }
 
 export interface IUser {
@@ -57,12 +58,13 @@ export interface IUser {
   profileImage?: string | null;
   learnifierId?: string | null; 
   organizationId?: string | null;
-  organization?: Organization;
-  orgCourseId?: string;
-  orgCourse?: OrgCourse;
+  organization?: Organization | null;
   seat?: Seat;
   ownedOrganizations?: Organization;
-  teams: ITeam[]
+  teams?: ITeam[]
+  assignedCourses?: Course[];
+  courses?: Course[];
+  fullName?: string;
 }
 
 export interface ITeam {

@@ -4,6 +4,7 @@ import path from "path";
 import { updateData } from "../utils/updateHelper";
 import { prisma } from "../lib/prisma";
 import { fileService } from "../services/fileUpload";
+import { Prisma } from "@prisma/client";
 
 // Functions:
 // GET BY ORGANIZATION
@@ -65,7 +66,7 @@ export class OrgProfileController {
         return;
       }
 
-      const updatePayload: any = {};
+      const updatePayload: Prisma.OrgProfileUpdateInput = {};
 
       if (introText !== undefined) {
         updatePayload.introText = introText;

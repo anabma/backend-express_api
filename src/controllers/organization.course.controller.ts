@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
+import { Prisma } from "@prisma/client";
 
 // Functions:
 // CREATE
@@ -118,26 +119,19 @@ export class OrganizationCourseController {
   // *
   async update(req: Request, res: Response) {
     const { id } = req.params;
-    const { introText, assignedUserIds } = req.body;
-
+    const { introText } = req.body;
+  
     try {
-      const updateData: any = {};
-      
+      const updateData: Prisma.OrgCourseUpdateArgs["data"] = {};
+  
       if (introText !== undefined) {
         updateData.introText = introText;
       }
-      
-      if (assignedUserIds) {
-        updateData.assignedUsers = {
-          set: assignedUserIds.map((id: string) => ({ id })),
-        };
-      }
-      
       const updatedOrgCourse = await prisma.orgCourse.update({
         where: { id },
         data: updateData,
       });
-      
+  
       res.status(200).json({ data: updatedOrgCourse });
     } catch (error) {
       console.error(error);

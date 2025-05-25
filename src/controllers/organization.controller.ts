@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
-import { User } from "@prisma/client";
+import { Prisma, User } from "@prisma/client";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 import { SerializeUser } from "../types/models";
 
@@ -105,7 +105,7 @@ export class OrganizationController {
     const { includeUsers, includeTeams, includeSeats } = req.query;
 
     try {
-      const includeObj: any = {
+      const includeObj: Partial<Prisma.OrganizationInclude> = {
         subscription: true,
         profile: true,
         owner: {
@@ -131,7 +131,6 @@ export class OrganizationController {
             email: true,
             role: true,
             teams: true,
-            orgCourse: true,
           },
         };
 
@@ -172,6 +171,7 @@ export class OrganizationController {
       );
       res.status(200).json({ data: updatedOrg });
     } catch (error) {
+      console.error(error)
       res.status(500).json({ error: "Failed to update organization" });
     }
   }
@@ -183,7 +183,7 @@ export class OrganizationController {
     const { orgId } = req.params;
 
     try {
-      const response = await prisma.organization.delete({ where: { id:orgId } });
+      await prisma.organization.delete({ where: { id:orgId } });
       res.status(200).json({ message: "Organization successfully deleted" });
     } catch (error) {
       console.error(error);
