@@ -12,7 +12,6 @@ dist
 dist-ssr
 *.local
 .env
-prisma/migrations
 uploads
 
 # Editor directories and files
