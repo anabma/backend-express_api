@@ -5,7 +5,6 @@ import { IUser } from "../types/models";
 import { SeatResponse } from "../types/responses";
 import { Prisma } from "@prisma/client";
 import { enrichUser } from "../utils/userHelpers";
-import { Prisma } from "@prisma/client";
 
 // Functions:
 // GET BY ORGANIZATION
