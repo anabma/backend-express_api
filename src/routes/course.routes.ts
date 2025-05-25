@@ -6,13 +6,13 @@ const router = Router();
 
 // Course routes
 router.post("/", checkSuperAdmin, courseController.create);
-router.get("/", checkSuperAdmin, courseController.getAll);
-router.get("/:courseId", checkSuperAdmin,courseController.getById);
-router.put("/:courseId", checkSuperAdmin,courseController.update);
-router.delete("/:courseId", checkSuperAdmin,courseController.delete);
+router.get("/", courseController.getAll);
+router.get("/:courseId", checkSuperAdmin, courseController.getById);
+router.put("/:courseId", checkSuperAdmin, courseController.update);
+router.delete("/:courseId", checkSuperAdmin, courseController.delete);
 
 // Stats route
-router.get("/stats/:orgId", checkOrgOwner ,courseController.getCourseStats);
+router.get("/stats/:orgId", checkOrgOwner, courseController.getCourseStats);
 
 // User assignment routes
 router.get("/:courseId/users", courseController.getAssignedUsers);
