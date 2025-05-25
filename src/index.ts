@@ -110,7 +110,8 @@ app.get("/", (req, res) => {
     message: "The Players Academy API is running",
     version: "1.0.0",
     environment: process.env.NODE_ENV || "development",
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
+    corsSettings: corsOptions.origin
   });
 });
 
