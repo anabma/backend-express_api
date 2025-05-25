@@ -46,7 +46,7 @@ npm run dev
 
 `git pull origin main`
 
-**- Final Steps:**
+
 _If everything works as expected, change the MR status from **"Draft"** to **"Ready"** and merge it into main._
 ****
 * _Note: Always ask Kia or Anab for assistance if you run into issues._
