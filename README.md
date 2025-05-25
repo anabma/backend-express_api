@@ -1,4 +1,4 @@
-[Backend deployment ](https://the-players-academy-group-7-main.cc25.chasacademy.dev)
+**[Backend deployment ](https://the-players-academy-group-7-main.cc25.chasacademy.dev)**
 
 **WORKFLOW FOR THE PLAYERS ACADEMY**
 ____
