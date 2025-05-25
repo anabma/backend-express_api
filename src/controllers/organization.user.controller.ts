@@ -23,7 +23,7 @@ export class OrganizationUserController {
         data: transformedUsers,
         meta: { total: users.length }
       });
-    } catch (error) {
+    } catch {
       res
         .status(500)
         .json({ error: "Failed to retrieve organization users" });

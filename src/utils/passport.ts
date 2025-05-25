@@ -4,8 +4,7 @@ import { Profile, SerializeUser } from "../types/models";
 import { prisma } from "../lib/prisma";
 const username = process.env.LEANIFIER_PUBLIC_KEY;
 const password = process.env.LEARNIFIER_SECRET_KEY;
-let auth = btoa(`${username}:${password}`);
-const endpointURL = process.env.LEARNIFIER;
+const auth = btoa(`${username}:${password}`);
 
 passport.serializeUser((user: SerializeUser, done) => {
     done(null, user);

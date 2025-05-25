@@ -69,7 +69,7 @@ export class FileService {
       const fullPath = path.join(process.cwd(), filePath);
       await fs.access(fullPath);
       return true;
-    } catch (error) {
+    } catch {
       return false;
     }
   }

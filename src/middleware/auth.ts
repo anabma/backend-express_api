@@ -4,7 +4,7 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 const username = process.env.LEARNIFIER_PUBLIC_KEY
 const password = process.env.LEARNIFIER_SECRET_KEY
-let auth = btoa(`${username}:${password}`);
+const auth = btoa(`${username}:${password}`);
 const endpointURL = process.env.LEARNIFIER;
 
 
@@ -41,11 +41,11 @@ export async function learnifierAccount (req: Request, res: Response, next: Next
             if(!response) res.status(500)
             try {
                 
-                const request = await prisma.user.update({
+                await prisma.user.update({
                     where: {id: user.id},
                     data: {learnifierId: response.userId},
                 });
-            } catch (error) {
+            } catch {
                 res.status(500).json({ error: "Internal server error" });
             }
             next()
