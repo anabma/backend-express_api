@@ -7,7 +7,7 @@
     "start": "node dist/index.js",
     "dev": "nodemon src/index.ts",
     "build": "tsc",
-    "lint": "eslint ."
+    "lint": "npx eslint \"src/**/*.{ts,tsx}\""
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"
