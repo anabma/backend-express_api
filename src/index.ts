@@ -104,6 +104,16 @@ console.log("CORS Options:", corsOptions);
 app.use(cors(corsOptions));
 
 // Routes
+app.get("/", (req, res) => {
+  res.json({
+    status: "online",
+    message: "The Players Academy API is running",
+    version: "1.0.0",
+    environment: process.env.NODE_ENV || "development",
+    timestamp: new Date().toISOString()
+  });
+});
+
 app.use("/me", meRoutes);
 app.use("/organizations", organizationRouter);
 app.use("/subscriptions", subscriptionRouter);
