@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma";
 import { getGameFormatByBirthYear } from "../utils/calculateTeamFormat";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 import { extraCourses } from "../config/constants";
+import { Prisma } from "@prisma/client";
 
 // Functions:
 // CREATE
@@ -158,7 +159,7 @@ export class TeamController {
     const { gender, courseId } = req.query;
 
     try {
-      const whereClause: any = { organizationId: orgId };
+      const whereClause: Prisma.TeamWhereInput = { organizationId: orgId };
 
       if (gender) {
         whereClause.gender = gender as string;
@@ -248,10 +249,14 @@ export class TeamController {
       }
 
       // Prepare update data
-      const updateData: any = {};
+      const updateData: Prisma.TeamUpdateInput = {};
       if (year) updateData.year = year;
       if (gender) updateData.gender = gender;
-      if (gameFormatId) updateData.gameFormatId = gameFormatId;
+      if (gameFormatId) {
+        updateData.gameFormat = {
+          connect: { id: gameFormatId }
+        };
+      }
       if (coaches) {
         updateData.coaches = {
           set: coaches.map((id: string) => ({ id })),

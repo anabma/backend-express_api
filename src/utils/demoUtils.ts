@@ -1,15 +1,10 @@
 import { prisma } from "../lib/prisma";
 import { generateRange } from "./numberHelpers";
-import { getGameFormatByBirthYear } from "./calculateTeamFormat";
-import { addUserToProject } from "./projectUtils";
-import { loadFromTxt, loadFromJson } from "./loadFileData";
-import { PrismaClient, Prisma, Course, User } from "@prisma/client";
+import { loadFromTxt } from "./loadFileData";
+import { Course, User } from "@prisma/client";
 import { getRandomArrayItems } from "./arrayHelpers";
+import { getGameFormatByBirthYear } from "./calculateTeamFormat";
 
-const username = process.env.LEARNIFIER_PUBLIC_KEY
-const password = process.env.LEARNIFIER_SECRET_KEY
-let auth = btoa(`${username}:${password}`);
-const endpointURL = process.env.LEARNIFIER;
 
 export interface IOrganization {
   id: string;
@@ -123,7 +118,7 @@ export const generateUsersForOrg = async (organization: IOrganization) => {
     },
   });
 
-  let remainingCoaches = [...availableCoaches];
+  const remainingCoaches = [...availableCoaches];
 
   // Create teams
   const genders = ["Pojkar", "Flickor"];
@@ -170,7 +165,7 @@ export const generateUsersForOrg = async (organization: IOrganization) => {
     }
 
     try {
-      const team = await prisma.$transaction(async (tx) => {
+      await prisma.$transaction(async (tx) => {
         const gameFormat = await getGameFormatByBirthYear(teamInfo.year);
 
         // Create the team
@@ -248,6 +243,7 @@ export const generateUsersForOrg = async (organization: IOrganization) => {
     
     } catch (error) {
       // Put the coaches back in the pool if team creation fails
+      console.error(error)
       remainingCoaches.push(...selectedCoaches);
     }
   }
@@ -264,17 +260,6 @@ const genData = {
   passwords: loadFromTxt("passwords.txt", DATA_LOCATION),
   colors: loadFromTxt("colors.txt", DATA_LOCATION),
 };
-
-// Load courses from JSON
-type CourseCreate = Prisma.CourseCreateInput;
-const courses = loadFromJson<CourseCreate[]>("courses.json", DATA_LOCATION);
-
-// Load game formats from JSON
-type GameFormatCreate = Prisma.GameFormatCreateInput;
-const gameFormats = loadFromJson<GameFormatCreate[]>(
-  "gameFormats.json",
-  DATA_LOCATION
-);
 
 // Generate user data with random values
 export function generateUserData() {

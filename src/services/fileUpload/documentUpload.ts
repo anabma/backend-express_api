@@ -2,8 +2,13 @@ import { Request, Response, NextFunction } from "express";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
-import { FileErrorType, FileCategory } from "./types";
+import { FileErrorType } from "./types";
 import { getFileConfig } from "./config";
+
+interface CategorizedMulterFile extends Express.Multer.File {
+  category?: string;
+}
+
 
 // Create document upload middleware that handles both document and image files
 export const documentUpload = (
@@ -31,6 +36,7 @@ export const documentUpload = (
   // Define file filter with field-specific validations
   const fileFilter = (req: Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
     console.log(`Filtering file: ${file.originalname}, mimetype: ${file.mimetype}, field: ${file.fieldname}`);
+    const categorizedFile = file as CategorizedMulterFile;
 
     // Different validation based on field name
     if (file.fieldname === "file") {
@@ -40,7 +46,7 @@ export const documentUpload = (
       // Check MIME type for documents
       if (docConfig.allowedTypes.includes(file.mimetype)) {
         console.log(`Document file accepted by MIME type: ${file.mimetype}`);
-        (file as any).category = "document"; 
+        categorizedFile.category = "document";
         return cb(null, true);
       }
       
@@ -48,7 +54,7 @@ export const documentUpload = (
       const fileExt = path.extname(file.originalname).toLowerCase();
       if ([".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx"].includes(fileExt)) {
         console.log(`Document file accepted by extension: ${fileExt}`);
-        (file as any).category = "document";
+        categorizedFile.category = "document-preview";
         return cb(null, true);
       }
       
@@ -63,7 +69,7 @@ export const documentUpload = (
       // Check MIME type for images
       if (imageConfig.allowedTypes.includes(file.mimetype)) {
         console.log(`Image file accepted by MIME type: ${file.mimetype}`);
-        (file as any).category = "document-preview";
+        categorizedFile.category = "document-preview";
         return cb(null, true);
       }
       
@@ -71,7 +77,7 @@ export const documentUpload = (
       const fileExt = path.extname(file.originalname).toLowerCase();
       if ([".jpg", ".jpeg", ".png", ".gif"].includes(fileExt)) {
         console.log(`Image file accepted by extension: ${fileExt}`);
-        (file as any).category = "document-preview";
+        categorizedFile.category = "document-preview";
         return cb(null, true);
       }
       

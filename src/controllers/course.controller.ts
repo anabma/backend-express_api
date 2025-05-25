@@ -294,6 +294,7 @@ export class CourseController {
         message: `User ${userToRemove.firstName} ${userToRemove.lastName} was removed from the course successfully`
       });
     } catch (error) {
+      console.error(error)
       res.status(500).json({ error: "Failed to remove user from course" });
     }
   }

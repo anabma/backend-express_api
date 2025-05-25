@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { updateData } from "../utils/updateHelper";
+import { removeUserFromProjects } from "../utils/projectUtils";
 
 // Functions:
 // GET ALL
@@ -115,7 +116,7 @@ export class SubscriptionController {
       }
 
       // Update the seat limit
-      const updatedSubscription = await prisma.subscription.update({
+      await prisma.subscription.update({
         where: { organizationId: orgId },
         data: { seatLimit },
       });
@@ -131,8 +132,26 @@ export class SubscriptionController {
       if (seatLimit < currentSeatCount) {
         // Remove excess seats
         const excessSeats = allSeats.slice(seatLimit);
+        const seatIdsToDelete = excessSeats.map((seat) => seat.id);
+
+        const seatsToDelete = await prisma.seat.findMany({
+          where: { id: { in: seatIdsToDelete }}, include: {user:true} ,
+        });
+        
         await prisma.seat.deleteMany({
-          where: { id: { in: excessSeats.map((seat) => seat.id) } },
+          where: { id: { in: seatIdsToDelete } },
+        });
+
+        seatsToDelete.map((seat) => {
+          if (seat.user && seat.user.learnifierId) {
+            const learnifierId = seat.user.learnifierId;
+            try {
+              removeUserFromProjects(learnifierId);
+            } catch (error) {
+              console.error(error);
+              res.status(500).json({ error: "Internal server error" });
+            }
+          }
         });
       } else if (seatLimit > currentSeatCount) {
         // Add new seats
@@ -145,9 +164,12 @@ export class SubscriptionController {
           data: newSeats,
         });
       }
+      const newData = await prisma.subscription.findUnique({
+        where: { organizationId: orgId },
+      });
 
       res.status(200).json({
-        data: updatedSubscription,
+        data: newData,
         message: "Seat limit updated successfully"
       });
     } catch (error) {

@@ -1,9 +1,9 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
-import { addFullNameToUser } from "../utils/transformers";
 import { getCourseData } from "../utils/projectUtils";
-import { SerializeUser } from "../types/models";
+import { ITeam, SerializeUser } from "../types/models";
 import { enrichUser } from "../utils/userHelpers";
+import { Prisma } from "@prisma/client";
 
 export const getMe = async (req: Request, res: Response) => {
   const { id } = req.user as SerializeUser;
@@ -17,33 +17,28 @@ export const getMe = async (req: Request, res: Response) => {
     const includeOrgProfile = includes.includes("orgprofile");
     const includeSeatStats = includes.includes("seatstats");
 
-    const includeObject: any = {
+    const includeObject: Prisma.UserInclude = {
       teams: { include: { courses: true } },
       assignedCourses: true,
       seat: true,
-    };
-
-    if (includeOrganization) {
-      includeObject.organization = {
-        include: {
-          ...(includeSubscription && { subscription: true }),
-          ...(includeOrgProfile && { profile: true }),
+      ...(includeOrganization && {
+        organization: {
+          include: {
+            ...(includeSubscription && { subscription: true }),
+            ...(includeOrgProfile && { profile: true }),
+          },
         },
-      };
-    }
-
+      }),
+    };
+    
     const user = await prisma.user.findUnique({
       where: { id },
       include: includeObject,
     });
 
-    if (includeOrganization) {
-      includeObject.organization = {
-        include: {
-          ...(includeSubscription && { subscription: true }),
-          ...(includeOrgProfile && { profile: true }),
-        },
-      };
+    if(!user) {
+      res.status(404).json({error: "Unable to find user."})
+      return;
     }
 
     // Use the consolidated enrichment function
@@ -51,12 +46,16 @@ export const getMe = async (req: Request, res: Response) => {
       includeCourses: true,
       includeSeatStats: includeSeatStats,
     });
-
+    if(!enrichedUser || !enrichedUser.learnifierId) {
+      res.status(404).json({error: "Unable to find learnifier id for user."})
+      return
+    }
+      
     const courseLoginLinks = await getCourseData(enrichedUser.learnifierId);
 
-    const teamCourses = enrichedUser.teams.flatMap(
-      (team: any) => team.courses || []
-    );
+    const teamCourses = enrichedUser.teams ? enrichedUser.teams.flatMap(
+      (team: ITeam) => team.courses || []
+    ) : [];
     const allCourses = [...enrichedUser.assignedCourses, ...teamCourses];
     const uniqueCourses = Array.from(
       new Map(allCourses.map((course) => [course.learnifierId, course])).values()
@@ -73,7 +72,7 @@ export const getMe = async (req: Request, res: Response) => {
         ...(match || {}),
       };
     });
-
+  
     res.status(200).json({ data: { ...enrichedUser, courses:coursesWithLinks } });
   } catch (error) {
     console.error(error);

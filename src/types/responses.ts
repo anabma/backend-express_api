@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { IUser } from "./models";
 
 export interface SeatResponse {
@@ -15,3 +16,23 @@ export interface participationResponse {
     firstAccess: string | null;
     firstCompleted: string | null;
 }
+
+
+export type UserWithIncludes = Prisma.UserGetPayload<{
+    include: {
+      organization: {
+        include: {
+          subscription: true;
+          profile: true;
+        };
+      };
+      teams: {
+        include: {
+          courses: true;
+        };
+      };
+      assignedCourses: true;
+      seat: true;
+    };
+  }>;
+  

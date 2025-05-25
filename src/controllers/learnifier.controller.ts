@@ -1,11 +1,9 @@
 import { Request, Response } from "express";
-import { prisma } from "../lib/prisma";
 import { SerializeUser } from "../types/models";
-import { participationResponse } from "../types/responses";
 
 const username = process.env.LEARNIFIER_PUBLIC_KEY;
 const password = process.env.LEARNIFIER_SECRET_KEY;
-let auth = btoa(`${username}:${password}`);
+const auth = btoa(`${username}:${password}`);
 const endpointURL = process.env.LEARNIFIER;
 const ORGANIZATION_ID = process.env.ORGANIZATION_ID
 
@@ -72,51 +70,6 @@ export class LearnifyController {
     }
   }
 
-  // GET /learnifier/user/:userId/participation
-
-  async getUserParticipations(req: Request, res: Response) {
-    const user = req.user as SerializeUser;
-    const {userId} = req.params;
-
-    try {
-      const request = await fetch(
-        `${endpointURL}/users/${userId}/projectParticipations`,
-        {
-          method: "GET",
-          headers: {
-            "Content-type": "application/json",
-            Authorization: `Basic ${auth}`,
-          },
-        }
-      );
-      // const request = await fetch(
-      //   `${endpointURL}/orgunits/${ORGANIZATION_ID}/projects/44567/participants/1970036/loginlink`,
-      //   {
-      //     method: "GET",
-      //     headers: {
-      //       "Content-type": "application/json",
-      //       Authorization: `Basic ${auth}`,
-      //     },
-      //   }
-      // );
-     
-      const response = await request.json();
-      console.log(response)
-      if (!response) res.status(500);
-      res.status(200).json({message:response})
-      // res.status(200).json({
-      //   data: response.map((v: participationResponse) => {
-      //     return {
-      //       projectName: v.projectName,
-      //       accessLink: v.accessLink,
-      //       id: v.id,
-      //     };
-      //   }),
-      // });
-    } catch (error) {
-      console.error("Error:", error);
-    }
-  }
 
   // GET /learnifier/user
 
@@ -180,26 +133,6 @@ export class LearnifyController {
         }
       }
 
-  // PATCH /learnifier/user
-
-  async updateUser(req: Request, res: Response) {
-    const user = req.user as SerializeUser;
-    try {
-      const request = await fetch(`${endpointURL}/`, {
-        method: "PATCH",
-        headers: {
-          "Content-type": "application/json",
-          Authorization: `Basic ${auth}`,
-        },
-        body: JSON.stringify({
-          ...req.body,
-        }),
-      });
-    } catch (error) {
-      console.error("Errro:", error);
-    }
-  }
-  
   // GET /learnifier/awards
 
   async getAwards(req: Request, res: Response) {
