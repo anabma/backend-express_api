@@ -23,7 +23,7 @@ export class SeatController {
     const { hasUser, userId, available } = req.query;
 
     try {
-      const seatWhere: any = {};
+      const seatWhere: any = { organizationId: orgId };
 
       if (available === "true") {
         seatWhere.userId = null;
@@ -67,6 +67,7 @@ export class SeatController {
           return seat;
         })
       );
+
       // Count total and available seats
       const [allSeats, usedSeats] = await Promise.all([
         prisma.seat.count({
