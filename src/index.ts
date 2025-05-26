@@ -54,7 +54,6 @@ uploadDirs.forEach((dir) => {
 
 // Express
 const app = express();
-app.use(express.json());
 
 
 // Cookies
@@ -125,7 +124,7 @@ const corsOptions = {
 // CORS
 console.log("CORS Options:", corsOptions);
 app.use(cors(corsOptions));
-
+app.use(express.json());
 // Routes
 app.get("/", (req, res) => {
   res.json({
