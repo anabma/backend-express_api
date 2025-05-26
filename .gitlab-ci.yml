@@ -40,7 +40,7 @@ build-job:
         - docker-compose.yml
         - .gitlab-ci.yml
         - ./api/index.ts
-      when: always
+      
     
 
 
