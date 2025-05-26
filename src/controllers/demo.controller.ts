@@ -4,8 +4,7 @@ import { prisma } from "../lib/prisma";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 import { generateUsersForOrg, IOrganization } from "../utils/demoUtils";
 import { SerializeUser } from "../types/models";
-
-
+import { generateWelcomeMessage } from "../utils/welcomeMessages";
 
 class DemoController {
   async createOrganization(req: Request, res: Response) {
@@ -18,6 +17,8 @@ class DemoController {
         return;
       }
 
+      const welcomeMessage = generateWelcomeMessage(association);
+
       const org = await prisma.organization.create({
         data: {
           name: association,
@@ -26,7 +27,7 @@ class DemoController {
             create: {
               logo: "",
               colors: "",
-              introText: "Välkommen till vår förening",
+              introText: welcomeMessage,
             },
           },
           subscription: {

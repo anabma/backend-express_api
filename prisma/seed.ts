@@ -156,7 +156,7 @@ async function main(): Promise<void> {
     // If the organization doesn't exist, create a new one:
     if (!existingOrganization) {
       // Pick a random subscription model
-      const seatLimit = getRandomArrayItems(SEAT_LIMIT_OPTIONS, 0);
+      const seatLimit = getRandomArrayItems(SEAT_LIMIT_OPTIONS, 0) as number;
       // Generate random user data for the admin
       const adminUserData = generateUserData();
 
@@ -205,7 +205,7 @@ async function main(): Promise<void> {
       let occupiedSeats = 0; // Keep track of how many seats are occupied
 
       // Create invite codes for an organization
-      const randomCodeAmount = getRandomArrayItems(INVITE_CODE_OPTIONS, 0);
+      const randomCodeAmount = getRandomArrayItems(INVITE_CODE_OPTIONS, 0) as number;
 
       for (let i = 0; i < randomCodeAmount; i++) {
         let randomUserData;
