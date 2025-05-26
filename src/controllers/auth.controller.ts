@@ -43,10 +43,12 @@ export class AuthController {
     req.logout(function (err) {
     if (err) {
     const logoutError = new Error("No one to logout");
-    next(logoutError);
+    return next(logoutError);
     }
     res.status(200).json({ message: "Logged out" });
-});
+    return next();
+    });
+    return next();
   };
   //
   //  * Callback after succesfull google login
