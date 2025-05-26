@@ -47,6 +47,8 @@ export class AuthController {
         res.status(200).json({ message: "Logged out" });
       }
     })
+    next();
+
   };
   //
   //  * Callback after succesfull google login
