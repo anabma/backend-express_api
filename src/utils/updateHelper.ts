@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { prisma } from "../lib/prisma";
 
 /**
@@ -20,7 +21,7 @@ export const updateData = async (
     id: string,
     args: Record<string, any>,
     table: keyof typeof prisma
-  ): Promise<Object> => {
+  ): Promise<object> => {
     
 
     const data = Object.entries(args).reduce((acc, [key, value]) => {

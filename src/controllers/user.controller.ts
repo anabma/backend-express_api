@@ -1,12 +1,13 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
-import passport from "passport";
 
 import { updateData } from "../utils/updateHelper";
 import { addFullNameToUser } from "../utils/transformers";
-import { InvitationCode, SerializeUser } from "../types/models";
+import { Course, InvitationCode, SerializeUser } from "../types/models";
 import { getCourseData } from "../utils/projectUtils";
 import { enrichUser, enrichUsers } from "../utils/userHelpers";
+import { Prisma, Role } from "@prisma/client";
+import { UserWithIncludes } from "../types/responses";
 
 // Functions:
 // CREATE
@@ -36,6 +37,7 @@ export class UserController {
       });
       res.status(201).json({ data: user });
     } catch (error) {
+      console.error(error)
       res.status(500).json({ error: "Failed to create user" });
     }
   }
@@ -81,12 +83,12 @@ export class UserController {
 
     try {
       const { role, organizationId, courseId } = req.query;
-      const filter: any = {};
+      const filter: Prisma.UserWhereInput = {};
       const includeParam = (req.query.include as string) || "";
       const includes = includeParam.split(",").filter(Boolean);
       const includeSeatStats = includes.includes("seatstats");
 
-      if (role) filter.role = role as string;
+      if (role) filter.role = role as Role;
       if (organizationId) filter.organizationId = organizationId as string;
       if (!organizationId && userRole !== "SUPERADMIN") {
         res.status(404).json({ error: "No organization id provided" });
@@ -94,8 +96,8 @@ export class UserController {
       }
 
 
-      let usersWithCourse: any[] = [];
-      if (courseId) {
+      const usersWithCourse: UserWithIncludes[] = [];
+          if (courseId) {
         const directlyAssigned = await prisma.user.findMany({
           where: {
             ...filter,
@@ -177,7 +179,7 @@ export class UserController {
       const finalUsers = courseId
       ? enrichedUsers.filter(user => 
           user.courses && 
-          user.courses.some((course: any) => course.id === courseId)
+          user.courses.some((course: Course) => course.id === courseId)
         )
       : enrichedUsers;
 
@@ -210,7 +212,7 @@ export class UserController {
     const includeSeatStats = includes.includes("seatstats");
 
     try {
-      const includeObject: any = {
+      const includeObject: Prisma.UserInclude = {
         teams: { include: { courses: true } },
         assignedCourses: true,
         seat: true,
@@ -229,15 +231,6 @@ export class UserController {
         where: { id: userId },
         include: includeObject,
       });
-
-      if (includeOrganization) {
-        includeObject.organization = {
-          include: {
-            ...(includeSubscription && { subscription: true }),
-            ...(includeOrgProfile && { profile: true }),
-          }
-        };
-      }
 
       // Use the consolidated enrichment function
       const enrichedUser = await enrichUser(user, {
@@ -344,7 +337,7 @@ export class UserController {
       );
 
       res.status(200).json({ data: updatedUser });
-    } catch (error) {
+    } catch  {
       res.status(500).json({ error: "Failed to update user" });
     }
   }
@@ -359,6 +352,7 @@ export class UserController {
       await prisma.user.delete({ where: { id: userId } });
       res.status(200).json({ message: "User deleted successfully." });
     } catch (error) {
+      console.error(error)
       res.status(500).json({ error: "Failed to delete user" });
     }
   }

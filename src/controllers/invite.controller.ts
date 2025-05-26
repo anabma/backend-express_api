@@ -2,7 +2,6 @@ import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { generateCode } from "../utils/generateInvCode";
 import { transport } from "../index";
-import { SerializeUser } from "../types/models";
 
 // Functions:
 // CREATE
@@ -68,13 +67,13 @@ export class InvitationController {
           organizationId: orgId,
         },
       });
-      const info = await transport.sendMail({
+      await transport.sendMail({
         from: '"Players Academy"',
         to: `${email}`,
         subject: `Inbjudan från ${organization.name}`,
         text: "Use the code on our website to link to your fotball association",
         html: `<h2>Du have blivit inbjuden som tränare till ${organization.name}</h2></br></br>
-              <h3><a href=http://localhost:5173/my-account/${newInvite.code}>Acceptera inbjudan</a></h3>`
+              <h3><a href=${process.env.FRONTEND_URL || "http://localhost:5173"}/my-account/${newInvite.code}>Acceptera inbjudan</a></h3>`
       })
       
       res.status(200).json({ data: newInvite });
@@ -121,6 +120,7 @@ export class InvitationController {
       }
 
     } catch (error) {
+      console.error(error)
       res.status(500).json({ error: "Failed to retrieve invites" });
 
     }

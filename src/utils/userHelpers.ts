@@ -1,7 +1,7 @@
 import { prisma } from "../lib/prisma";
+import { Course, IUser } from "../types/models";
 import { addCourseActivityData } from "./projectUtils";
 import { addFullNameToUser } from "./transformers";
-import { User, Course, Team } from "@prisma/client";
 
 // Define a more comprehensive type for the enriched user
 interface EnrichmentOptions {
@@ -98,13 +98,13 @@ export async function enrichUsers(users: any[], options: EnrichmentOptions = {})
  * Helper function specifically for course enrichment
  * Kept separate for backward compatibility and specific course logic
  */
-export async function enrichUserWithCourses(user: any) {
+export async function enrichUserWithCourses(user: IUser) {
   if (!user) return user;
 
   // Create a clone of the user to avoid mutating the original
   const enrichedUser = { ...user };
   const allCourses: Set<string> = new Set();
-  const courses: any[] = [];
+  const courses: Course[] = [];
 
   // Add courses from teams
   if (user.teams && Array.isArray(user.teams)) {
@@ -130,6 +130,7 @@ export async function enrichUserWithCourses(user: any) {
     }
   }
   // Add the courses array to the enriched user
-  enrichedUser.courses = await addCourseActivityData(user.learnifierId, courses)
+  if(user.learnifierId) enrichedUser.courses = await addCourseActivityData(user.learnifierId, courses)
+  else user.courses = courses;
   return enrichedUser;
 }

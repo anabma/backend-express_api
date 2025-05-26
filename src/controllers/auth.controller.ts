@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { NextFunction, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { SerializeUser } from "../types/models";
@@ -53,7 +54,7 @@ export class AuthController {
   async oauthCallback (req: Request, res: Response, next: NextFunction) {
     if (!req.user) res.status(500).json({ message: "No session found" });
     const user: SerializeUser = req.user ? req.user : {};
-    res.redirect(`http://localhost:5173/my-account/settings`);
+    res.redirect(`${process.env.FRONTEND_URL}/dashboard`);
     res.status(200);
   };
 }

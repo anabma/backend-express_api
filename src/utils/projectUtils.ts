@@ -1,4 +1,4 @@
-import { Course, ITeam, IUser, LearnifierProject, Project } from "../types/models";
+import { Course, LearnifierProject, Project } from "../types/models";
 import { participationResponse } from "../types/responses";
 
 const endpointURL = process.env.LEARNIFIER;
@@ -6,7 +6,7 @@ const organizationId = process.env.ORGANIZATION_ID;
 const username = process.env.LEARNIFIER_PUBLIC_KEY;
 const password = process.env.LEARNIFIER_SECRET_KEY;
 const ORGANIZATION_ID = process.env.ORGANIZATION_ID;
-let auth = btoa(`${username}:${password}`);
+const auth = btoa(`${username}:${password}`);
 
 interface props {
   user: {
@@ -62,10 +62,37 @@ export const removeUserFromProject = async (
         }
       );
     }
-  } catch (error) {
+  } catch {
     throw new Error("Unable to remove user from project");
   }
   return;
+};
+
+export const removeUserFromProjects = async (learnifierId: string) => {
+  try {
+    const list = await participationList(learnifierId);
+    if (list && Array.isArray(list)) {
+      // Process each project participation
+      await Promise.all(
+        list.map(async (v) => {
+          try {
+            await removeUserFromProject(v.id, v.projectId);
+          } catch (projectError) {
+            console.warn(
+              `Failed to remove user from project ${v.projectId}, but continuing: `,
+              projectError
+            );
+          }
+        })
+      );
+    }
+  } catch (apiError) {
+    // Log Learnifier API error but continue with seat removal
+    console.error(
+      "Error with Learnifier API, continuing with seat removal:",
+      apiError
+    );
+  }
 };
 
 export const participationList = async (

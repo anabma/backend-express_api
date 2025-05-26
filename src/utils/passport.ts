@@ -4,8 +4,7 @@ import { Profile, SerializeUser } from "../types/models";
 import { prisma } from "../lib/prisma";
 const username = process.env.LEANIFIER_PUBLIC_KEY;
 const password = process.env.LEARNIFIER_SECRET_KEY;
-let auth = btoa(`${username}:${password}`);
-const endpointURL = process.env.LEARNIFIER;
+const auth = btoa(`${username}:${password}`);
 
 passport.serializeUser((user: SerializeUser, done) => {
     done(null, user);
@@ -31,7 +30,7 @@ if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
         {
         clientID: ID,
         clientSecret: SECRET,
-        callbackURL: "/auth/google/callback",
+        callbackURL: "https://the-players-academy-group-7-main.cc25.chasacademy.dev/auth/google/callback",
         },
         async (_accessToken, _refreshToken, profile: Profile, done) => {
         // callback after google login is completed

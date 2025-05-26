@@ -2,7 +2,8 @@ import { Request, Response } from "express";
 import path from "path";
 import fs from "fs/promises";
 import { prisma } from "../lib/prisma";
-import { fileService } from "../services/fileUpload";
+import { FileCategory, fileService } from "../services/fileUpload";
+import { FileWithCategory, UploadPayload } from "../types/types";
 
 // Functions:
 // CREATE (upload)
@@ -19,26 +20,29 @@ export class DocumentController {
     const files = req.files as
       | { [fieldname: string]: Express.Multer.File[] }
       | undefined;
-    const documentFile = files?.file?.[0];
-    const imageFile = files?.image?.[0];
+      const documentFile = files?.file?.[0] as FileWithCategory;
+      const imageFile = files?.image?.[0] as FileWithCategory;
 
     if (!documentFile) {
       res.status(400).json({ error: "Document file is required" });
       return;
     }
-
+    const category = (documentFile.category || 'document') as FileCategory;
     const storedDocumentFile = await fileService.storeFile(
       documentFile,
-      (documentFile as any).category || "document"
+      category
     );
 
     const fileURL = storedDocumentFile.path;
 
     let imgURL = null;
     if (imageFile) {
+
+      const imageFileCat = (imageFile.category || 'document-preview') as FileCategory;
+
       const storedImageFile = await fileService.storeFile(
         imageFile,
-        (imageFile as any) || "document-preview"
+        imageFileCat
       );
       imgURL = storedImageFile.path;
     }
@@ -96,7 +100,7 @@ export class DocumentController {
         return;
       }
 
-      const updatePayload: any = {};
+      const updatePayload: UploadPayload = {};
 
       if (title !== undefined) {
         updatePayload.title = title;
@@ -108,13 +112,16 @@ export class DocumentController {
 
       // Handle document file update
       if (files?.file?.[0]) {
-        const documentFile = files.file[0];
+        const documentFile = files.file[0] as FileWithCategory;
+        
 
         try {
           // Store the new file
+          const documentCategory = (documentFile.category || 'document') as FileCategory;
+
           const storedFile = await fileService.storeFile(
             documentFile,
-            (documentFile as any).category || "document"
+            documentCategory
           );
 
           // Update the file URL
@@ -143,13 +150,15 @@ export class DocumentController {
 
       // Handle image file update
       if (files?.image?.[0]) {
-        const imageFile = files.image[0];
+        const imageFile = files.image[0] as FileWithCategory;
+
+        const imageCategory = (imageFile.category || "image") as FileCategory;
 
         try {
           // Store the new image
           const storedImage = await fileService.storeFile(
             imageFile,
-            (imageFile as any).category || "image"
+            imageCategory
           );
 
           // Update the image URL
@@ -181,7 +190,7 @@ export class DocumentController {
           const imagePath = path.join(process.cwd(), document.imgURL);
           await fs
             .unlink(imagePath)
-            .catch((error: any) =>
+            .catch((error) =>
               console.warn(`Failed to delete image at ${imagePath}:`, error)
             );
         }
