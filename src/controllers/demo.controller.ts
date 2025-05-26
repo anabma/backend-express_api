@@ -4,7 +4,7 @@ import { prisma } from "../lib/prisma";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 import { generateUsersForOrg, IOrganization } from "../utils/demoUtils";
 import { SerializeUser } from "../types/models";
-import { Course, Prisma } from "@prisma/client";
+import { Course, GameFormat, Prisma } from "@prisma/client";
 import { loadFromJson } from "../utils/loadFileData";
 
 class DemoController {
@@ -68,70 +68,58 @@ class DemoController {
   }
   async createCourseData(req: Request, res: Response) {
     const DATA_LOCATION = "prisma/seed_data";
-
-    // Load game formats from JSON
-    type GameFormatCreate = Prisma.GameFormatCreateInput;
-    const gameFormats = loadFromJson<GameFormatCreate[]>(
+  
+    const gameFormats = loadFromJson<Prisma.GameFormatCreateInput[]>(
       "gameFormats.json",
       DATA_LOCATION
     );
-
-    let responseData: any;
-
+  
+    const responseData: { newFormats: GameFormat[] } = { newFormats: [] };
+  
     for (const format of gameFormats) {
-      const existingFormat = await prisma.gameFormat.findFirst({
-        where: { name: format.name },
-      });
-
-      if (!existingFormat) {
-        const newFormat = await prisma.gameFormat.create({
-          data: {
-            name: format.name,
-            ages: format.ages,
-          },
-        });        
-          responseData.newFormats.push(newFormat)
-
+      const exists = await prisma.gameFormat.findFirst({ where: { name: format.name } });
+      if (!exists) {
+        const newFormat = await prisma.gameFormat.create({ data: format });
+        responseData.newFormats.push(newFormat);
       }
     }
-
-    // Load courses from JSON
-    type CourseCreate = Prisma.CourseCreateInput;
-    const courses = loadFromJson<CourseCreate[]>("courses.json", DATA_LOCATION);
-
-    let savedCourses: Course[] = [];
-
+  
+    const courses = loadFromJson<Prisma.CourseCreateInput[]>(
+      "courses.json",
+      DATA_LOCATION
+    );
+  
+    const savedCourses: Course[] = [];
+  
     for (const course of courses) {
-      const existingCourse = await prisma.course.findFirst({
-        where: { name: course.name },
-      });
-
-      if (!existingCourse) {
-        const formatName = (() => {
-          if (!course.format) return "";
-          if (typeof course.format === "string") return course.format;
-          // Handle case where format might be from JSON with different structure
-          return (course.format as any).name || "";
-        })();
-
-        const existingFormat = await prisma.gameFormat.findFirst({
-          where: { name: formatName },
-        });
-
+      const exists = await prisma.course.findFirst({ where: { name: course.name } });
+      if (!exists) {
+        const formatName =
+          typeof course.format === "string"
+            ? course.format
+            : (course.format as any)?.name;
+  
+        const format = await prisma.gameFormat.findFirst({ where: { name: formatName } });
+  
         const newCourse = await prisma.course.create({
           data: {
             name: course.name,
             description: course.description,
             learnifierId: course.learnifierId || "default-id",
-            // Instead of directly using "format", use proper connection syntax
-            ...(existingFormat ? { gameFormatId: existingFormat.id } : {}),
+            ...(format ? { gameFormatId: format.id } : {}),
           },
         });
-
+  
         savedCourses.push(newCourse);
       }
     }
-    res.status(200).json({message:{formats: responseData, courses: savedCourses}})
+  
+     res.status(200).json({
+      message: {
+        formats: responseData,
+        courses: savedCourses,
+      },
+    });
   }
 }
 
