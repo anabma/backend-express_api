@@ -2,6 +2,7 @@
 import { NextFunction, Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { SerializeUser } from "../types/models";
+import passport from "passport";
 
 export class AuthController {
   // 
@@ -40,15 +41,10 @@ export class AuthController {
   //  * Destroys the session associated with cookie sent
   //  GET /auth/logout
   async logout(req: Request, res: Response, next: NextFunction) {
-    req.logout(function (err) {
-    if (err) {
-    const logoutError = new Error("No one to logout");
-    return next(logoutError);
-    }
-    res.status(200).json({ message: "Logged out" });
-    return next();
-    });
-    return next();
+    res.clearCookie('academy')
+    req.session = null;
+    req.user = undefined;
+    res.status(200).json({ data: 'user cleared'})
   };
   //
   //  * Callback after succesfull google login
