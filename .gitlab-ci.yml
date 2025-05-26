@@ -29,6 +29,10 @@ build-job:
         - docker-compose.yml
         - .gitlab-ci.yml
         - ./api/index.ts
+        - prisma/schema.prisma
+        - prisma/migrations/**/*
+        - entrypoint.sh
+
 
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       changes:
@@ -40,6 +44,11 @@ build-job:
         - docker-compose.yml
         - .gitlab-ci.yml
         - ./api/index.ts
+        - prisma/schema.prisma
+        - prisma/migrations/**/*
+        - entrypoint.sh
+
+    
       
     
 
