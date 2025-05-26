@@ -73,7 +73,7 @@ export class InvitationController {
         subject: `Inbjudan från ${organization.name}`,
         text: "Use the code on our website to link to your fotball association",
         html: `<h2>Du have blivit inbjuden som tränare till ${organization.name}</h2></br></br>
-              <h3><a href=http://localhost:5173/my-account/${newInvite.code}>Acceptera inbjudan</a></h3>`
+              <h3><a href=${process.env.FRONTEND_URL || "http://localhost:5173"}/my-account/${newInvite.code}>Acceptera inbjudan</a></h3>`
       })
       
       res.status(200).json({ data: newInvite });
