@@ -103,14 +103,14 @@ if (process.env.FRONTEND_URL) {
 }
 
 const corsOptions = {
-  origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+  origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean | string) => void) => {
     if (!origin) {
       return callback(null, true);
     }
 
     const normalizedOrigin = origin.replace(/\/$/, "");
     if (normalizedOrigin === normalizedFrontendUrl) {
-      return callback(null, true);
+      return callback(null, origin);
     }
 
     return callback(new Error("Not allowed by CORS"));
