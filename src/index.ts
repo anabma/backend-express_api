@@ -32,6 +32,8 @@ import registerRoutes from "./routes/register.routes";
 // Middleware
 import noCacheMiddleware from "./middleware/noCache";
 
+
+
 // Ensure upload directories exist
 const uploadDirs = [
   "uploads",
@@ -53,6 +55,39 @@ uploadDirs.forEach((dir) => {
 // Express
 const app = express();
 app.use(express.json());
+
+
+
+let normalizedFrontendUrl: string;
+
+if (process.env.FRONTEND_URL) {
+  normalizedFrontendUrl = process.env.FRONTEND_URL.replace(/\/$/, "");
+} else {
+  normalizedFrontendUrl = "http://localhost:3000";
+}
+
+const corsOptions = {
+  origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+    if (!origin) {
+      return callback(null, true);
+    }
+
+    const normalizedOrigin = origin.replace(/\/$/, "");
+    if (normalizedOrigin === normalizedFrontendUrl) {
+      return callback(null, true);
+    }
+
+    return callback(new Error("Not allowed by CORS"));
+  },
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true,
+};
+
+
+// CORS
+console.log("CORS Options:", corsOptions);
+app.use(cors(corsOptions));
 
 // Cookies
 app.use(
@@ -90,39 +125,6 @@ app.use(function (request, response, next) {
 // Passport
 app.use(passport.initialize());
 app.use(passport.session());
-
-
-let normalizedFrontendUrl: string;
-
-if (process.env.FRONTEND_URL) {
-  normalizedFrontendUrl = process.env.FRONTEND_URL.replace(/\/$/, "");
-} else {
-  normalizedFrontendUrl = "http://localhost:3000";
-}
-
-const corsOptions = {
-  origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
-    if (!origin) {
-      // allow requests without origin (e.g., curl, Postman)
-      return callback(null, true);
-    }
-
-    const normalizedOrigin = origin.replace(/\/$/, "");
-    if (normalizedOrigin === normalizedFrontendUrl) {
-      return callback(null, true);
-    }
-
-    return callback(new Error("Not allowed by CORS"));
-  },
-  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-  credentials: true,
-};
-
-
-// CORS
-console.log("CORS Options:", corsOptions);
-app.use(cors(corsOptions));
 
 // Routes
 app.get("/", (req, res) => {
