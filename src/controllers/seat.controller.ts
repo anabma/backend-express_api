@@ -4,6 +4,10 @@ import { addUserToProject, removeUserFromProjects } from "../utils/projectUtils"
 import { IUser } from "../types/models";
 import { SeatResponse } from "../types/responses";
 import { Prisma } from "@prisma/client";
+import {
+  participationList,
+  removeUserFromProject,
+} from "../utils/projectUtils";
 import { enrichUser } from "../utils/userHelpers";
 
 // Functions:
@@ -20,7 +24,7 @@ export class SeatController {
     const { hasUser, userId, available } = req.query;
 
     try {
-      const seatWhere: Prisma.SeatWhereInput = {organizationId: orgId};
+      const seatWhere: any = { organizationId: orgId };
 
       if (available === "true") {
         seatWhere.userId = null;
@@ -32,7 +36,7 @@ export class SeatController {
         seatWhere.userId = null;
       }
 
-      if (typeof userId === "string") {
+      if (userId) {
         seatWhere.userId = userId;
       }
 
@@ -84,7 +88,13 @@ export class SeatController {
         data: enrichedSeats,
         meta: {
           total: enrichedSeats.length,
+        data: enrichedSeats,
+        meta: {
+          total: enrichedSeats.length,
           allSeats,
+          availableSeats: availableSeatsCount,
+          assignedSeats: usedSeats,
+        },
           availableSeats: availableSeatsCount,
           assignedSeats: usedSeats,
         },
@@ -159,6 +169,30 @@ export class SeatController {
 
             // Only attempt Learnifier API operations if the user has a learnifierId
             if (learnifierId) {
+              try {
+                const list = await participationList(learnifierId);
+                if (list && Array.isArray(list)) {
+                  // Process each project participation
+                  await Promise.all(
+                    list.map(async (v) => {
+                      try {
+                        await removeUserFromProject(v.id, v.projectId);
+                      } catch (projectError) {
+                        console.warn(
+                          `Failed to remove user from project ${v.projectId}, but continuing: `,
+                          projectError
+                        );
+                      }
+                    })
+                  );
+                }
+              } catch (apiError) {
+                // Log Learnifier API error but continue with seat removal
+                console.error(
+                  "Error with Learnifier API, continuing with seat removal:",
+                  apiError
+                );
+              }
               removeUserFromProjects(learnifierId)
             }
           }
