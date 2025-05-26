@@ -13,7 +13,6 @@ dist-ssr
 *.local
 .env
 uploads
-prisma/migrations
 
 # Editor directories and files
 .vscode/*
