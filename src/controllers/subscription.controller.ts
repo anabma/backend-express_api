@@ -21,9 +21,9 @@ export class SubscriptionController {
         include: { organization: true },
       });
 
-      res.status(200).json({ 
+      res.status(200).json({
         data: subscriptions,
-        meta: { total: subscriptions.length }
+        meta: { total: subscriptions.length },
       });
     } catch (error) {
       console.error(error);
@@ -51,7 +51,9 @@ export class SubscriptionController {
       res.status(200).json({ data: subscription });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "Failed to retrieve organization subscription" });
+      res
+        .status(500)
+        .json({ error: "Failed to retrieve organization subscription" });
     }
   }
 
@@ -65,116 +67,119 @@ export class SubscriptionController {
     try {
       const subscription = await prisma.subscription.findUnique({
         where: { organizationId: orgId },
-        select: { id: true },
+        select: { id: true, seatLimit: true },
       });
-      
+
       if (!subscription) {
         res.status(404).json({ error: "Subscription not found" });
         return;
       }
-      
+
       const updatePayload = {
         ...(paymentInfo !== undefined && { paymentInfo }),
-        ...(seatLimit !== undefined && { seatLimit }),
         ...(pricePlan !== undefined && { pricePlan }),
+        // Don't include seatLimit here as we'll handle it separately
       };
 
-      if (Object.keys(updatePayload).length === 0) {
+      if (Object.keys(updatePayload).length === 0 && seatLimit === undefined) {
         res.status(400).json({ error: "No fields provided for update" });
         return;
       }
 
-      const updatedSubscription = await updateData(
-        subscription.id,
-        updatePayload,
-        "subscription"
-      );
+      // First, update the subscription with non-seatLimit fields
+      let updatedSubscription;
+      if (Object.keys(updatePayload).length > 0) {
+        updatedSubscription = await updateData(
+          subscription.id,
+          updatePayload,
+          "subscription"
+        );
+      }
 
-      res.status(200).json({ data: updatedSubscription });
+      // Now handle seat limit changes if provided
+      if (seatLimit !== undefined) {
+        // Update the seat limit
+        updatedSubscription = await prisma.subscription.update({
+          where: { organizationId: orgId },
+          data: { seatLimit },
+        });
+
+        // Get all seats for the organization
+        const allSeats = await prisma.seat.findMany({
+          where: { organizationId: orgId },
+          orderBy: {
+            // Order by userId to prioritize keeping seats with users
+            userId: "desc",
+          },
+        });
+
+        const currentSeatCount = allSeats.length;
+
+        // Handle seat count changes
+        if (seatLimit < currentSeatCount) {
+          // Find seats without users first (userId is null)
+          const unusedSeats = allSeats.filter((seat) => seat.userId === null);
+          const usedSeats = allSeats.filter((seat) => seat.userId !== null);
+
+          if (usedSeats.length > seatLimit) {
+            // Too many seats with users - this is a problem
+            res.status(400).json({
+              error: `Cannot reduce seats below number of seats in use (${usedSeats.length})`,
+            });
+            return;
+          }
+
+          // Calculate how many unused seats to delete
+          const seatsToRemoveCount = currentSeatCount - seatLimit;
+          const seatsToRemove = unusedSeats.slice(0, seatsToRemoveCount);
+          const seatIdsToDelete = seatsToRemove.map((seat) => seat.id);
+
+          // Delete the unused seats
+          await prisma.seat.deleteMany({
+            where: { id: { in: seatIdsToDelete } },
+          });
+        } else if (seatLimit > currentSeatCount) {
+          // Add new seats
+          const newSeatsCount = seatLimit - currentSeatCount;
+          const newSeats = Array.from({ length: newSeatsCount }, () => ({
+            organizationId: orgId,
+          }));
+
+          await prisma.seat.createMany({
+            data: newSeats,
+          });
+        }
+      }
+
+      // Get the freshly updated subscription with all latest data
+      const finalSubscription = await prisma.subscription.findUnique({
+        where: { organizationId: orgId },
+        include: { organization: true },
+      });
+
+      // Get seat statistics
+      const [totalSeats, usedSeats] = await Promise.all([
+        prisma.seat.count({ where: { organizationId: orgId } }),
+        prisma.seat.count({
+          where: { organizationId: orgId, userId: { not: null } },
+        }),
+      ]);
+
+      // Return the updated subscription with seat stats
+      res.status(200).json({
+        data: {
+          ...finalSubscription,
+          seatStats: {
+            total: totalSeats,
+            used: usedSeats,
+            available: totalSeats - usedSeats,
+          },
+        },
+        message: "Subscription updated successfully",
+      });
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: "Failed to update subscription" });
-    }
-  }
-
-  // *
-  // * UPDATE SEAT LIMIT
-  // *
-  async updateSeatLimit(req: Request, res: Response) {
-    const { orgId } = req.params;
-    const { seatLimit } = req.body;
-
-    try {
-      // Find the subscription for the organization
-      const subscription = await prisma.subscription.findUnique({
-        where: { organizationId: orgId },
-      });
-
-      if (!subscription) {
-        res.status(404).json({ error: "Subscription not found" });
-        return;
-      }
-
-      // Update the seat limit
-      await prisma.subscription.update({
-        where: { organizationId: orgId },
-        data: { seatLimit },
-      });
-
-      // Get all seats for the organization
-      const allSeats = await prisma.seat.findMany({
-        where: { organizationId: orgId },
-      });
-
-      const currentSeatCount = allSeats.length;
-
-      // Handle seat count changes
-      if (seatLimit < currentSeatCount) {
-        // Remove excess seats
-        const excessSeats = allSeats.slice(seatLimit);
-        const seatIdsToDelete = excessSeats.map((seat) => seat.id);
-
-        const seatsToDelete = await prisma.seat.findMany({
-          where: { id: { in: seatIdsToDelete }}, include: {user:true} ,
-        });
-        
-        await prisma.seat.deleteMany({
-          where: { id: { in: seatIdsToDelete } },
-        });
-
-        seatsToDelete.map((seat) => {
-          if (seat.user && seat.user.learnifierId) {
-            const learnifierId = seat.user.learnifierId;
-            try {
-              removeUserFromProjects(learnifierId);
-            } catch (error) {
-              console.error(error);
-              res.status(500).json({ error: "Internal server error" });
-            }
-          }
-        });
-      } else if (seatLimit > currentSeatCount) {
-        // Add new seats
-        const newSeatsCount = seatLimit - currentSeatCount;
-        const newSeats = Array.from({ length: newSeatsCount }, () => ({
-          organizationId: orgId,
-        }));
-
-        await prisma.seat.createMany({
-          data: newSeats,
-        });
-      }
-      const newData = await prisma.subscription.findUnique({
-        where: { organizationId: orgId },
-      });
-
-      res.status(200).json({
-        data: newData,
-        message: "Seat limit updated successfully"
-      });
-    } catch (error) {
-      console.error(error);
-      res.status(500).json({ error: "Failed to update seat limit" });
     }
   }
 
@@ -206,9 +211,12 @@ export class SubscriptionController {
       });
 
       // Create seats based on seat limit
-      const seats = Array.from({ length: updatedSubscription.seatLimit }, () => ({
-        organizationId: orgId,
-      }));
+      const seats = Array.from(
+        { length: updatedSubscription.seatLimit },
+        () => ({
+          organizationId: orgId,
+        })
+      );
 
       await prisma.seat.createMany({
         data: seats,
@@ -216,7 +224,7 @@ export class SubscriptionController {
 
       res.status(200).json({
         data: updatedSubscription,
-        message: "Subscription activated and seats created"
+        message: "Subscription activated and seats created",
       });
     } catch (error) {
       console.error(error);
@@ -256,7 +264,7 @@ export class SubscriptionController {
 
       res.status(200).json({
         data: updatedSubscription,
-        message: "Subscription deactivated and all seats removed"
+        message: "Subscription deactivated and all seats removed",
       });
     } catch (error) {
       console.error(error);
