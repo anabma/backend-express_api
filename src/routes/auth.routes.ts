@@ -17,7 +17,7 @@ router.get(
 router.get(
   "/google/callback",
   passport.authenticate("google", {
-    failureRedirect: "http://localhost:5173/",
+    failureRedirect: `${process.env.FRONTEND_URL}`,
     failureMessage: true,
   }),
   authCheck,
