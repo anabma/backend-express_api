@@ -41,12 +41,12 @@ export class AuthController {
   //  GET /auth/logout
   async logout(req: Request, res: Response, next: NextFunction) {
     req.logout(function (err) {
-      if (err) {
-        return next(err), res.status(500).json({ message: "No one to logout" });
-      } else {
-        res.status(200).json({ message: "Logged out" });
-      }
-    })
+    if (err) {
+    const logoutError = new Error("No one to logout");
+    next(logoutError);
+    }
+    res.status(200).json({ message: "Logged out" });
+});
   };
   //
   //  * Callback after succesfull google login
