@@ -5,6 +5,7 @@ import { generateUsersForOrg, IOrganization } from "../utils/demoUtils";
 import { SerializeUser } from "../types/models";
 import { Course, GameFormat, Prisma } from "@prisma/client";
 import { loadFromJson } from "../utils/loadFileData";
+import { generateWelcomeMessage } from "../utils/welcomeMessages";
 
 //Endpoints purely meant to be used for generating data for demos
 
@@ -23,6 +24,8 @@ class DemoController {
         return;
       }
 
+      const welcomeMessage = generateWelcomeMessage(association);
+
       const org = await prisma.organization.create({
         data: {
           name: association,
@@ -31,7 +34,7 @@ class DemoController {
             create: {
               logo: "",
               colors: "",
-              introText: "Välkommen till vår förening",
+              introText: welcomeMessage,
             },
           },
           subscription: {
