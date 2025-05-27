@@ -65,10 +65,10 @@ build-utils:
   script:
     - echo "building utils..."
     - docker buildx build --cache-from=$CI_REGISTRY_IMAGE/utils:latest -t $CI_REGISTRY_IMAGE/utils:latest --push -f Dockerfile-utills .
-  # rules:
-  #   - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
-  #   - changes:
-  #       - Dockerfile-utills
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
+      - changes:
+          - Dockerfile-utills
         
     
   
