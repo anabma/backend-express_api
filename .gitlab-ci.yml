@@ -136,6 +136,8 @@ stop_review:
     name: review/$CI_COMMIT_REF_NAME
     action: stop
   rules: 
+    - if: '$CI_COMMIT_REF_NAME == "main"'
+    - when: never
     - if: $CI_MERGE_REQUEST_ID
     - when: manual 
     - when: never
