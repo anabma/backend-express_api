@@ -7,7 +7,7 @@ const router = Router();
 
 // Document routes
 router.post("/", checkSuperAdmin, documentUpload, documentController.create);
-router.get("/", checkSuperAdmin, documentController.getAll);
+router.get("/", documentController.getAll);
 router.put("/:docId",checkSuperAdmin, documentUpload, documentController.update);
 router.delete("/:docId", checkSuperAdmin, documentController.delete);
 
