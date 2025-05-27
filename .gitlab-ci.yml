@@ -128,7 +128,7 @@ deploy:
       fi
 
       
-#remove stack
+
 stop_review:
   stage: teardown
   image: $CI_REGISTRY_IMAGE/utils:latest
@@ -136,11 +136,8 @@ stop_review:
     name: review/$CI_COMMIT_REF_NAME
     action: stop
   rules: 
-    - if: '$CI_COMMIT_REF_NAME == "main"'
-    - when: never  
     - if: $CI_MERGE_REQUEST_ID
     - when: manual 
-    - when: never
   script:
     - |
       set -e
