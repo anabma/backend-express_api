@@ -3,7 +3,7 @@ model Team {
   year           Int
   gender         String
   organizationId String
-  organization   Organization @relation("TeamToOrganization", fields: [organizationId], references: [id])
+  organization   Organization @relation("TeamToOrganization", fields: [organizationId], references: [id], onDelete: Cascade)
   coaches        User[]       @relation("TeamCoach")
   gameFormat   GameFormat? @relation(fields: [gameFormatId], references: [id])
   gameFormatId String?
