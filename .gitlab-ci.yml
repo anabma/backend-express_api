@@ -1,8 +1,3 @@
-stages:
-  - build
-  - deploy
-  - teardown
-
 build-job:
   image: docker:20
   stage: build
@@ -11,13 +6,20 @@ build-job:
 
   before_script: 
     - docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
+
   script: 
-    - if [[ $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH ]]; then DOCKER_TAG=latest; else DOCKER_TAG=$CI_COMMIT_REF_NAME; fi
-    - echo "Building $CI_REGISTRY_IMAGE"
-    - echo "DOCKER_TAG':' $DOCKER_TAG"
-    - docker buildx build --cache-from=$CI_REGISTRY_IMAGE:$DOCKER_TAG -t $CI_REGISTRY_IMAGE:$DOCKER_TAG --push .
+    - |
+      if [[ "$CI_COMMIT_REF_NAME" == "$CI_DEFAULT_BRANCH" ]]; then
+        DOCKER_TAG=latest
+      else
+        DOCKER_TAG=$CI_COMMIT_REF_NAME
+      fi
+      echo "Building $CI_REGISTRY_IMAGE"
+      echo "DOCKER_TAG: $DOCKER_TAG"
+      docker buildx build --cache-from=$CI_REGISTRY_IMAGE:$DOCKER_TAG -t $CI_REGISTRY_IMAGE:$DOCKER_TAG --push .
+
   rules:
-    - if: $CI_MERGE_REQUEST_ID
+    - if: '$CI_MERGE_REQUEST_ID'
     - changes:
         - Dockerfile
         - package.json
@@ -26,10 +28,12 @@ build-job:
         - src/**/*.ts
         - docker-compose.yml
         - .gitlab-ci.yml
-        - ./api/index.ts
+        - api/index.ts
         - prisma/schema.prisma
         - prisma/migrations/**/*
-        
+        - entrypoint.sh
+
+
 
         - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
         - changes:
