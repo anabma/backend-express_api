@@ -32,20 +32,20 @@ build-job:
         - entrypoint.sh
 
 
-  #   - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-  #     changes:
-  #       - Dockerfile
-  #       - package.json
-  #       - package-lock.json
-  #       - tsconfig.json
-  #       - src/**/*.ts
-  #       - docker-compose.yml
-  #       - .gitlab-ci.yml
-  #       - ./api/index.ts
-  #       - prisma/schema.prisma
-  #       - prisma/migrations/**/*
-  #       - entrypoint.sh
-  #     when: always
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+      changes:
+        - Dockerfile
+        - package.json
+        - package-lock.json
+        - tsconfig.json
+        - src/**/*.ts
+        - docker-compose.yml
+        - .gitlab-ci.yml
+        - ./api/index.ts
+        - prisma/schema.prisma
+        - prisma/migrations/**/*
+        - entrypoint.sh
+      
       
 
     
