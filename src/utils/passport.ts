@@ -30,7 +30,7 @@ if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
         {
         clientID: ID,
         clientSecret: SECRET,
-        callbackURL: "https://the-players-academy-group-7-main.cc25.chasacademy.dev/auth/google/callback",
+        callbackURL: `${process.env.BACKEND_URL}/auth/google/callback`,
         },
         async (_accessToken, _refreshToken, profile: Profile, done) => {
         // callback after google login is completed

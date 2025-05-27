@@ -18,6 +18,7 @@ services:
       - SESSION_KEY=${SESSION_KEY}
       - SECRET_SESSION_KEY=${SECRET_SESSION_KEY}
       - FRONTEND_URL=${FRONTEND_URL}
+      - BACKEND_URL=${BACKEND_URL}
 
     depends_on:
       - group7

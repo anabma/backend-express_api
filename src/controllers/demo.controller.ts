@@ -1,4 +1,3 @@
-//Endpoints purely meant to be used for generating data for demos
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
@@ -7,10 +6,16 @@ import { SerializeUser } from "../types/models";
 import { Course, GameFormat, Prisma } from "@prisma/client";
 import { loadFromJson } from "../utils/loadFileData";
 
+//Endpoints purely meant to be used for generating data for demos
+
 class DemoController {
   async createOrganization(req: Request, res: Response) {
     const { association, seats } = req.body;
     const { id } = req.user as SerializeUser;
+
+    if(!id) {
+      res.status(404).json({error:"User id not found"})
+    }
 
     try {
       if (!association) {
@@ -43,7 +48,7 @@ class DemoController {
         },
       });
 
-      await prisma.user.update({
+      const user = await prisma.user.update({
         where: { id: id },
         data: {
           organizationId: org.id,
@@ -51,7 +56,7 @@ class DemoController {
         },
       });
 
-      await generateUsersForOrg(org as IOrganization);
+      await generateUsersForOrg(org as IOrganization, user);
       res.status(201).json({ data: org });
     } catch (error) {
       if (error instanceof PrismaClientKnownRequestError) {
@@ -66,6 +71,8 @@ class DemoController {
       }
     }
   }
+
+  //Meant to inject data into the DB as we don't have access to the DB environment 
   async createCourseData(req: Request, res: Response) {
     const DATA_LOCATION = "prisma/seed_data";
   
