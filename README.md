@@ -1,52 +1,89 @@
-**[Backend deployment ](https://the-players-academy-group-7-main.cc25.chasacademy.dev)**
+## Deploy: https://chas-challenge-2025group-7frontend-vite-main.cc25.chasacademy.dev/
 
-**WORKFLOW FOR THE PLAYERS ACADEMY**
-____
+# The Players Academy
 
-* **Only Merge Requests (MRs) are allowed to modify the main branch. Keep it clean and organized.**
+Idag saknar många idrottsföreningar ett modernt och lättillgängligt verktyg för att administrera lag, tränare och utbildningar. Mycket sköts fortfarande via mejl, Excel-filer eller manuella listor — vilket gör det svårt att hålla ordning och följa upp vilka utbildningar som genomförts.
 
-* Always delete the feature branch after merging and squash your commits to keep the history clean.
+Därför har vi tagit fram en modern webbapplikation för att effektivisera och digitalisera hanteringen av sportlag, tränare och kurser. Med **Players Academy** kan föreningar enkelt registrera sig, administrera och tilldela kurser till sina lag och tränare. Utbildningarna som tränarna inom föreningen tar del av tillhandahålls med hjälp av **Learnifier**.
 
-**Steps:**
-- **Clone the repository:**
+## 📁 Projektstruktur
 
-`git clone https://git.chasacademy.dev/chas-challenge-2025/group-7/backend/express_api`
+Projektet består av två huvudsakliga delar:
 
-- **Create a new feature branch:**
+### 📦 Frontend (`/vite`)
 
-`git checkout -b new-feature`
-****
- -  Develop and test locally on your feature branch.
+- React-baserad single-page-applikation
+- Byggd med **Vite** för snabb utveckling och optimerade byggen
+- Använder **TypeScript** för typkontroll
+- Styling med **Tailwind CSS** och **HeroUI-komponenter**
+- State management med **Zustand**
+- Formulärhantering med **React Hook Form** och validering via **Zod**
 
- - **Run tests or start the app locally to ensure everything is working:**
+### 🔌 Backend (`/express_api`)
 
-```
-npm install
-npm run dev 
-```
+- **Express.js** REST API
+- **TypeScript** för typkontroll
+- **Prisma ORM** för databashantering
+- **PostgreSQL-databas**
+- **Google OAuth** för inloggning
+- Autentisering med **Passport.js**
+- Integrering med externt API från **Learnifier**
 
-****
+## 🚀 Huvudfunktioner och Navigering
 
-- **Push your branch and create a Merge Request (MR):**
+**Vårt användargränssnitt är uppdelat i tre olika vyer beroende på vilken roll som är inloggad.**
 
-`git push origin new-feature`
+Som **användare (_User_)** i vår applikation loggar man enkelt in via **OAuth** och får direkt tillgång till sina kurser. Från spelarpanelen kan användaren:
 
- - Once pushed, go to GitLab and create a Merge Request from your feature branch to main.
+- Se vilka kurser som tilldelats.
+- Följa sina framsteg i varje kurs.
+- Klicka sig vidare till **Learnifier** för att genomföra utbildningen.
+- Se vilken förening man tillhör.
+- Hantera sina profilinställningar och personliga uppgifter.
 
-- Start the pipeline automatically when the MR is created. You don’t need to trigger it manually.
+Det skapar en tydlig, anpassad upplevelse där varje användare snabbt hittar relevant information och funktionalitet baserat på sin roll.
 
-- Draft the MR until your feature is complete. In the GitLab MR settings:
+**För föreningsadministratörer (_Admin_) erbjuder applikationen ett komplett och överskådligt verktyg för lag- och kursadministration.**
 
-*_Mark it as "Draft" to indicate it’s still in progress._*
-- **Select "SQUASH COMMITS" and "DELETE SOURCE BRANCH" to maintain a clean commit history.**
-****
-- **After pushing your changes, switch back to main and pull the latest changes:**
+I adminpanelen kan föreningen:
 
-`git checkout main`
+- Skapa och administrera lag inom föreningen.
+- Tilldela tränare till respektive lag.
+- Följa lagens statistik och utveckling över tid.
+- Koppla kurser och träningsprogram till varje lag.
+- Planera, strukturera och följa upp både lagens träning och tränarnas utbildningar.
 
-`git pull origin main`
+Det här gör det enkelt för föreningar att hålla koll på organisationen, utbildningsnivåer och säkerställa att alla lag och tränare får rätt förutsättningar för utveckling.
 
+**För vår beställare har vi skapat en särskild roll, (_Superadmin_)**, som har en övergripande behörighet och full kontroll över applikationens innehåll och användare.
 
-_If everything works as expected, change the MR status from **"Draft"** to **"Ready"** and merge it into main._
-****
-* _Note: Always ask Kia or Anab for assistance if you run into issues._
+Superadmin har tillgång till i stort sett allt som en föreningsadmin kan göra, men utöver det även möjligheten att:
+
+- Skapa och administrera kurser.
+- Hantera allt innehåll och texter på samtliga sidor.
+- Se statistik över antal registrerade föreningar och användare.
+- Följa statistik för enskilda föreningar.
+- Hålla koll på antalet tillgängliga kursplatser.
+- Ta emot och hantera feedback från användare via en inkorgsvy.
+
+Det här ger beställaren ett smidigt och kraftfullt verktyg för att administrera hela plattformen och säkerställa att både innehåll och användarupplevelse håller hög kvalitet.
+
+## 🛠️ **Vidareutveckling**
+
+Projektet är i dagsläget en fungerande och stabil grundversion, men det finns flera områden som kan vidareutvecklas för att skapa en ännu mer komplett och skalbar applikation.
+
+På **frontend-sidan** finns möjligheter att förfina detaljer och användarflöden för en ännu bättre användarupplevelse. Exempelvis skulle tydligare felhantering i formulär, visuella feedback-komponenter och förbättrad responsivitet i vissa vyer ge ett mer professionellt helhetsintryck.
+
+På **backend-sidan** finns utrymme att optimera och säkra API:erna ytterligare, implementera enhetliga valideringar samt lägga till fler automatiserade tester för att förebygga oväntade fel och förbättra driftstabiliteten. Vi ser även potential i att utveckla funktioner för statistikvisualisering, användarnotifikationer och stöd för fler typer av utbildningsmaterial via externa API:er.
+
+Utöver detta skulle projektet vinna på en fullständig teknisk genomgång för att säkerställa stabilitet, prestanda och långsiktig skalbarhet inför eventuell produktion.
+
+**Funktioner vi planerade men inte hann implementera:**
+
+- Möjlighet för **Superadmin** att se statistik över inkomst och redigera information för specifika föreningar.
+- Utökad information för **Admin-användare** gällande abonnemang och fakturor.
+- Integration av **Stripe** som betalningslösning för hantering av abonnemang och betalningar.
+
+Dessa delar finns med i vår roadmap för framtida vidareutveckling och skulle tillsammans bidra till en ännu mer komplett och användarvänlig plattform.
+
+## Deploy: https://chas-challenge-2025group-7frontend-vite-main.cc25.chasacademy.dev/
