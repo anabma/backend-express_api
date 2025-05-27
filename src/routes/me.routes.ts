@@ -5,6 +5,6 @@ import { authCheck } from "../middleware/auth";
 const router = express.Router();
 
 router.get("/", authCheck, getMe);
-router.put("/", updateMe);
+router.put("/", authCheck, updateMe);
 
 export default router;
