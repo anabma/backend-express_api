@@ -20,8 +20,8 @@ interface props {
 export const addUserToProject = async ({ user, team }: props) => {
   try {
     if (user && team) {
-      team.courses.map(async (course) => {
-        await (
+      await Promise.all(
+        team.courses.map(async (course) => {
           await fetch(
             `${endpointURL}/orgunits/${ORGANIZATION_ID}/projects/${course.learnifierId}/createParticipant`,
             {
@@ -31,13 +31,13 @@ export const addUserToProject = async ({ user, team }: props) => {
                 Authorization: `Basic ${auth}`,
               },
               body: JSON.stringify({
-                email: `${user.email}`,
+                email: user.email,
                 activate: true,
               }),
             }
-          )
-        ).json();
-      });
+          );
+        })
+      );
     }
   } catch (error) {
     console.error(error);
