@@ -41,18 +41,6 @@
       }
     ]
   },
-  "spelarutbildningsplan": {
-    "id": "Spelarutbildningsplan",
-    "url": "/spelarutbildningsplan",
-    "isIterable": false,
-    "sections": [
-      {
-        "id": "main",
-        "title": "Vår Spelarutbildningsplan",
-        "text": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Iure quisquam cumque sint ut aspernatur vel eos qui, eveniet explicabo facilis magnam perspiciatis libero expedita, animi aliquid optio, cupiditate sequi quae."
-      }
-    ]
-  },
   "faq": {
     "id": "FAQ",
     "isIterable": true,
