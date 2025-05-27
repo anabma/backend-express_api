@@ -31,6 +31,7 @@ build-job:
         - prisma/schema.prisma
         - prisma/migrations/**/*
         - entrypoint.sh
+      when: always
       
 
 
