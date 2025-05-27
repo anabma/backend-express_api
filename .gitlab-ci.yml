@@ -17,20 +17,21 @@ build-job:
     - echo "DOCKER_TAG':' $DOCKER_TAG"
     - docker buildx build --cache-from=$CI_REGISTRY_IMAGE:$DOCKER_TAG -t $CI_REGISTRY_IMAGE:$DOCKER_TAG --push .
     - echo "Building $CI_REGISTRY_IMAGE:$DOCKER_TAG"
-  # rules:
-  #   - if: $CI_MERGE_REQUEST_ID
-  #     changes:
-  #       - Dockerfile
-  #       - package.json
-  #       - package-lock.json
-  #       - tsconfig.json
-  #       - src/**/*.ts
-  #       - docker-compose.yml
-  #       - .gitlab-ci.yml
-  #       - ./api/index.ts
-  #       - prisma/schema.prisma
-  #       - prisma/migrations/**/*
-  #       - entrypoint.sh
+  rules:
+    - if: $CI_MERGE_REQUEST_ID
+      changes:
+        - Dockerfile
+        - package.json
+        - package-lock.json
+        - tsconfig.json
+        - src/**/*.ts
+        - docker-compose.yml
+        - .gitlab-ci.yml
+        - ./api/index.ts
+        - prisma/schema.prisma
+        - prisma/migrations/**/*
+        - entrypoint.sh
+      
 
 
   #   - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
