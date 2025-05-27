@@ -7,22 +7,49 @@
       {
         "id": "hero",
         "title": "The Players Academy",
-        "text": "Nulla aute tempor ea dolor esse duis non culpa aute deserunt. Ipsum ad eu occaecat minim mollit. Nisi fugiat dolor nostrud ullamco laboris laboris incididunt ipsum eiusmod veniam consequat. Reprehenderit Lorem officia officia aliqua eu aliquip commodo minim aliqua fugiat."
+        "text": "Strukturerad spelarutveckling för föreningar med ambition"
       },
       {
         "id": "featureCard1",
-        "title": "Enkelt",
+        "title": "STRUKTURERADE TRÄNINGSPROGRAM",
         "text": "Sit veniam culpa officia nulla."
       },
       {
         "id": "featureCard2",
-        "title": "Inspirerande",
+        "title": "TYDLIGA STEG",
         "text": "Dolore aute occaecat aliquip aliquip mollit adipisicing sint ullamco dolor Lorem."
       },
       {
         "id": "featureCard3",
-        "title": "Vetenskapligt",
+        "title": "INDIVIDUELLA UTVECKLINGSMÅL",
         "text": "Id sint ut nulla laborum duis Lorem laboris aliquip."
+      },
+      {
+        "id": "featureCard4",
+        "title": "Enkel utvecklingsväg",
+        "text": "En tydlig väg för spelare att utvecklas genom strukturerade träningsprogram och individuella mål."
+      },
+      {
+        "id": "featureCard5",
+        "title": "Inspirerande utmaningar",
+        "text": "Vi erbjuder spelarna utmanande och roliga träningsmoment som främjar kontinuerlig utveckling."
+      },
+      {
+        "id": "featureCard6",
+        "title": "Vetenskaplig grund",
+        "text": "Genom SvFF:s och UEFA:s metoder säkerställer vi långsiktig och rätt utveckling för både spelare och tränare."
+      }
+    ]
+  },
+  "spelarutbildningsplan": {
+    "id": "Spelarutbildningsplan",
+    "url": "/spelarutbildningsplan",
+    "isIterable": false,
+    "sections": [
+      {
+        "id": "main",
+        "title": "Vår Spelarutbildningsplan",
+        "text": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Iure quisquam cumque sint ut aspernatur vel eos qui, eveniet explicabo facilis magnam perspiciatis libero expedita, animi aliquid optio, cupiditate sequi quae."
       }
     ]
   },
