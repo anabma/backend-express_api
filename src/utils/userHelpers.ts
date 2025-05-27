@@ -129,8 +129,12 @@ export async function enrichUserWithCourses(user: IUser) {
       }
     }
   }
+
   // Add the courses array to the enriched user
-  if(user.learnifierId) enrichedUser.courses = await addCourseActivityData(user.learnifierId, courses)
-  else user.courses = courses;
+  if (user.learnifierId) {
+    enrichedUser.courses = await addCourseActivityData(user.learnifierId, courses);
+  } else {
+    enrichedUser.courses = courses;
+  }
   return enrichedUser;
 }

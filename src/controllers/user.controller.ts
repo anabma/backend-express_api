@@ -14,6 +14,8 @@ import { UserWithIncludes } from "../types/responses";
 // CREATE WITH INVITE CODE
 // GET ALL
 // GET BY ID
+// GET USER DATA
+// GET BY COURSE
 // UPDATE
 // DELETE
 
@@ -37,7 +39,7 @@ export class UserController {
       });
       res.status(201).json({ data: user });
     } catch (error) {
-      console.error(error)
+      console.error(error);
       res.status(500).json({ error: "Failed to create user" });
     }
   }
@@ -47,7 +49,7 @@ export class UserController {
   //*
   async updateWithInviteCode(req: Request, res: Response) {
     const { inviteCode } = req.params;
-    const { email} = req.user as SerializeUser;
+    const { email } = req.user as SerializeUser;
     try {
       const userData: InvitationCode | null =
         await prisma.invitationCode.findFirst({ where: { code: inviteCode } });
@@ -56,9 +58,10 @@ export class UserController {
         res.status(404).json({ error: "Invite code not found" });
         return;
       }
-      if (email !== userData.email) res.status(500).json({errro: 'email does not match'})
+      if (email !== userData.email)
+        res.status(500).json({ error: "email does not match" });
       const user = await prisma.user.update({
-        where: {email: userData.email},
+        where: { email: userData.email },
         data: {
           organizationId: userData.organizationId,
         },
@@ -78,8 +81,7 @@ export class UserController {
   // * GET ALL
   // *
   async getAll(req: Request, res: Response) {
-
-    const { role:userRole } = req.user as SerializeUser;
+    const { role: userRole } = req.user as SerializeUser;
 
     try {
       const { role, organizationId, courseId } = req.query;
@@ -92,12 +94,11 @@ export class UserController {
       if (organizationId) filter.organizationId = organizationId as string;
       if (!organizationId && userRole !== "SUPERADMIN") {
         res.status(404).json({ error: "No organization id provided" });
-        return
+        return;
       }
 
-
       const usersWithCourse: UserWithIncludes[] = [];
-          if (courseId) {
+      if (courseId) {
         const directlyAssigned = await prisma.user.findMany({
           where: {
             ...filter,
@@ -177,13 +178,12 @@ export class UserController {
       });
 
       const finalUsers = courseId
-      ? enrichedUsers.filter(user => 
-          user.courses && 
-          user.courses.some((course: Course) => course.id === courseId)
-        )
-      : enrichedUsers;
-
-      
+        ? enrichedUsers.filter(
+            (user) =>
+              user.courses &&
+              user.courses.some((course: Course) => course.id === courseId)
+          )
+        : enrichedUsers;
 
       res.status(200).json({
         data: finalUsers,
@@ -245,16 +245,15 @@ export class UserController {
     }
   }
 
-    // *
+  // *
   // * GET USER DATA
   // *
   async getUserData(req: Request, res: Response) {
     const user = req.user as SerializeUser;
 
     try {
-
       const userData = await prisma.user.findUnique({
-        where: { id: user.id},
+        where: { id: user.id },
         select: {
           id: true,
           firstName: true,
@@ -272,7 +271,7 @@ export class UserController {
           assignedCourses: true,
           teams: { include: { courses: true } },
           ownedOrganization: true,
-          learnifierId: true
+          learnifierId: true,
         },
       });
 
@@ -280,40 +279,115 @@ export class UserController {
         res.status(404).json({ error: "User not found" });
         return;
       }
-      if(!userData?.learnifierId) {
-        res.status(500).json({error: "Can't find learnifier ID"})
+      if (!userData?.learnifierId) {
+        res.status(500).json({ error: "Can't find learnifier ID" });
         return;
       }
-        
-    const courseLoginLinks = await getCourseData(userData.learnifierId)
 
-    const teamCourses = userData.teams.flatMap(team => team.courses || []);
-    const allCourses = [...userData.assignedCourses, ...teamCourses];
-    const uniqueCourses = Array.from(
-      new Map(allCourses.map(course => [course.id, course])).values()
-    );
+      const courseLoginLinks = await getCourseData(userData.learnifierId);
 
-    const loginLinkMap = new Map(courseLoginLinks.map(({ projectName, ...rest }) => [projectName, rest]));
+      const teamCourses = userData.teams.flatMap((team) => team.courses || []);
+      const allCourses = [...userData.assignedCourses, ...teamCourses];
+      const uniqueCourses = Array.from(
+        new Map(allCourses.map((course) => [course.id, course])).values()
+      );
 
-    const coursesWithLinks = uniqueCourses.map(course => {
-      const match = loginLinkMap.get(course.name);
-      return {
-        ...course,
-        ...(match || {})
-      };
-    });
+      const loginLinkMap = new Map(
+        courseLoginLinks.map(({ projectName, ...rest }) => [projectName, rest])
+      );
 
-      res.status(200).json({ data: {
-        ...addFullNameToUser(userData),
-        courses: coursesWithLinks,
-      } });
+      const coursesWithLinks = uniqueCourses.map((course) => {
+        const match = loginLinkMap.get(course.name);
+        return {
+          ...course,
+          ...(match || {}),
+        };
+      });
 
+      res.status(200).json({
+        data: {
+          ...addFullNameToUser(userData),
+          courses: coursesWithLinks,
+        },
+      });
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: "Failed to retrieve user" });
     }
   }
 
+  async getByCourse(req: Request, res: Response) {
+    const { courseId } = req.params;
+    const { organizationId } = req.query;
+
+    try {
+      // Get users directly assigned to the course
+      const directlyAssignedUsers = await prisma.user.findMany({
+        where: {
+          assignedCourses: {
+            some: {
+              id: courseId,
+            },
+          },
+          ...(organizationId && { organizationId: organizationId as string }),
+        },
+        include: {
+          teams: { include: { courses: true } },
+          seat: true,
+          assignedCourses: true,
+        },
+      });
+
+      // Get users assigned via teams
+      const teamAssignedUsers = await prisma.user.findMany({
+        where: {
+          teams: {
+            some: {
+              courses: {
+                some: {
+                  id: courseId,
+                },
+              },
+            },
+          },
+          ...(organizationId && { organizationId: organizationId as string }),
+        },
+        include: {
+          teams: { include: { courses: true } },
+          seat: true,
+          assignedCourses: true,
+        },
+      });
+
+      // Combine and remove duplicate users
+      const usersMap = new Map();
+
+      [...directlyAssignedUsers, ...teamAssignedUsers].forEach((user) => {
+        if (!usersMap.has(user.id)) {
+          usersMap.set(user.id, user);
+        }
+      });
+
+      const users = Array.from(usersMap.values());
+
+      const enrichedUsers = await enrichUsers(users, {
+        includeCourses: true,
+        includeFullName: true,
+      });
+
+      res.status(200).json({
+        data: enrichedUsers,
+        meta: {
+          total: enrichedUsers.length,
+          courseId,
+          organizationId,
+        },
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Failed to retrieve coaches for course" });
+    }
+  }
 
   // *
   // * UPDATE
@@ -323,7 +397,7 @@ export class UserController {
     const { firstName, lastName, password, profileImage, role } = req.body;
     user.role = role;
     try {
-      if (!user.id) return
+      if (!user.id) return;
       const updatedUser = await updateData(
         user.id,
         {
@@ -337,7 +411,7 @@ export class UserController {
       );
 
       res.status(200).json({ data: updatedUser });
-    } catch  {
+    } catch {
       res.status(500).json({ error: "Failed to update user" });
     }
   }
@@ -352,7 +426,7 @@ export class UserController {
       await prisma.user.delete({ where: { id: userId } });
       res.status(200).json({ message: "User deleted successfully." });
     } catch (error) {
-      console.error(error)
+      console.error(error);
       res.status(500).json({ error: "Failed to delete user" });
     }
   }
