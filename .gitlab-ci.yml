@@ -35,18 +35,18 @@ build-job:
 
 
 
-        - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-        - changes:
-          - Dockerfile
-          - package.json
-          - package-lock.json
-          - tsconfig.json
-          - src/**/*.ts
-          - docker-compose.yml
-          - .gitlab-ci.yml
-          - ./api/index.ts
-          - prisma/schema.prisma
-          - prisma/migrations/**/*
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+    - changes:
+        - Dockerfile
+        - package.json
+        - package-lock.json
+        - tsconfig.json
+        - src/**/*.ts
+        - docker-compose.yml
+        - .gitlab-ci.yml
+        - ./api/index.ts
+        - prisma/schema.prisma
+        - prisma/migrations/**/*
         
       
       
