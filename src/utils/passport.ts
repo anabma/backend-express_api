@@ -35,8 +35,8 @@ if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
         async (_accessToken, _refreshToken, profile: Profile, done) => {
         // callback after google login is completed
         console.log("starting");
-        const firstName = profile.given_name;
-        const lastName = profile.family_name;
+        const firstName = profile.given_name ? profile.given_name : 'John';
+        const lastName = profile.family_name ? profile.family_name : 'Doe';
         const email = profile.email;
 
         try {
