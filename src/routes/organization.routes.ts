@@ -12,7 +12,7 @@ router.post("/", organizationController.create);
 router.get("/", checkSuperAdmin,organizationController.getAll);
 router.get("/:orgId", checkOrgOwner, organizationController.getById);
 router.put("/:orgId", checkOrgOwner, organizationController.update);
-router.delete("/:orgId", checkOrgOwner, organizationController.delete);
+router.delete("/:orgId", organizationController.delete);
 
 // User routes
 router.get("/:orgId/users", checkOrgOwner, organizationUserController.getAll);

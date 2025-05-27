@@ -91,6 +91,13 @@ export const generateUsersForOrg = async (organization: IOrganization, admin: IU
     }
   }
 
+  await prisma.seat.create({
+    data: {
+      organizationId: organization.id,
+      userId: admin.id,
+    },
+  });
+
   // Create remaining empty seats up to the seat limit
   const totalSeats = await prisma.seat.count({
     where: { organizationId: organization.id },
@@ -108,6 +115,9 @@ export const generateUsersForOrg = async (organization: IOrganization, admin: IU
       });
     }
   }
+
+
+
   // Get all coaches for the organization
   const availableCoaches = await prisma.user.findMany({
     where: {
