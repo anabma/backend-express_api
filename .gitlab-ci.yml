@@ -18,7 +18,7 @@ build-job:
     - docker buildx build --cache-from=$CI_REGISTRY_IMAGE:$DOCKER_TAG -t $CI_REGISTRY_IMAGE:$DOCKER_TAG --push .
   rules:
     - if: $CI_MERGE_REQUEST_ID
-      changes:
+    - changes:
         - Dockerfile
         - package.json
         - package-lock.json
@@ -31,8 +31,8 @@ build-job:
         - prisma/migrations/**/*
         
 
-        - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
-          changes:
+        - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+        - changes:
           - Dockerfile
           - package.json
           - package-lock.json
