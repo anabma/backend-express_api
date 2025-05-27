@@ -59,7 +59,7 @@ export class UserController {
         return;
       }
       if (email !== userData.email)
-        res.status(500).json({ errro: "email does not match" });
+        res.status(500).json({ error: "email does not match" });
       const user = await prisma.user.update({
         where: { email: userData.email },
         data: {
