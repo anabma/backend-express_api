@@ -12,9 +12,9 @@ router.post("/", organizationController.create);
 router.get("/", checkSuperAdmin,organizationController.getAll);
 router.get("/:orgId", checkOrgOwner, organizationController.getById);
 router.put("/:orgId", checkOrgOwner, organizationController.update);
-// router.delete("/:orgId", checkOrgOwner, organizationController.delete);
+router.delete("/:orgId", checkSuperAdmin, organizationController.delete);
 //Temporarly removed auth check as there is no frontend feature to delete organizations and we dont have local access to the DB
-router.delete("/:orgId", organizationController.delete);
+//router.delete("/:orgId", organizationController.delete);
 
 // User routes
 router.get("/:orgId/users", checkOrgOwner, organizationUserController.getAll);
