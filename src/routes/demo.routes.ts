@@ -7,6 +7,7 @@ const router = Router();
 
 
 router.post("/", demoController.createOrganization);
+router.post("/generateCourseData", demoController.createCourseData)
 
 
 export default router;

@@ -25,3 +25,5 @@ uploads
 *.sln
 *.sw?
 .env
+prisma/migrations
+migrations
