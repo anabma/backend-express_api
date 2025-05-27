@@ -4,6 +4,8 @@ import { loadFromTxt } from "./loadFileData";
 import { Course, User } from "@prisma/client";
 import { getRandomArrayItems } from "./arrayHelpers";
 import { getGameFormatByBirthYear } from "./calculateTeamFormat";
+import { addUserToProject } from "./projectUtils";
+import { IUser } from "../types/models";
 
 
 export interface IOrganization {
@@ -13,9 +15,10 @@ export interface IOrganization {
   };
 }
 
-export const generateUsersForOrg = async (organization: IOrganization) => {
+export const generateUsersForOrg = async (organization: IOrganization, admin: IUser) => {
   let occupiedSeats = 0;
   const randomUserAmount = 30;
+  
 
   const courses = await prisma.course.findMany({});
 
@@ -29,10 +32,9 @@ export const generateUsersForOrg = async (organization: IOrganization) => {
       },
     });
   }
-  for (let i = 0; i < randomUserAmount; i++) {
-    // Generate random user data
+  const userPromises = Array.from({ length: randomUserAmount }).map(async () => {
     const regularUserData = generateUserData();
-
+  
     const regularUser = await prisma.user.upsert({
       where: {
         email: regularUserData.email,
@@ -46,47 +48,43 @@ export const generateUsersForOrg = async (organization: IOrganization) => {
         organizationId: organization.id,
       },
     });
-
-    // const request = await fetch(`${endpointURL}/users`, {
-    //   method: 'POST',
-    //   headers: {
-    //       "Content-type" : "application/json",
-    //       'Authorization' : `Basic ${auth}`,
-    //   },
-    //   body: JSON.stringify({
-    //       externalId: regularUser.id,
-    //       firstName: regularUser.firstName,
-    //       lastName: regularUser.lastName,
-    //       primaryEmail: regularUser.email
-    //   })
-    // })
-    // const response = await request.json();
-
-    // await prisma.user.update({
-    //   where: {id: regularUser.id},
-    //   data: {learnifierId: response.userId},
-    // });
-
+  
     // Randomize whether this user gets a seat
-    // Higher probability (70%) of getting a seat if there are plenty available
-    // Lower probability (30%) if we're getting close to the limit
-    const seatFillRatio = occupiedSeats / organization.subscription!.seatLimit;
-    const seatProbability = seatFillRatio < 0.7 ? 0.7 : 0.3;
-
-    // Assign user to a seat if there are seats available
+    const seatProbability = 0.7
+  
     const existingSeat = await prisma.seat.findUnique({
       where: { userId: regularUser.id },
     });
-
+  
+    // Update occupiedSeats in a thread-safe way
     if (
       !existingSeat &&
-      occupiedSeats < organization.subscription!.seatLimit &&
       Math.random() < seatProbability
+    ) {
+      return {
+        userId: regularUser.id,
+        shouldAssignSeat: true,
+      };
+    }
+  
+    return {
+      userId: regularUser.id,
+      shouldAssignSeat: false,
+    };
+  });
+  
+  const userResults = await Promise.all(userPromises);
+  
+  // Filter users who should receive seats and assign only until seat limit is reached
+  for (const result of userResults) {
+    if (
+      result.shouldAssignSeat &&
+      occupiedSeats < organization.subscription!.seatLimit
     ) {
       await prisma.seat.create({
         data: {
           organizationId: organization.id,
-          userId: regularUser.id,
+          userId: result.userId,
         },
       });
       occupiedSeats++;
@@ -192,16 +190,17 @@ export const generateUsersForOrg = async (organization: IOrganization) => {
         }
 
         // Now update the team with both coaches and courses
-        return await tx.team.update({
+        const createdTeam =  await tx.team.update({
           where: { id: newTeam.id },
           data: {
             // Connect coaches if there are any
             ...(selectedCoaches.length > 0
               ? {
                   coaches: {
-                    connect: selectedCoaches.map((coach) => ({
-                      id: coach.id,
-                    })),
+                    connect: [
+                      ...selectedCoaches.map((coach) => ({ id: coach.id })),
+                      ...(admin ? [{ id: admin.id }] : []),
+                    ],
                   },
                 }
               : {}),
@@ -223,23 +222,16 @@ export const generateUsersForOrg = async (organization: IOrganization) => {
             gameFormat: true,
           },
         });
+        await addUserToProject({user:admin, team:createdTeam})
       });
 
-    // Get all coaches for the organization
-    // const organizationData = await prisma.organization.findUnique({
-    //     where: {
-    //     id: organization.id},
-    //     include: {
-    //         teams: {include: { coaches: {include:{teams:true}}, courses:true}}
 
-    //     }
-    // });
 
-    // organizationData?.teams.map(team => {
-    //     team.coaches.map(coach => {
-    //         addUserToProject({user:coach, team})
-    //     })
-    // })
+
+
+      // const teams = await prisma.team.findMany({
+      //   where: { organizationId: organization.id },
+      // });
     
     } catch (error) {
       // Put the coaches back in the pool if team creation fails
