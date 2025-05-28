@@ -73,6 +73,7 @@ build-utils:
   rules:
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
     - if: '$CI_MERGE_REQUEST_ID'
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       changes:
         - Dockerfile-utills
         - .gitlab-ci.yml
