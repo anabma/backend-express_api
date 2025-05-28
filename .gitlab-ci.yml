@@ -128,7 +128,7 @@ deploy:
       fi
 
       
-# remove stack 
+# remove stack (testing)
 stop_review:
   stage: teardown
   image: $CI_REGISTRY_IMAGE/utils:latest
