@@ -134,10 +134,14 @@ stop_review:
   image: $CI_REGISTRY_IMAGE/utils:latest
   environment:
     name: review/$CI_COMMIT_REF_NAME
-    action: stop
-  rules: 
-    - if: $CI_MERGE_REQUEST_ID
-    - when: manual 
+      action: stop
+      rules: 
+      if: '$CI_COMMIT_REF_NAME == "main"'
+      - when: never  
+      - if: $CI_MERGE_REQUEST_ID
+      - when: manual 
+      - when: never
+
   script:
     - |
       set -e
