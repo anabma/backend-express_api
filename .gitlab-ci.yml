@@ -128,48 +128,48 @@ deploy:
       fi
 
       
-# remove stack (testing
-stop_review:
-  stage: teardown
-  image: $CI_REGISTRY_IMAGE/utils:latest
-  environment:
-    name: review/$CI_COMMIT_REF_NAME
-    action: stop
-  rules:
-    - if: '$CI_COMMIT_REF_NAME == "main"'
-    - when: never
-    - if: $CI_MERGE_REQUEST_ID
-    - when: manual
-    - when: never
+# # remove stack 
+# stop_review:
+#   stage: teardown
+#   image: $CI_REGISTRY_IMAGE/utils:latest
+#   environment:
+#     name: review/$CI_COMMIT_REF_NAME
+#     action: stop
+#   rules:
+#     - if: '$CI_COMMIT_REF_NAME == "main"'
+#     - when: never
+#     - if: $CI_MERGE_REQUEST_ID
+#     - when: manual
+#     - when: never
 
-  script:
-    - |
-      set -e
-      export URL="https://portainer.cc25.chasacademy.dev/api"
+#   script:
+#     - |
+#       set -e
+#       export URL="https://portainer.cc25.chasacademy.dev/api"
 
-      export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username": "'$USER_KIA'","password": "'$PASSWORD_KIA'"}' | jq -r '.jwt')
-      export PREFIXNAME="THE-PLAYERS-ACADEMY-group-7"
-      export STACK_NAME=${PREFIXNAME}-$CI_COMMIT_REF_NAME
-      export NORMALIZED_STACK_NAME=$(echo "$STACK_NAME"| tr '[:upper:]' '[:lower:]' | tr -cd '[:alnum:]-')
+#       export TOKEN_API=$(curl -X POST "${URL}/auth" --json '{"username": "'$USER_KIA'","password": "'$PASSWORD_KIA'"}' | jq -r '.jwt')
+#       export PREFIXNAME="THE-PLAYERS-ACADEMY-group-7"
+#       export STACK_NAME=${PREFIXNAME}-$CI_COMMIT_REF_NAME
+#       export NORMALIZED_STACK_NAME=$(echo "$STACK_NAME"| tr '[:upper:]' '[:lower:]' | tr -cd '[:alnum:]-')
       
      
-      export ENTRYPOINT_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Id')
-      echo "$ENTRYPOINT_ID enpoit baby"
-      export SWARM_ID=$(curl "${URL}/endpoints" -H "Authorization: Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.Info.Swarm.Cluster.ID' -r)
-      if [[ -z "$SWARM_ID" ]]; then 
-        echo "$SWARM_ID not found!!" && exit 1; 
-      fi
-      echo "Stack name: $NORMALIZED_STACK_NAME "
+#       export ENTRYPOINT_ID=$(curl "${URL}/endpoints" -H "Authorization:Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Id')
+#       echo "$ENTRYPOINT_ID enpoit baby"
+#       export SWARM_ID=$(curl "${URL}/endpoints" -H "Authorization: Bearer $TOKEN_API" | jq '.[] | select(.Name == "primary") | .Snapshots[0].DockerSnapshotRaw.Info.Swarm.Cluster.ID' -r)
+#       if [[ -z "$SWARM_ID" ]]; then 
+#         echo "$SWARM_ID not found!!" && exit 1; 
+#       fi
+#       echo "Stack name: $NORMALIZED_STACK_NAME "
     
-      STACK_ID=$(curl "${URL}/stacks" -H "Authorization: Bearer $TOKEN_API" | jq --arg name "$NORMALIZED_STACK_NAME" '.[] | select(.Name == $name) | .Id')
+#       STACK_ID=$(curl "${URL}/stacks" -H "Authorization: Bearer $TOKEN_API" | jq --arg name "$NORMALIZED_STACK_NAME" '.[] | select(.Name == $name) | .Id')
       
-      if [[ "$STACK_ID" = "" ]]; then 
-        echo "Stack not found." 
-        exit 1 
-      else 
-        echo "Deleting $NORMALIZED_STACK_NAME stack at ${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID..."; 
-        curl -X DELETE "${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" 
-      fi
+#       if [[ "$STACK_ID" = "" ]]; then 
+#         echo "Stack not found." 
+#         exit 1 
+#       else 
+#         echo "Deleting $NORMALIZED_STACK_NAME stack at ${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID..."; 
+#         curl -X DELETE "${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" 
+#       fi
 
     
   
