@@ -2,7 +2,7 @@ stages:
 
   - build
   - deploy
-  - teardown
+  # - teardown
 
 build-job:
   image: docker:20
