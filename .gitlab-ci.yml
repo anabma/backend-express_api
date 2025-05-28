@@ -71,7 +71,7 @@ build-utils:
     - echo "building utils..."
     - docker buildx build --cache-from=$CI_REGISTRY_IMAGE/utils:latest -t $CI_REGISTRY_IMAGE/utils:latest --push -f Dockerfile-utills .
   rules:
-    when: always
+    - when: always
   #   - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
     # - if: '$CI_MERGE_REQUEST_ID'
     # - if: $CI_COMMIT_BRANCH == "devopstest"
