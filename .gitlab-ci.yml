@@ -21,6 +21,7 @@ deploy-review:
   stage: deploy
   extends: 
     - .deploy-review
+    - .rules-default-template
 
 teardown_review:
   stage: teardown
