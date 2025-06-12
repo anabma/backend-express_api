@@ -16,7 +16,9 @@ build-utils:
     - .rules-default-template
 
 deploy-review:
-  extends: deploy-review
+  extends: 
+    - deploy-review
 
 teardown_review:
-  extends: teardown_review
+  extends: 
+    - teardown_review
