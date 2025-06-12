@@ -6,21 +6,21 @@ stages:
   - teardown
 
 build-job:
-  stages: 
+  stage: 
     - build
   extends:
     - .build-job-template
     - .rules-default-template
 
 build-utils:
-  stages: 
+  stage: 
     - build
   extends:
     - .build-utils-template
     - .rules-default-template
 
 deploy-review:
-  stages: 
+  stage: 
     - deploy
   extends: 
     - .deploy-review
