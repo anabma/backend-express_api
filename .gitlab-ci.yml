@@ -19,9 +19,6 @@ build-utils:
 
 deploy-review:
   stage: deploy
-  depends:
-    - build-job
-    - build-utils
   extends: 
     - .deploy-review
 
