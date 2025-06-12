@@ -61,7 +61,7 @@
 
 deploy-review:
   extends: 
-    - .deploy-teardown-template
+    - .deploy-logic-template
     - .rules-default-template
   stage: deploy
   environment:
@@ -89,7 +89,7 @@ deploy-review:
       
 teardown_review:
   extends: 
-    - .deploy-teardown-template
+    - .deploy-logic-template
     - .rules-default-template
   stage: deploy
   environment:
