@@ -17,8 +17,8 @@ build-utils:
 
 deploy-review:
   extends: 
-    - deploy-review
+    - .deploy-review
 
 teardown_review:
   extends: 
-    - teardown_review
+    - .teardown_review

@@ -59,7 +59,7 @@
       STACK_ID=$(curl "${URL}/stacks" -H "Authorization:Bearer $TOKEN_API" | jq --arg name "$NORMALIZED_STACK_NAME" '.[] | select(.Name == $name) | .Id')
       echo "Din stack id: $STACK_ID"
 
-deploy-review:
+.deploy-review:
   extends: 
     - .deploy-logic-template
     - .rules-default-template
@@ -67,7 +67,7 @@ deploy-review:
   environment:
     name: review/$CI_COMMIT_REF_NAME
     url: https://review-$CI_COMMIT_REF_NAME.cc25.chasacademy.dev
-    on_stop: teardown_review
+    # on_stop: teardown_review
   script: 
     - |
       if [[ -z "$SWARM_ID" ]]; then 
@@ -87,7 +87,7 @@ deploy-review:
         curl -X PUT "${URL}/stacks/${STACK_ID}?endpointId=$ENTRYPOINT_ID" -H "Authorization:Bearer $TOKEN_API" --json "$PAYLOAD" | jq
       fi
       
-teardown_review:
+.teardown_review:
   extends: 
     - .deploy-logic-template
     - .rules-default-template
